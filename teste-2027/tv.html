@@ -7,14 +7,15 @@
 <meta name="robots" content="noindex">
 <title>Cápsulas na TV</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=7">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="comum.js?v=5"></script>
-<script src="banco.js?v=5"></script>
-<script src="midia.js?v=5"></script>
+<script src="comum.js?v=7"></script>
+<script src="prova.js?v=7"></script>
+<script src="banco.js?v=7"></script>
+<script src="midia.js?v=7"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 .fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
@@ -23,6 +24,14 @@ html, body { height: 100%; overflow: hidden; }
 #f-cidade { background-image: linear-gradient(rgba(8,18,13,.15), rgba(8,18,13,.75)), url(img/cidade.jpg); }
 #f-cidade.ver { animation: aproximar 16s ease-out both; }
 @keyframes aproximar { from { transform: scale(1); } to { transform: scale(1.09); } }
+html.festa #f-lata { background-image: url(img/f-larga.jpg); }
+html.festa #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/f-festa.jpg); }
+html.festa #mural { background: radial-gradient(120% 100% at 50% 0, #14808a, #0b4a52 75%); }
+html.festa #varal .instantanea .quadro { background: linear-gradient(135deg, #ff8fb8, #ef5d3c); }
+html.festa #varal button:nth-child(3n+1) .instantanea .quadro { background: linear-gradient(135deg, #ffd23f, #ff9a2e); }
+html.festa #varal button:nth-child(3n) .instantanea .quadro { background: linear-gradient(135deg, #37d6c5, #158fa0); }
+html.festa #varal .inicial { color: rgba(255,255,255,.92); }
+html.festa #destaque { background: rgba(6,44,50,.9); }
 .tela { position: fixed; inset: 0; padding: 5vh 5vw; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
 .tela.ver { opacity: 1; pointer-events: auto; }
 #inicio { display: flex; flex-direction: column; justify-content: center; gap: 3.2vh; max-width: 54vw; }
@@ -104,7 +113,7 @@ html, body { height: 100%; overflow: hidden; }
     let mostrando = false;
 
     const ver = (id) => document.querySelectorAll('.tela').forEach((t) => { if (t.id !== 'destaque') t.classList.toggle('ver', t.id === id); });
-    const linkDe = (p) => new URL(`capsula.html?id=${encodeURIComponent(p.id)}${teste ? '&quando=dia' : ''}`, location.href).href;
+    const linkDe = (p) => new URL(`capsula.html?id=${encodeURIComponent(p.id)}${teste ? CAPSULA_TESTE.sufixo : ''}`, location.href).href;
 
     // Lê só nome, situação e foto. As cartas, os áudios e as respostas nunca vêm para a TV.
     async function ler(caminho, chaves) {
@@ -127,8 +136,9 @@ html, body { height: 100%; overflow: hidden; }
             }));
             pessoas = todas.filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
         } catch (e) { console.error(e); $('aviso').textContent = 'Sem conexão. Verifique a internet e atualize a página.'; return; }
+        aplicarTema(evento);
         $('aviso').hidden = true;
-        $('sub').textContent = `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} um pedaço daquele dia.`;
+        $('sub').textContent = `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} ${dizer('um pedaço daquele dia', 'segredo, promessa e aposta')}.`;
         pintarInicio();
         const r = setInterval(() => { if (pintarInicio()) clearInterval(r); }, 1000);
         montarVaral();
@@ -139,7 +149,7 @@ html, body { height: 100%; overflow: hidden; }
     }
     function pintarInicio() {
         const chegou = T.jaChegou(evento.dataAbertura, agora());
-        $('titulo').textContent = chegou ? 'Chegou a hora de abrir' : 'Falta pouco para abrir';
+        $('titulo').textContent = chegou ? dizer('Chegou a hora de abrir', 'Bora abrir as latas!') : 'Falta pouco para abrir';
         $('comecar').hidden = !chegou;
         $('relogio').hidden = chegou;
         if (!chegou) {
@@ -160,7 +170,7 @@ html, body { height: 100%; overflow: hidden; }
         const quantas = extenso[n] || String(n);
         await espera(1500);
         $('f-cidade').classList.add('ver');
-        for (const [t, ms] of [['Lembra do último Natal?', 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} uma carta para o futuro.`, 5600], ['O futuro é hoje.', 4000]]) {
+        for (const [t, ms] of [[dizer('Lembra do último Natal?', 'Lembra do Natal passado?'), 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} ${dizer('uma carta para o futuro', 'para o futuro e prometeram de tudo')}.`, 5600], [dizer('O futuro é hoje.', 'Hora de conferir quem cumpriu!'), 4000]]) {
             $('texto').textContent = t;
             $('texto').classList.remove('nova'); void $('texto').offsetWidth; $('texto').classList.add('nova');
             await espera(ms);
@@ -228,10 +238,11 @@ html, body { height: 100%; overflow: hidden; }
         if ($('janela').open) $('janela').close();
         const p = fila.shift();
         const f = cartao(p), h = document.createElement('h2');
-        h.textContent = `${p.nome} acabou de abrir`;
+        h.textContent = dizer(`${p.nome} acabou de abrir`, `${p.nome} abriu a lata!`);
         $('destaque').replaceChildren(f, h);
         $('destaque').classList.add('ver');
         await comFoto(p, f);
+        festejar();
         await espera(6200);
         $('destaque').classList.remove('ver');
         revelar(p);

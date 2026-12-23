@@ -8,8 +8,8 @@
 <title>Cápsula do Tempo: teste</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=5">
-<script src="banco.js?v=5"></script>
+<link rel="stylesheet" href="visual.css?v=7">
+<script src="banco.js?v=7"></script>
 <style>
 .topo { min-height: 62vh; display: grid; align-items: end; padding: 24px max(20px, calc(50vw - 520px)); background: linear-gradient(rgba(8,18,13,.05) 30%, rgba(11,26,20,.7) 72%, var(--noite)), url(img/cidade.jpg) 68% 40%/cover; }
 .topo h1 { font-size: clamp(2.5rem, 9vw, 4.6rem); max-width: 9em; }
@@ -20,6 +20,8 @@ h2 { font-size: 1.7rem; margin: 26px 0 12px; }
 .via { display: grid; align-content: space-between; gap: 16px; background: var(--mata); border-radius: 14px; padding: 20px; color: var(--claro); }
 .via h3 { font-size: 1.35rem; margin-bottom: 6px; }
 .via p { color: var(--suave); }
+.linha-fina { color: var(--suave); margin: -4px 0 14px; } .linha-fina a { color: var(--vela); }
+.festa-vias .via { background: #0f5d66; } .festa-vias .botao { border-radius: 999px; } .festa-vias .botao:not(.vazado) { background: #d5311f; }
 #zerar { margin-top: 26px; text-decoration: underline; min-height: 44px; color: var(--suave); }
     .faixa-teste { display: none !important; }
 </style>
@@ -27,17 +29,23 @@ h2 { font-size: 1.7rem; margin: 26px 0 12px; }
 <body>
 <header class="topo"><div><h1>Cápsula do Tempo da família</h1><p>Página de teste, com nomes inventados e pinturas no lugar das fotos. Nada daqui mexe nas cápsulas de verdade.</p></div></header>
 <main>
-<h2>A abertura deste Natal</h2>
-<div class="vias">
-    <section class="via"><div><h3>No celular de cada um</h3><p>A Ana abre a cápsula dela: a lata, a foto, a voz, as apostas e a carta. Ligue o som.</p></div><a class="botao" href="capsula.html?id=cap_exemplo_ana&amp;quando=dia">Abrir como a Ana</a></section>
-    <section class="via"><div><h3>Na TV da sala</h3><p>A família junta. Cada foto só se revela quando a pessoa abre no celular.</p></div><a class="botao" href="tv.html?quando=dia">Ver na TV</a></section>
+<h2>Cápsulas de 2025, para abrir neste Natal</h2>
+<div class="vias festa-vias">
+    <section class="via"><div><h3>Testar com as de verdade</h3><p>Pede a senha do painel e mostra as 17. É só leitura: nada é gravado e todas continuam lacradas.</p></div><a class="botao" href="prova.html">Escolher uma cápsula</a></section>
+    <section class="via"><div><h3>Ver um exemplo</h3><p>A versão festiva, com nome inventado. Ligue o som.</p></div><a class="botao" href="capsula.html?id=cap_exemplo_ana&amp;quando=dia">Abrir o exemplo</a></section>
+    <section class="via"><div><h3>Na TV da sala</h3><p>Cada foto só se revela quando a pessoa abre no celular dela.</p></div><a class="botao vazado" href="tv.html?quando=dia">Ver na TV</a></section>
     <section class="via"><div><h3>Antes da hora</h3><p>O que a pessoa vê se tocar no link antes do meio-dia.</p></div><a class="botao vazado" href="capsula.html?id=cap_exemplo_bruno">Ver fechada</a></section>
-</div>
-<h2>Para você organizar</h2>
-<div class="vias">
     <section class="via"><div><h3>Entregar os links</h3><p>WhatsApp, copiar ou QR Code, um por pessoa.</p></div><a class="botao vazado" href="entrega.html">Abrir a lista</a></section>
-    <section class="via"><div><h3>Edição 2027</h3><p>A cápsula nova, que lacra neste Natal e abre em 25/12/2027.</p></div><a class="botao vazado" href="jogador.html?evento=evt_teste_natal_2026">Criar uma cápsula</a></section>
 </div>
+<h2>Edição 2026 para 2027</h2>
+<p class="linha-fina">Cada um escreve neste Natal e abre em 25/12/2027 ao meio-dia.</p>
+<div class="vias">
+    <section class="via"><div><h3>Criar uma cápsula</h3><p>O formulário que a família preenche.</p></div><a class="botao" href="jogador.html?evento=evt_teste_natal_2026">Criar uma cápsula</a></section>
+    <section class="via"><div><h3>A abertura em 2027</h3><p>Como vai ser daqui a um ano, no visual que você aprovou.</p></div><a class="botao vazado" href="capsula.html?id=cap_noite_ana&amp;quando=dia">Abrir o exemplo</a></section>
+    <section class="via"><div><h3>Na TV em 2027</h3><p>O mesmo mural, na versão noite de Natal.</p></div><a class="botao vazado" href="tv.html?evento=evt_teste_natal_2026&amp;quando=dia">Ver na TV</a></section>
+</div>
+<h2>Versão antiga</h2>
+<p class="linha-fina">Continua guardada, do jeito que era. <a href="../capsula.html?demo=1&amp;quando=dia">Ver a cápsula antiga</a></p>
 <button id="zerar" type="button">Recomeçar o teste do zero</button>
 </main>
 <script>document.getElementById('zerar').addEventListener('click', (e) => { CAPSULA_TESTE.recomecar(); e.target.textContent = 'Pronto, teste zerado'; });</script>
