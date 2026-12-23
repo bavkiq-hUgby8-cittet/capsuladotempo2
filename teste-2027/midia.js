@@ -15,7 +15,7 @@ window.aplicarTema = (evento) => {
 /** Escolhe a frase do tema: formal na noite, solta na festa. */
 window.dizer = (noite, festa) => (TEMA === 'festa' ? festa : noite);
 /** Endereço da imagem no tema atual. */
-window.imagem = (nome) => (TEMA === 'festa' ? { lata: 'img/f-lata.jpg', aberta: 'img/f-aberta.jpg', saude: 'img/fa-saude.jpg', amor: 'img/fa-amor.jpg', casa: 'img/fa-panetone.jpg' }
+window.imagem = (nome) => (TEMA === 'festa' ? { lata: 'img/f-lata.jpg', aberta: 'img/f-aberta.jpg', saude: 'img/fa-saude.jpg', amor: 'img/fa-panetone.jpg', casa: 'img/fa-amor.jpg' }
     : { lata: 'img/lata.jpg', aberta: 'img/aberta.jpg', saude: 'img/a-saude.jpg', amor: 'img/a-amor.jpg', casa: 'img/a-casa.jpg' })[nome];
 
 /** Confete da versão festiva. */
