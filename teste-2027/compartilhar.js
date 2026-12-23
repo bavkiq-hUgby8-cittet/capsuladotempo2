@@ -137,6 +137,9 @@ window.Cartaz = (function () {
     let ctx = null, musica = null;
     async function trilha() {
         ctx = CapsulaSom.contexto();
+        // Som parado (ninguém tocou na tela ainda, ou o aparelho cortou) estraga a gravação: melhor gravar sem ele
+        if (ctx.state !== 'running') await Promise.race([Promise.resolve(ctx.resume()).catch(() => {}), new Promise((ok) => setTimeout(ok, 800))]);
+        if (ctx.state !== 'running') throw new Error('som parado');
         musica = musica || await ctx.decodeAudioData(await (await fetch(CAPSULA_MIDIA.musica)).arrayBuffer());
         const s = ctx.createBufferSource(), g = ctx.createGain(), saida = ctx.createMediaStreamDestination();
         s.buffer = musica; s.loop = true; s.connect(g).connect(saida);
@@ -145,12 +148,12 @@ window.Cartaz = (function () {
         return { faixa: saida.stream.getAudioTracks()[0], tocar: () => { const a = ctx.currentTime; s.start(); g.gain.setValueAtTime(.85, a); g.gain.setValueAtTime(.85, a + total - 1); g.gain.linearRampToValueAtTime(0, a + total); (motor?.batidas || []).forEach((b, i) => bate(a + Math.max(0, b), i)); }, fim: () => { try { s.stop(); } catch (e) { /* já parou */ } } };
     }
     const TIPOS = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
-    async function gravar() {
+    async function gravar(semSom) {
         const minha = ++versao;
         gravando?.parar(true); pronto = null; estado('fazendo');
         const tipo = window.MediaRecorder && tela.captureStream && TIPOS.find((t) => MediaRecorder.isTypeSupported(t));
         if (!tipo) { inicio = performance.now(); await fotografar(); aviso('Este navegador não grava vídeo, então fiz uma imagem.'); return; }
-        let som = null; try { som = await trilha(); } catch (e) { console.error(e); }
+        let som = null; try { if (!semSom) som = await trilha(); } catch (e) { console.error(e); }
         if (minha !== versao) { som?.fim(); return; }
         const fluxo = tela.captureStream(30); if (som) fluxo.addTrack(som.faixa);
         const rec = new MediaRecorder(fluxo, { mimeType: tipo, videoBitsPerSecond: 6e6, audioBitsPerSecond: 128000 }), partes = [];
@@ -174,7 +177,7 @@ window.Cartaz = (function () {
         // Se o aparelho engoliu parte do filme, tenta de novo uma vez; na segunda, entrega a imagem.
         const durou = await duracao(pronto);
         if (minha !== versao) return;
-        if (durou && durou < esperado * .85) { console.warn('vídeo incompleto', durou, esperado); if (!repetiu) { repetiu = true; return gravar(); } await fotografar(); aviso('Seu aparelho não deu conta do vídeo, então fiz uma imagem.'); return; }
+        if (durou && durou < esperado * .85) { console.warn('vídeo incompleto', durou, esperado); if (!repetiu) { repetiu = true; return gravar(true); } await fotografar(); aviso('Seu aparelho não deu conta do vídeo, então fiz uma imagem.'); return; }
         estado('pronto');
     }
     let repetiu = false;
@@ -213,7 +216,7 @@ window.Cartaz = (function () {
             <label class="linkado trocar"><span>Usar outra foto</span><input type="file" accept="image/*"></label></details>
             <div class="miudos"><button class="linkado guardar" type="button">Salvar no celular</button><button class="linkado so-imagem" type="button">Só a imagem</button>${window.CAPSULA_CONVITE ? '<button class="linkado convite" type="button">Copiar convite de 2027</button>' : ''}</div>`;
         tela = null;
-        const refazer = () => { repetiu = false; roteiro(); return gravar().catch((e) => { console.error(e); gravando = null; estado('refazer'); }); };
+        const refazer = () => { repetiu = false; roteiro(); return gravar(false).catch((e) => { console.error(e); gravando = null; estado('refazer'); }); };
         janela.querySelectorAll('fieldset input').forEach((i) => i.addEventListener('change', refazer));
         janela.querySelector('.principal').addEventListener('click', () => pronto ? mandar(pronto) : refazer());
         janela.querySelector('.guardar').addEventListener('click', () => pronto ? salvar(pronto) : aviso('Só mais um pouquinho, o vídeo está ficando pronto.'));
