@@ -8,15 +8,15 @@
 <title>Cápsulas na TV</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=16">
+<link rel="stylesheet" href="visual.css?v=17">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="comum.js?v=16"></script>
-<script src="prova.js?v=16"></script>
-<script src="banco.js?v=16"></script>
-<script src="midia.js?v=16"></script>
-<script src="mural.js?v=16"></script>
+<script src="comum.js?v=17"></script>
+<script src="prova.js?v=17"></script>
+<script src="banco.js?v=17"></script>
+<script src="midia.js?v=17"></script>
+<script src="mural.js?v=17"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 .fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
@@ -123,7 +123,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
 </section>
 <section class="tela" id="frase"><h2 id="texto"></h2></section>
 <section class="tela" id="mural">
-    <header><h2>Pegue o seu celular e abra a sua</h2><p id="placar"></p></header>
+    <header><h2 id="chamada">Pegue o seu celular e abra a sua</h2><p id="placar"></p></header>
     <div id="varal"></div>
 </section>
 <section class="tela painel-tv" id="quem"><h2 id="quemTitulo"></h2><div id="turma"></div></section>
@@ -294,7 +294,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         v.style.setProperty('--col', melhor[0]);
         v.style.setProperty('--lado', `${Math.floor(Math.min(melhor[1], innerHeight * .42))}px`);
     }
-    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
+    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('chamada').textContent = a === pessoas.length && a ? 'Todo mundo abriu a sua' : 'Pegue o seu celular e abra a sua'; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
     async function comFoto(p, figura) {
         const url = p.foto ?? (p.foto = await ler(`capsulas/${encodeURIComponent(p.id)}/foto`).catch(() => null) || await ler(`capsulas/${encodeURIComponent(p.id)}/fotoLocal`).catch(() => null) || '');
         await new Promise((ok) => {
