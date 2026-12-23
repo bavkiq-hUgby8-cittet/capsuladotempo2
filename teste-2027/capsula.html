@@ -70,6 +70,7 @@ html, body { height: 100%; overflow: hidden; }
 .centro { text-align: center; }
 .cap .instantanea { width: min(78vw, 46dvh, 380px); margin: 6px auto 26px; rotate: -2deg; }
 .cap.fundo-foto { max-width: none; min-height: 100%; margin: 0; display: grid; align-content: end; justify-items: center; background: linear-gradient(transparent 30%, rgba(8,18,13,.93) 68%), url(img/avo.jpg) 50% 22%/cover; }
+@media (min-aspect-ratio: 1/1) { .cap.fundo-foto { background: linear-gradient(rgba(8,18,13,.25), rgba(8,18,13,.88) 60%), url(img/familia.jpg) 50% 30%/cover; } }
 .cap.fundo-foto > * { width: 100%; max-width: 500px; }
 .palavra { font: 400 clamp(2.8rem, 15vw, 5rem)/1.05 var(--titulo); color: var(--vela); overflow-wrap: anywhere; margin: 6px 0 34px; }
 .ouvir { width: 148px; height: 148px; border-radius: 50%; background: var(--fita); color: #fff; display: grid; place-items: center; margin: 30px auto 22px; position: relative; }
