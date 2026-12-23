@@ -211,7 +211,7 @@ window.Cartaz = (function () {
         janela.querySelector('input[type=file]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const im = await imagem(URL.createObjectURL(f)); if (!im) { aviso('Não consegui abrir essa foto.'); return; } retrato = im; janela.querySelector('[name=foto]').checked = true; refazer(); aviso('A foto trocou só no vídeo. A cápsula não muda.'); });
         const esta = janela;
         (async () => {
-            const [lata, saude, amor, fogos, foto] = await Promise.all([...['img/f-lata.jpg', 'img/fa-saude.jpg', 'img/fa-amor.jpg', 'img/f-fogos.jpg'].map((u) => imagem(u)), buscarFoto(d.foto), trazer(), document.fonts?.load?.("40px 'Titan One'"), document.fonts?.load?.('700 40px Kalam')]);
+            const [lata, saude, amor, fogos, foto] = await Promise.all([...['img/f-lata.jpg', 'img/fa-saude.jpg', 'img/fa-amor.jpg', 'img/f-fogos.jpg'].map((u) => imagem(u)), buscarFoto(d.foto), trazer(), document.fonts?.load?.("40px 'Titan One'"), document.fonts?.load?.('700 40px Kalam'), document.fonts?.load?.('400 40px Kalam')]);
             if (janela !== esta) return;
             imgs = { lata, saude, amor, fogos }; retrato = foto || await imagem(arteDe(d.cap.id || d.nome));
             if (!foto || !d.temFoto) aviso('Quer a sua foto no vídeo? Toque em Escolher o que aparece.');

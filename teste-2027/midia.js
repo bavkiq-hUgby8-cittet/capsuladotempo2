@@ -57,6 +57,8 @@ window.CapsulaSom = (function () {
         preparar,
         tocar() { querTocar = true; aplicar(); },
         pausar() { querTocar = false; aplicar(); },
+        /** TV: reveza a música festiva com a da noite, para não cansar em horas de festa. */
+        alternarFaixas() { const f = preparar(), lista = [CAPSULA_MIDIA_FESTA.musica, 'https://d8j0ntlcm91z4.cloudfront.net/user_2waZwNCA8HrRlTOjeKdwXTdmW7Q/hf_20261223_153203_6bb1aa3b-a946-4225-99a2-83d7319659ff.mp3']; let i = 0, vezes = 0; f.loop = false; f.onended = () => { if (++vezes % 3 === 0) { i = 1 - i; f.src = lista[i]; } f.currentTime = 0; aplicar(); }; },
         contexto() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; },
         /** Ritmo da retrospectiva: 0 é calmo (voz, carta), 5 é festa. */
         ritmo(n) { const f = preparar(); f.playbackRate = n ? .96 + n * .032 : .9; f.volume = n ? .5 + n * .09 : .28; },

@@ -25,7 +25,7 @@ window.Palco3D = (function () {
         cam = new THREE.PerspectiveCamera(35, L / A, .1, 60);
         // Estúdio com janelas de luz: é o que dá o brilho na moldura, nas bolas e na lata.
         const est = new THREE.Scene(); est.background = tinta('#6b7680');
-        [['#ffffff', 5, -3, 4, 3, 2.5, 5], ['#ffe2a8', 4, 4, 2, 2, 2, 4], ['#8fe8ff', 2.5, 0, -4, 4, 6, 1.5], ['#ff9ac4', 2.5, 4, 0, -4, 3, 3]].forEach(([c, f, a, b, d, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), new THREE.MeshBasicMaterial({ color: tinta(c).multiplyScalar(f) })); m.position.set(a, b, d); m.lookAt(0, 0, 0); est.add(m); });
+        [['#ffffff', 3.4, -3, 4, 3, 2.5, 5], ['#ffe2a8', 2.6, 4, 2, 2, 2, 4], ['#8fe8ff', 2.5, 0, -4, 4, 6, 1.5], ['#ff9ac4', 2.5, 4, 0, -4, 3, 3]].forEach(([c, f, a, b, d, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), new THREE.MeshBasicMaterial({ color: tinta(c).multiplyScalar(f) })); m.position.set(a, b, d); m.lookAt(0, 0, 0); est.add(m); });
         env = new THREE.PMREMGenerator(R).fromScene(est, .05).texture;
         // Digital de massinha
         const [n, nx] = tela2d(256, 256); nx.fillStyle = '#808080'; nx.fillRect(0, 0, 256, 256);
@@ -112,7 +112,7 @@ window.Palco3D = (function () {
         cena?.traverse((m) => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose?.(); m.material.dispose(); } });
         cena = new THREE.Scene(); cena.environment = env;
         cena.add(new THREE.AmbientLight('#ffffff', .25));
-        const sol = new THREE.DirectionalLight('#fff3dc', .85); sol.position.set(-3, 5, 6); cena.add(sol);
+        const sol = new THREE.DirectionalLight('#fff3dc', .7); sol.position.set(-3, 5, 6); cena.add(sol);
         const contra = new THREE.PointLight('#ffb35c', 0, 9); contra.position.set(0, -.2, 1.2); cena.add(contra);
 
         // linha do tempo
@@ -148,13 +148,13 @@ window.Palco3D = (function () {
         const quadro = fazerMoldura(o.foto, `${o.nome}, ${o.ano}`); cena.add(quadro);
 
         const textos = []; const texto = (ini, fim, y, g, giro = 0) => { g.d = { ini, fim, y, giro }; cena.add(g); textos.push(g); return g; };
-        texto(.5, F.foto - .15, 1.95, letras('Abri a minha', { alt: .42, larg: 2.4 })); texto(.85, F.foto - .15, 1.42, letras('cápsula do tempo!', { cor: '#ffd23f', larg: 2.39, alt: .5, linhas: 1 }));
+        texto(.5, F.foto - .15, 1.95, letras('Abri a minha', { alt: .42, larg: 2.2, linhas: 1 })); texto(.85, F.foto - .15, 1.42, letras('cápsula do tempo!', { cor: '#ffd23f', larg: 2.39, alt: .5, linhas: 1 }));
         const f2 = F.palavra ?? F.desejos ?? F.pessoas ?? F.carta ?? F.convite;
         texto(F.foto + 1, f2 - .1, -1.72, letras('Olha eu aqui!', { cor: '#ffd23f', lado: '#05343a', alt: .55, larg: 2.26, linhas: 1 }), -.05);
         const fimDe = (k) => { const v = Object.values(F).filter((n) => n > F[k]); return Math.min(...v); };
-        if (o.palavra) { texto(F.palavra + .25, fimDe('palavra') - .1, -.42, letras(`Minha palavra em ${o.ano}`, { lado: '#7d123c', larg: 2.3, alt: .26, linhas: 1, camadas: 5 })); texto(F.palavra + .7, fimDe('palavra') - .1, -1.12, letras(o.palavra, { cor: '#ffd23f', lado: '#7d123c', larg: 2.39, alt: .85, camadas: 14 }), -.05); }
+        if (o.palavra) { texto(F.palavra + .25, fimDe('palavra') - .1, -.42, letras(`Minha palavra em ${o.ano}`, { lado: '#7d123c', larg: 2.3, alt: .36, linhas: 1, camadas: 6 })); texto(F.palavra + .7, fimDe('palavra') - .1, -1.12, letras(o.palavra, { cor: '#ffd23f', lado: '#7d123c', larg: 2.39, alt: .85, camadas: 14 }), -.05); }
         const pal = [['#d5311f', '#fff'], ['#0b5a63', '#fff'], ['#fffaf0', '#23305c'], ['#e8407f', '#fff'], ['#23305c', '#fff']], blocos = [];
-        const pilha = (k, titulo, itens, lado) => { texto(F[k] + .2, fimDe(k) - .1, .12, letras(titulo, { cor: '#fffaf0', lado, larg: 2.26, alt: .36, linhas: 1, camadas: 7 })); itens.slice(0, 5).forEach((v, i) => { const b = bloco(v, ...pal[i % 5]); b.d = { ini: F[k] + .6 + i * .32, fim: fimDe(k) - .1, y: -.42 - i * .43, i }; cena.add(b); blocos.push(b); }); };
+        const pilha = (k, titulo, itens, lado) => { texto(F[k] + .2, fimDe(k) - .1, .12, letras(titulo, { cor: '#fffaf0', lado, larg: 2.3, alt: .42, linhas: 1, camadas: 7 })); itens.slice(0, 5).forEach((v, i) => { const b = bloco(v, ...pal[i % 5]); b.d = { ini: F[k] + .6 + i * .32, fim: fimDe(k) - .1, y: -.42 - i * .43, i }; cena.add(b); blocos.push(b); }); };
         if (o.desejos?.length) pilha('desejos', `Em ${o.ano} eu pedi`, o.desejos, '#8a4a06');
         if (o.pessoas?.length) pilha('pessoas', 'Quem eu queria por perto', o.pessoas, '#0b3f4a');
         if (o.carta) {
@@ -162,7 +162,7 @@ window.Palco3D = (function () {
             const [c, x] = tela2d(1024, 640); x.fillStyle = '#fff3d6'; x.fillRect(0, 0, 1024, 640); x.fillStyle = '#23305c'; x.textAlign = 'center'; x.textBaseline = 'middle'; let tam = 74, ls;
             do { tam -= 3; x.font = `400 ${tam}px Kalam, cursive`; ls = []; let at = ''; for (const p of o.carta.split(/\s+/)) { const j = at ? `${at} ${p}` : p; if (at && x.measureText(j).width > 900) { ls.push(at); at = p; } else at = j; } ls.push(at); } while (ls.length * tam * 1.35 > 570 && tam > 26);
             ls.forEach((v, i) => x.fillText(v, 512, 322 + (i - (ls.length - 1) / 2) * tam * 1.35));
-            const g = new THREE.Group(); g.add(malha(chapa(retangulo(2.6, 1.62, .05), .03, .01), massa('#fff3d6'), 0, 0, -.04), malha(new THREE.PlaneGeometry(2.56, 1.6), new THREE.MeshBasicMaterial({ map: textura(c) }), 0, 0, .006)); texto(F.carta + .6, fimDe('carta') - .1, -1.05, g, .03);
+            const g = new THREE.Group(); g.add(malha(chapa(retangulo(2.3, 1.44, .05), .03, .01), massa('#fff3d6'), 0, 0, -.04), malha(new THREE.PlaneGeometry(2.27, 1.42), new THREE.MeshBasicMaterial({ map: textura(c) }), 0, 0, .006)); texto(F.carta + .6, fimDe('carta') - .1, -1.05, g, .03);
         }
         texto(F.convite + .3, total + 9, 2, letras('Agora é a vez da cápsula', { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 7 })); texto(F.convite + .7, total + 9, 1.42, letras('2026 para 2027', { cor: '#ffd23f', lado: '#02191c', larg: 2.44, alt: .56, linhas: 1, camadas: 12 }));
         texto(F.convite + 1.3, total + 9, -1.95, letras('Escreva a sua neste Natal', { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 6 }));

@@ -7,15 +7,16 @@
 <meta name="robots" content="noindex">
 <title>Cápsulas na TV</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=13">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=14">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="comum.js?v=13"></script>
-<script src="prova.js?v=13"></script>
-<script src="banco.js?v=13"></script>
-<script src="midia.js?v=13"></script>
+<script src="comum.js?v=14"></script>
+<script src="prova.js?v=14"></script>
+<script src="banco.js?v=14"></script>
+<script src="midia.js?v=14"></script>
+<script src="mural.js?v=14"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 .fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
@@ -70,6 +71,44 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
 #barra { position: fixed; z-index: 8; right: 14px; bottom: 14px; display: flex; gap: 8px; }
 #barra button { min-height: 44px; padding: 8px 16px; border-radius: 10px; background: rgba(8,18,13,.7); color: var(--suave); font-size: .95rem; }
 #aviso { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font-size: 1.3rem; background: var(--noite); z-index: 9; }
+/* Mural vivo (festa) */
+#vivo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+html.festa .tela { padding-top: 9vh; z-index: 2; }
+html.festa #destaque { z-index: 5; padding-top: 5vh; background: radial-gradient(circle at 50% 42%, rgba(255,170,60,.35), rgba(6,44,50,.95) 62%); }
+html.festa #barra { z-index: 8; }
+html.festa #mural, html.festa .painel-tv { background: linear-gradient(rgba(11,74,82,.80), rgba(7,46,52,.92)), url(img/f-festa.jpg) 50% 60%/cover; }
+html.festa #mural h2, html.festa .painel-tv h2, html.festa #destaque h2, html.festa #frase h2 { font-family: 'Titan One', sans-serif; line-height: 1.08; }
+html.festa #varal { perspective: 1400px; }
+html.festa #varal button { rotate: none; animation: vaivem 7s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -1.3s); }
+@keyframes vaivem { from { transform: rotateY(-16deg) rotateZ(-2.4deg) translateY(4px); } to { transform: rotateY(16deg) rotateZ(2deg) translateY(-7px); } }
+html.festa #varal .quadro { position: relative; }
+html.festa #varal img { animation: revelar 5s ease-out both, respirar 13s ease-in-out infinite alternate; animation-delay: 0s, calc(var(--n) * -2s); }
+@keyframes respirar { from { scale: 1.01; } to { scale: 1.16; } }
+html.festa #varal .revelar .quadro::after, html.festa #destaque .quadro::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.42) 50%, transparent 60%) 160% 0/250% 100% no-repeat; animation: passa 7s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -.9s); }
+@keyframes passa { 0%, 55% { background-position: 160% 0; } 90%, 100% { background-position: -80% 0; } }
+html.festa #varal .revelar { box-shadow: 0 0 0 .4vh #ffd23f, 0 1.6vh 3vh rgba(0,0,0,.5); }
+html.festa #destaque .quadro { position: relative; }
+html.festa #destaque { perspective: 1600px; }
+html.festa #destaque.ver .instantanea { width: min(60vh, 56vw); animation: rodopio 1.5s cubic-bezier(.2,.9,.25,1) both, vaivem 5s ease-in-out 1.5s infinite alternate; }
+@keyframes rodopio { from { transform: scale(.1) rotateY(-720deg) rotateZ(40deg); } to { transform: rotateY(-16deg) rotateZ(-2.4deg) translateY(4px); } }
+html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; text-shadow: 0 .5vh 0 #7a1409; animation: pancada .6s cubic-bezier(.2,1.6,.4,1) .9s both; }
+@keyframes pancada { from { opacity: 0; transform: scale(2.4) rotate(-6deg); } }
+.painel-tv { display: flex; flex-direction: column; gap: 3vh; }
+.painel-tv h2 { font-size: clamp(1.8rem, 4.4vw, 5rem); text-align: center; }
+#nuvem { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: .6vh 2.2vw; font-family: 'Titan One', sans-serif; line-height: 1.08; }
+#nuvem span { animation: boiar 5s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -.7s); text-shadow: 0 .4vh 0 rgba(0,0,0,.25); }
+@keyframes boiar { from { transform: translateY(-.9vh) rotate(var(--g)); } to { transform: translateY(.9vh) rotate(calc(var(--g) * -1)); } }
+.tela.ver #nuvem span { animation: brotar .7s cubic-bezier(.2,1.5,.4,1) both, boiar 5s ease-in-out infinite alternate; animation-delay: calc(var(--n) * .11s), calc(var(--n) * .11s + .7s); }
+@keyframes brotar { from { opacity: 0; transform: scale(0); } }
+#fatos { flex: 1; display: flex; gap: 3vw; align-items: center; justify-content: center; }
+#fatos div { flex: 1; max-width: 27vw; text-align: center; padding: 4vh 2vw; border-radius: 3vh; background: #ffd23f; color: #2a2205; rotate: calc((var(--n) - 1) * 2deg); box-shadow: 0 1.4vh 0 rgba(0,0,0,.25); }
+#fatos div:nth-child(2) { background: #d5311f; color: #fffaf0; } #fatos div:nth-child(3) { background: #fffaf0; color: #23305c; }
+.tela.ver #fatos div { animation: pancada .6s cubic-bezier(.2,1.6,.4,1) both; animation-delay: calc(.3s + var(--n) * .5s); }
+#fatos b { display: block; font: 400 clamp(2.4rem, 5.6vw, 6.4rem)/1 'Titan One', sans-serif; margin-bottom: 1.6vh; } #fatos p { font-size: clamp(1.1rem, 1.9vw, 2.1rem); font-weight: 700; line-height: 1.25; }
+#turma { flex: 1; display: flex; flex-wrap: wrap; gap: 2vh 1.4vw; align-content: center; justify-content: center; }
+#turma span { font: 400 clamp(1.3rem, 3vw, 3.4rem)/1.1 'Titan One', sans-serif; padding: 1.5vh 1.8vw; border-radius: 99vh; background: var(--b); color: var(--f); }
+.tela.ver #turma span { animation: brotar .6s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(.3s + var(--n) * .16s); }
+@media (max-width: 700px) { #fatos { flex-direction: column; } #fatos div { max-width: none; width: 100%; flex: none; } }
 @media (max-width: 700px) { #inicio { max-width: none; justify-content: flex-end; padding-bottom: 14vh; background: linear-gradient(transparent, rgba(8,18,13,.9) 60%); } #mural header { display: block; } #varal { overflow: hidden auto; align-content: start; padding: 4px 0; } }
 </style>
 </head>
@@ -87,6 +126,9 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
     <header><h2>Pegue o seu celular e abra a sua</h2><p id="placar"></p></header>
     <div id="varal"></div>
 </section>
+<section class="tela painel-tv" id="quem"><h2 id="quemTitulo"></h2><div id="turma"></div></section>
+<section class="tela painel-tv" id="palavras"><h2>O que a família mais guardou</h2><div id="nuvem"></div></section>
+<section class="tela painel-tv" id="numeros"><h2>A turma em números</h2><div id="fatos"></div></section>
 <section class="tela" id="destaque" aria-live="polite"></section>
 <dialog id="janela" aria-labelledby="qrNome"><h2 id="qrNome"></h2><p>Aponte a câmera do celular</p><div id="qr"></div><button class="botao largo" id="fechar" type="button">Fechar</button></dialog>
 <div id="barra"><button id="simular" type="button" hidden>Simular alguém abrindo</button><button id="cheia" type="button">Tela cheia</button></div>
@@ -137,6 +179,7 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
             pessoas = todas.filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
         } catch (e) { console.error(e); $('aviso').textContent = 'Sem conexão. Verifique a internet e atualize a página.'; return; }
         aplicarTema(evento);
+        if (TEMA === 'festa') { Mural.vivo(); montarTurma(); }
         $('aviso').hidden = true;
         $('sub').textContent = `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} ${dizer('um pedaço daquele dia', 'segredo, promessa e aposta')}.`;
         pintarInicio();
@@ -160,6 +203,33 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
         return chegou;
     }
 
+    /* ---------- programa da TV: o mural é a casa, e de tempos em tempos entram a turma, a nuvem e os números ---------- */
+    const anoDaCapsula = () => new Intl.DateTimeFormat('pt-BR', { timeZone: T.FUSO, year: 'numeric' }).format(new Date(evento.dataCriacao || Date.parse(evento.dataAbertura) - 31536e6));
+    let programa = 0, passoPrograma = 0;
+    function montarTurma() {
+        const cores = [['#d5311f', '#fff'], ['#ffd23f', '#2a2205'], ['#fffaf0', '#23305c'], ['#e8407f', '#fff'], ['#2ed3c6', '#06343a']];
+        $('quemTitulo').textContent = `Quem fechou a cápsula de ${anoDaCapsula()}`;
+        $('turma').replaceChildren(...pessoas.map((p, i) => { const s = document.createElement('span'); s.textContent = p.nome; s.style.cssText = `--n:${i};--b:${cores[i % 5][0]};--f:${cores[i % 5][1]}`; return s; }));
+    }
+    const abertas = () => pessoas.filter((p) => p.aberta && p.dados).map((p) => p.dados);
+    function girarPrograma() {
+        clearTimeout(programa);
+        if (mostrando || fila.length) { programa = setTimeout(girarPrograma, 3000); return; }
+        const roda = ['mural', 'palavras', 'mural', 'numeros', 'mural', 'quem'], tela = roda[passoPrograma++ % roda.length];
+        if (tela === 'palavras' && !Mural.pintarNuvem($('nuvem'), abertas()) || tela === 'numeros' && !Mural.pintarDestaques($('fatos'), abertas(), anoDaCapsula())) { girarPrograma(); return; }
+        ver(tela); if (tela === 'mural') medir();
+        programa = setTimeout(girarPrograma, tela === 'mural' ? 24000 : 13000);
+    }
+    /** Só depois de aberta: temas marcados, uma palavra e a nota. Cartas, áudios e frases não são lidos aqui. */
+    async function dadosDe(p) {
+        const b = `capsulas/${encodeURIComponent(p.id)}`, um = (k) => ler(`${b}/${k}`).catch(() => null);
+        const [desejos, comQuem, palavra, felicidade] = await Promise.all([um('desejos'), um('pessoas'), um('perguntas/palavra'), um('perguntas/felicidade')]);
+        p.dados = { desejos, pessoas: comQuem, palavra, felicidade };
+    }
+    let trava = null;
+    const naoDormir = async () => { try { trava = await navigator.wakeLock?.request('screen'); } catch (e) { /* aparelho sem esse recurso */ } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && muralAberto) naoDormir(); });
+
     /* A família chega na sala, senta, e a história começa */
     async function comecar() {
         $('comecar').disabled = true;
@@ -170,16 +240,18 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
         const quantas = extenso[n] || String(n);
         await espera(1500);
         $('f-cidade').classList.add('ver');
-        for (const [t, ms] of [[dizer('Lembra do último Natal?', 'Lembra do Natal passado?'), 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} ${dizer('uma carta para o futuro', 'para o futuro e prometeram de tudo')}.`, 5600], [dizer('O futuro é hoje.', 'Hora de conferir quem cumpriu!'), 4000]]) {
+        for (const [t, ms] of [...(TEMA === 'festa' ? [[`Esta é a cápsula de ${anoDaCapsula()}!`, 4200]] : []), [dizer('Lembra do último Natal?', 'Lembra do Natal passado?'), 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} ${dizer('uma carta para o futuro', 'para o futuro e prometeram de tudo')}.`, 5600], [dizer('O futuro é hoje.', 'Hora de conferir quem cumpriu!'), 4000]]) {
             $('texto').textContent = t;
             $('texto').classList.remove('nova'); void $('texto').offsetWidth; $('texto').classList.add('nova');
             await espera(ms);
         }
+        if (TEMA === 'festa') { ver('quem'); $('f-cidade').classList.remove('ver'); await espera(3500 + pessoas.length * 260); }
         ver('mural');
         $('f-cidade').classList.remove('ver');
         muralAberto = true;
         medir();
         pessoas.filter((p) => p.aberta).forEach((p) => revelar(p));
+        if (TEMA === 'festa') { naoDormir(); CapsulaSom.alternarFaixas(); programa = setTimeout(girarPrograma, 24000); }
     }
 
     /* Mural: cada foto só se revela quando a pessoa abre a cápsula no próprio celular */
@@ -204,7 +276,7 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
                 new QRCode($('qr'), { text: linkDe(p), width: 320, height: 320, colorLight: '#f4e9d2', colorDark: '#12291f', correctLevel: QRCode.CorrectLevel.M });
                 $('janela').showModal();
             });
-            p.botao = b;
+            p.botao = b; b.style.setProperty('--n', pessoas.indexOf(p));
             return b;
         }));
         placar();
@@ -222,7 +294,7 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
         v.style.setProperty('--col', melhor[0]);
         v.style.setProperty('--lado', `${Math.floor(Math.min(melhor[1], innerHeight * .42))}px`);
     }
-    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('placar').textContent = a === pessoas.length && a ? 'Todas abertas. Agora, o abraço.' : `${a} de ${pessoas.length} abertas`; };
+    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
     async function comFoto(p, figura) {
         const url = p.foto ?? (p.foto = await ler(`capsulas/${encodeURIComponent(p.id)}/foto`).catch(() => null) || await ler(`capsulas/${encodeURIComponent(p.id)}/fotoLocal`).catch(() => null) || '');
         await new Promise((ok) => {
@@ -231,7 +303,7 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
             im.onerror = () => { im.onerror = ok; im.src = arteDe(p.id); }; im.src = url || arteDe(p.id);
         });
     }
-    async function revelar(p) { await comFoto(p, p.botao.querySelector('.instantanea')); placar(); }
+    async function revelar(p) { if (TEMA === 'festa') dadosDe(p).catch(() => {}); await comFoto(p, p.botao.querySelector('.instantanea')); placar(); }
     async function proximo() {
         if (mostrando || !fila.length) return;
         mostrando = true;
@@ -243,6 +315,7 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
         $('destaque').classList.add('ver');
         await comFoto(p, f);
         festejar();
+        if (TEMA === 'festa') { Mural.festa(); [0, 180, 360, 900].forEach((ms, i) => setTimeout(() => CapsulaSom.tum(i * 2), ms)); ver('mural'); medir(); }
         await espera(6200);
         $('destaque').classList.remove('ver');
         revelar(p);
