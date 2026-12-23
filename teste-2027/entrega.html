@@ -9,11 +9,12 @@
     <title>Entregar as cápsulas</title>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="comum.js?v=24"></script>
-    <script src="banco.js?v=24"></script>
-    <script src="midia.js?v=24"></script>
-    <link rel="stylesheet" href="visual.css?v=24">
+    <script src="comum.js?v=30"></script>
+    <script src="banco.js?v=30"></script>
+    <script src="midia.js?v=30"></script>
+    <link rel="stylesheet" href="visual.css?v=30">
     <style>
+        .telao { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; } .telao .botao { padding-inline: 10px; }
         .topo { min-height: 34vh; display: grid; align-items: end; padding: 24px 20px 18px; background: linear-gradient(rgba(8,18,13,.1), var(--noite) 96%), url(img/cartas.jpg) 50% 34%/cover; }
         html.festa .topo { background: linear-gradient(transparent 10%, var(--noite) 96%), url(img/f-festa.jpg) 50% 45%/cover; }
         .topo > div, main { width: 100%; max-width: 680px; margin: 0 auto; }
@@ -59,7 +60,7 @@
         <label for="evento">Evento</label>
         <select id="evento"></select>
         <p class="quando" id="quando"></p>
-        <a class="botao vazado largo" id="tv" href="tv.html">Mostrar na TV da sala</a>
+        <div class="telao"><a class="botao vazado" id="tv" href="tv.html">Abrir o telão</a><button class="botao vazado" id="tvLink" type="button">Copiar link do telão</button></div>
         <ul id="lista"></ul>
     </section>
     <p class="aviso" id="aviso" role="status" hidden></p>
@@ -191,6 +192,7 @@
     }
 
     $('evento').addEventListener('change', mostrar);
+    $('tvLink').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('tv').href); recado('Link do telão copiado'); } catch { prompt('Copie o link:', $('tv').href); } });
     $('fechar').addEventListener('click', () => $('janela').close());
     $('porta').addEventListener('submit', async (e) => {
         e.preventDefault();

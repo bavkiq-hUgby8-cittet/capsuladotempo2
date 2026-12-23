@@ -8,8 +8,8 @@
 <title>Cápsula do Tempo: teste</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=24">
-<script src="banco.js?v=24"></script>
+<link rel="stylesheet" href="visual.css?v=30">
+<script src="banco.js?v=30"></script>
 <style>
 .topo { min-height: 62vh; display: grid; align-items: end; padding: 24px max(20px, calc(50vw - 520px)); background: linear-gradient(rgba(8,18,13,.05) 30%, rgba(11,26,20,.7) 72%, var(--noite)), url(img/cidade.jpg) 68% 40%/cover; }
 .topo h1 { font-size: clamp(2.5rem, 9vw, 4.6rem); max-width: 9em; }
@@ -45,7 +45,7 @@ h2 { font-size: 1.7rem; margin: 26px 0 12px; }
     <section class="via"><div><h3>Na TV em 2027</h3><p>O mesmo mural, na versão noite de Natal.</p></div><a class="botao vazado" href="tv.html?evento=evt_teste_natal_2026&amp;quando=dia">Ver na TV</a></section>
 </div>
 <h2>Versão antiga</h2>
-<p class="linha-fina">Continua guardada, do jeito que era. <a href="../capsula.html?demo=1&amp;quando=dia">Ver a cápsula antiga</a></p>
+<p class="linha-fina">Continua guardada, do jeito que era. <a href="../antiga/capsula.html?demo=1&amp;quando=dia">Ver a cápsula antiga</a></p>
 <button id="zerar" type="button">Recomeçar o teste do zero</button>
 </main>
 <script>document.getElementById('zerar').addEventListener('click', (e) => { CAPSULA_TESTE.recomecar(); e.target.textContent = 'Pronto, teste zerado'; });</script>

@@ -8,15 +8,15 @@
 <title>Cápsulas na TV</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=24">
+<link rel="stylesheet" href="visual.css?v=30">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="comum.js?v=24"></script>
-<script src="prova.js?v=24"></script>
-<script src="banco.js?v=24"></script>
-<script src="midia.js?v=24"></script>
-<script src="mural.js?v=24"></script>
+<script src="comum.js?v=30"></script>
+<script src="prova.js?v=30"></script>
+<script src="banco.js?v=30"></script>
+<script src="midia.js?v=30"></script>
+<script src="mural.js?v=30"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 .fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
@@ -148,7 +148,9 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
     const agora = () => window.CAPSULA_RELOGIO ?? Date.now();
     const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     const params = new URLSearchParams(location.search);
-    const eventoId = params.get('evento') || window.CAPSULA_TESTE?.eventoAntigo;
+    const eventoId = params.get('evento') || window.CAPSULA_TESTE?.eventoAntigo || window.CAPSULA_EVENTO;
+    // O telão é aberto a quem tiver o link. Os links pessoais (QR de cada um) só aparecem para quem entrou com a senha da lista.
+    const dono = teste || sessionStorage.getItem('capsula_guardiao') === 'ok';
     const extenso = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte'];
     let evento, pessoas = [], muralAberto = false;
     const fila = [];
@@ -165,7 +167,6 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         return r.json();
     }
     async function carregar() {
-        if (!teste && sessionStorage.getItem('capsula_guardiao') !== 'ok') { location.replace('entrega.html'); return; }
         try {
             evento = await ler(`eventos/${eventoId}`);
             if (!evento) { $('aviso').textContent = 'Evento não encontrado.'; return; }
@@ -268,9 +269,10 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         $('varal').replaceChildren(...pessoas.map((p) => {
             const b = document.createElement('button');
             b.type = 'button';
-            b.setAttribute('aria-label', `Mostrar o QR Code de ${p.nome}`);
             b.append(cartao(p));
+            if (dono) b.setAttribute('aria-label', `Mostrar o QR Code de ${p.nome}`); else { b.setAttribute('aria-label', p.nome); b.style.cursor = 'default'; }
             b.addEventListener('click', () => {
+                if (!dono) return;
                 $('qrNome').textContent = p.nome;
                 $('qr').replaceChildren();
                 new QRCode($('qr'), { text: linkDe(p), width: 320, height: 320, colorLight: '#f4e9d2', colorDark: '#12291f', correctLevel: QRCode.CorrectLevel.M });
