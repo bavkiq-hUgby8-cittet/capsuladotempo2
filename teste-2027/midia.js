@@ -39,7 +39,7 @@ window.festejar = () => {
 
 /** Música e vídeo da abertura. Se algum não carregar, a página segue com as fotos. */
 window.CAPSULA_MIDIA_FESTA = {
-    video: '__VIDEO_FESTA__',
+    video: 'https://d8j0ntlcm91z4.cloudfront.net/user_2waZwNCA8HrRlTOjeKdwXTdmW7Q/hf_20261223_184236_18b44c7b-bb3c-4be8-a23c-075085ac0995.mp4',
     musica: 'https://d8j0ntlcm91z4.cloudfront.net/user_2waZwNCA8HrRlTOjeKdwXTdmW7Q/hf_20261223_184238_98ee6647-7f32-4681-b189-e68c8678ba74.mp3'
 };
 window.CAPSULA_MIDIA = {
