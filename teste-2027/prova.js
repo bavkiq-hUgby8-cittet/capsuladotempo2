@@ -29,6 +29,7 @@
         })
     };
     window.CAPSULA_TESTE = { prova: true, sufixo: '&prova=1', eventoAntigo: 'evt_1766622258729_6n25ck4jk', recomecar() {} };
+    window.CAPSULA_CONVITE = 'jogador.html?evento=evt_teste_natal_2026'; // convite de teste
     window.CAPSULA_RELOGIO = Date.parse('2026-12-25T15:00:01.000Z');
     if (!liberado) { location.replace(`prova.html?voltar=${encodeURIComponent(location.pathname.split('/').pop() + location.search)}`); return; }
     document.addEventListener('DOMContentLoaded', () => {

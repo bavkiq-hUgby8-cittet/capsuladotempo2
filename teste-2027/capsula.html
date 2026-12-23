@@ -13,14 +13,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='9' width='26' height='19' rx='4' fill='%231c4a36'/><rect x='14' y='9' width='4' height='19' fill='%23a32c40'/><rect x='2' y='7' width='28' height='6' rx='2' fill='%23c8a679'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@300;400;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=9">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@300;400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=11">
+<link rel="stylesheet" href="retro.css?v=11">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-<script src="comum.js?v=9"></script>
-<script src="prova.js?v=9"></script>
-<script src="banco.js?v=9"></script>
-<script src="midia.js?v=9"></script>
+<script src="comum.js?v=11"></script>
+<script src="prova.js?v=11"></script>
+<script src="banco.js?v=11"></script>
+<script src="midia.js?v=11"></script>
+<script src="retro.js?v=11"></script>
+<script src="cartaz3d.js?v=11"></script>
+<script src="compartilhar.js?v=11"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 #fundo { position: fixed; inset: -40px; background: var(--noite) center/cover; filter: blur(30px) brightness(.45); }
@@ -85,6 +89,7 @@ html.festa .aposta h3 { color: #b3261a; }
 html.festa #som, html.festa textarea { background: rgba(6,44,50,.75); }
 html.festa #noQuadro { top: 39.8%; width: 18.6%; height: 9.2%; }
 #cena > img:not([src]) { visibility: hidden; }
+.bloco h2 { font: 400 1.5rem/1.15 'Titan One', sans-serif !important; margin: 0 !important; }
 .cap.fundo-foto > * { width: 100%; max-width: 500px; }
 .palavra { font: 400 clamp(2.8rem, 15vw, 5rem)/1.05 var(--titulo); color: var(--vela); overflow-wrap: anywhere; margin: 6px 0 34px; }
 .ouvir { width: 148px; height: 148px; border-radius: 50%; background: var(--fita); color: #fff; display: grid; place-items: center; margin: 30px auto 22px; position: relative; }
@@ -267,6 +272,13 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         const p = cap.perguntas || {};
         const audio = [cap.audioBase64, cap.audioUrl].filter(Boolean);
         caps = [];
+        if (TEMA === 'festa') {
+            $('livro').classList.add('retro');
+            caps = Retro.cenas({ el, cap, primeiro, ano: ano(cap.dataCriacao), dia: diaPorExtenso(cap.dataCriacao), foto, temFoto, polaroide, audio, agora: agora(),
+                apostas: (a) => [...capituloApostas(a).querySelectorAll('.aposta')], voz: capituloVoz, carta: capituloCarta, fim: fimDaFesta });
+            $('marcas').replaceChildren(...caps.map(() => el('i')));
+            return;
+        }
         caps.push(() => el('article', { classe: 'cap centro' }, polaroide(`${primeiro()}, ${ano(cap.dataCriacao)}`),
             el('h2', {}, temFoto ? dizer('Olha você aí.', 'Olha só quem apareceu!') : 'Esta cápsula é sua.'), el('p', { classe: 'sub' }, `Você fechou esta cápsula em ${diaPorExtenso(cap.dataCriacao)}. Muita coisa coube daquele dia até hoje.`),
             window.bancoCapsula && !CAPSULA_TESTE.prova ? el('p', { classe: 'sub aviso-foto' }, 'No teste há uma pintura aqui. Na cápsula de verdade entra a foto que a pessoa mandou.') : null));
@@ -286,12 +298,23 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         voz?.pause(); voz = null;
         CapsulaSom.tocar();
         atual = Math.max(0, Math.min(caps.length - 1, n));
-        $('folha').replaceChildren(caps[atual]());
+        const cena = caps[atual];
+        Retro.parar(); Cartaz.parar();
+        if (cena.montar) {
+            ['--c1', '--c2', '--c3'].forEach((v, i) => $('livro').style.setProperty(v, cena.cor[i]));
+            CapsulaSom.ritmo(cena.ritmo);
+        }
+        $('folha').replaceChildren(cena.montar ? cena.montar() : cena());
         $('folha').scrollTop = 0;
         [...$('marcas').children].forEach((m, i) => m.classList.toggle('foi', i <= atual));
         $('voltar').hidden = atual === 0;
         $('seguir').hidden = atual === caps.length - 1;
     }
+    // Tocar na tela avança (à esquerda, volta), menos onde há o que ler, arrastar ou responder.
+    $('folha').addEventListener('click', (e) => {
+        if (!caps[atual]?.toque || e.target.closest('button, a, input, textarea')) return;
+        ir(atual + (e.clientX < innerWidth * .28 ? -1 : 1));
+    });
     function capituloVoz(fontes) {
         const tocarIcone = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>';
         const pausarIcone = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
@@ -301,8 +324,8 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         const som = new Audio(fontes[0]);
         let i = 0;
         voz = som;
-        const parou = () => { botao.classList.remove('tocando'); botao.innerHTML = tocarIcone; };
-        som.addEventListener('play', () => { CapsulaSom.pausar(); botao.classList.add('tocando'); botao.innerHTML = pausarIcone; nota.textContent = 'É a sua voz.'; });
+        const parou = () => { $('livro').classList.remove('tocando-voz'); botao.classList.remove('tocando'); botao.innerHTML = tocarIcone; };
+        som.addEventListener('play', () => { CapsulaSom.pausar(); $('livro').classList.add('tocando-voz'); botao.classList.add('tocando'); botao.innerHTML = pausarIcone; nota.textContent = 'É a sua voz.'; });
         som.addEventListener('pause', parou);
         som.addEventListener('ended', () => { parou(); nota.textContent = 'Toque para ouvir de novo'; if (voz === som) CapsulaSom.tocar(); });
         som.addEventListener('timeupdate', () => { if (Number.isFinite(som.duration)) barra.style.width = `${som.currentTime / som.duration * 100}%`; });
@@ -334,6 +357,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
             const grupo = el('div');
             ['Aconteceu', 'Quase', 'Ainda não'].forEach((r) => grupo.append(el('button', { type: 'button', 'aria-pressed': 'false', aoTocar: (e) => {
                 [...grupo.children].forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+                if (r === 'Aconteceu') { CapsulaSom.tum(4); festejar(); }
             } }, r)));
             return el('section', { classe: 'aposta' }, el('h3', {}, t), el('p', {}, texto), grupo);
         }));
@@ -369,6 +393,19 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         caixa.append(el('button', { classe: 'botao claro largo', type: 'button', aoTocar: (e) => historia(e.currentTarget) }, 'Imagem para os Stories'),
             el('button', { classe: 'botao vazado largo', type: 'button', aoTocar: () => ir(0) }, 'Ver tudo de novo'));
         art.append(caixa);
+        return art;
+    }
+
+    /** Última tela da versão festiva: compartilhar, responder e o convite para a próxima. */
+    function fimDaFesta() {
+        const art = el('article', { classe: 'r fim' });
+        const partilha = Cartaz.painel({ cap, foto, temFoto, nome: primeiro(), ano: ano(cap.dataCriacao) });
+        const resposta = capituloFim();
+        resposta.querySelector('.botao.claro').remove();
+        const bloco = el('section', { classe: 'bloco' }, ...resposta.childNodes);
+        const convite = window.CAPSULA_CONVITE ? el('section', { classe: 'bloco convite' }, el('h3', {}, 'E a próxima lata?'), el('p', {}, 'Escreva hoje a cápsula 2026 para 2027. Ela abre no Natal que vem.'),
+            el('a', { classe: 'botao largo', href: CAPSULA_CONVITE }, 'Fazer a minha de 2027')) : null;
+        art.append(el('h2', { classe: 'bate' }, `${primeiro()}, que ano!`), el('p', { classe: 'fala' }, 'Seu vídeo está saindo do forno. Mostre para a turma.'), partilha, ...(convite ? [convite] : []), bloco);
         return art;
     }
 

@@ -68,6 +68,7 @@
             update: async (campos) => Object.entries(campos).forEach(([k, v]) => por(`${c}/${k}`, v))
         })
     };
+    window.CAPSULA_CONVITE = `jogador.html?evento=${E26}`; // no site de verdade, o evento da edição 2026 para 2027
     window.CAPSULA_TESTE = { sufixo: '&quando=dia', evento: E26, eventoAntigo: E25, recomecar: () => { localStorage.removeItem(CHAVE); localStorage.removeItem('capsula_enviados'); } };
 
     // ?quando=dia mostra como fica no dia da abertura, ao meio-dia.

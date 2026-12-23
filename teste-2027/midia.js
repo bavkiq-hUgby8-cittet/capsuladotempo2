@@ -47,7 +47,7 @@ window.CAPSULA_MIDIA = {
     musica: 'https://d8j0ntlcm91z4.cloudfront.net/user_2waZwNCA8HrRlTOjeKdwXTdmW7Q/hf_20261223_153203_6bb1aa3b-a946-4225-99a2-83d7319659ff.mp3'
 };
 window.CapsulaSom = (function () {
-    let faixa = null, querTocar = false, emSilencio = false;
+    let faixa = null, querTocar = false, emSilencio = false, ctx = null;
     function preparar() {
         if (!faixa) { faixa = new Audio(window.CAPSULA_MIDIA.musica); faixa.loop = true; faixa.volume = 0.7; faixa.preload = 'auto'; }
         return faixa;
@@ -57,6 +57,21 @@ window.CapsulaSom = (function () {
         preparar,
         tocar() { querTocar = true; aplicar(); },
         pausar() { querTocar = false; aplicar(); },
+        contexto() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; },
+        /** Ritmo da retrospectiva: 0 é calmo (voz, carta), 5 é festa. */
+        ritmo(n) { const f = preparar(); f.playbackRate = n ? .96 + n * .032 : .9; f.volume = n ? .5 + n * .09 : .28; },
+        /** Batida de zabumba com um sininho que sobe a cada peça. Gerada na hora, sem arquivo. */
+        tum(i = 0) {
+            if (emSilencio || document.hidden) return;
+            try {
+                ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+                if (ctx.state === 'suspended') ctx.resume();
+                const t = ctx.currentTime, nota = (f0, f1, dur, vol, tipo) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur); };
+                nota(165, 48, .26, .55, 'sine');
+                const f = 523.25 * 2 ** ([0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5) % 2);
+                nota(f, f, .4, .12, 'triangle');
+            } catch (e) { /* sem áudio, segue a festa */ }
+        },
         alternar() { emSilencio = !emSilencio; aplicar(); return emSilencio; }
     };
 })();
