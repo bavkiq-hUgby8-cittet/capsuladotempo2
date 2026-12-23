@@ -6,7 +6,10 @@
 #livro.retro #passos { position: relative; z-index: 3; }
 #livro.retro #passos .botao.claro { background: var(--c2); color: var(--c1); }
 #livro.retro #passos .botao.vazado { background: transparent; color: var(--c2); box-shadow: inset 0 0 0 2px var(--c2); }
-.r { width: 100%; max-width: 600px; margin: 0 auto; padding: 22px 24px 14px; display: flex; flex-direction: column; justify-content: center; gap: 14px; position: relative; -webkit-tap-highlight-color: transparent; }
+.r { width: 100%; max-width: 600px; margin: 0 auto; padding: 22px 24px 14px; display: flex; flex-direction: column; gap: 14px; position: relative; -webkit-tap-highlight-color: transparent; }
+/* Centraliza quando cabe; quando não cabe, começa do título e rola */
+.r::before, .r::after { content: ''; flex: 1 0 0px; margin: 0 0 -14px; } .r::after { margin: -14px 0 0; }
+.r > * { flex-shrink: 0; }
 .r h2, .r .grita { font-family: 'Titan One', 'Pacifico', sans-serif; font-weight: 400; line-height: 1.06; text-wrap: balance; }
 html.festa #livro.retro .cap h2 { font-family: 'Titan One', sans-serif; line-height: 1.08; }
 .r .grita.inteira { white-space: nowrap; overflow-wrap: normal; }
