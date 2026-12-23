@@ -263,6 +263,12 @@
         .tag, .pessoa-card, .escala-num { border-radius: 12px; font-family: var(--texto); }
         .contador-selecao { background: none; border: 0; padding: 0; text-align: left; }
         .pessoa-card .emoji { display: none; }
+        .pergunta-box { background: none; border: 0; border-radius: 0; padding: 0; margin-bottom: 26px; }
+        .pergunta-box label { color: var(--claro); font-size: 1.08rem; }
+        .pergunta-box input, .pergunta-box textarea { width: 100%; box-sizing: border-box; border-radius: 12px; }
+        .tela input, .tela textarea { border-width: 1.5px; border-radius: 12px; }
+        .escala-felicidade, .escala-container, .escala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .escala-num { width: auto; min-height: 48px; }
         .categoria-titulo { color: var(--claro); font-weight: 600; }
         #mensagem { background: var(--papel) !important; color: var(--tinta) !important; font: 400 1.25rem/1.6 var(--mao) !important; border-color: var(--kraft) !important; }
         #mensagem::placeholder { color: #7d7463 !important; }
@@ -276,6 +282,7 @@
         .sucesso-titulo { color: var(--claro); }
         .loading-overlay { background: linear-gradient(rgba(8,18,13,.45), rgba(8,18,13,.75)), url(img/lata.jpg) center/cover; }
         .loading-capsula { display: none; }
+        .btn-gravar, .btn-continuar { animation: none !important; box-shadow: none !important; }
         .toast { background: var(--papel); color: #1c2b20; }
     </style>
 </head>
@@ -424,8 +431,8 @@
             </div>
             <div class="header-tela">
                 <p class="passo">Passo 3 de 6</p>
-                <h2>Pessoas Importantes</h2>
-                <p>Quem você quer se dedicar mais este ano?</p>
+                <h2>Quem importa para você</h2>
+                <p>A quem você quer se dedicar mais no próximo ano?</p>
             </div>
             
             <div class="pessoas-grid">
@@ -471,8 +478,8 @@
             </div>
             <div class="header-tela">
                 <p class="passo">Passo 4 de 6</p>
-                <h2>Reflexões</h2>
-                <p>Responda para seu eu do futuro</p>
+                <h2>Conte como está hoje</h2>
+                <p>É o que você vai reler daqui a um ano.</p>
             </div>
             
             <div class="pergunta-box">
@@ -527,13 +534,13 @@
             </div>
             <div class="header-tela">
                 <p class="passo">Passo 5 de 6</p>
-                <h2>Mensagem de Voz</h2>
-                <p>Grave um recado para seu eu do futuro!</p>
+                <h2>Grave a sua voz</h2>
+                <p>Daqui a um ano, ouvir a si mesmo emociona mais do que ler.</p>
             </div>
             
             <div class="audio-section">
                 
-                <div class="audio-title">Fale para você mesmo!</div>
+                <div class="audio-title">O que você quer dizer para você?</div>
                 <div class="audio-desc">E aí, futuro eu! O que você gostaria de dizer?<br>Conte seus sonhos, medos, esperanças...</div>
                 
                 <div class="tempo-gravacao" id="tempoGravacao">00:00</div>
