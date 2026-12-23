@@ -9,8 +9,6 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
     
-    <!-- GIF.js para criar GIFs animados -->
-    
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
     <script src="comum.js?v=4"></script>
@@ -286,7 +284,6 @@
     <div class="container">
         <!-- TELA BOAS VINDAS -->
         <div class="tela tela-boas active" id="telaBoas">
-            <div class="icone-presente">🎁</div>
             <h1 class="titulo-evento" id="nomeEvento">Cápsula do Tempo</h1>
             <p class="subtitulo">Escreva hoje para quem você vai ser no próximo Natal. Leva uns dez minutos.</p>
             <div class="data-abertura">Abre em <span id="dataEvento">--/--/----</span></div>
@@ -312,17 +309,17 @@
             <div class="foto-section">
                 <div class="foto-container" id="fotoContainer">
                     <div class="foto-placeholder" id="fotoPlaceholder" onclick="abrirGaleria()">
-                        <span>📷</span>
+                        
                         <p>Toque para adicionar foto</p>
                     </div>
                 </div>
                 
                 <div class="foto-opcoes" id="fotoOpcoes">
                     <button class="btn-foto" onclick="abrirCamera()">
-                        <span>📸</span> Tirar Selfie
+                        Tirar selfie
                     </button>
                     <button class="btn-foto" onclick="abrirGaleria()">
-                        <span>🖼️</span> Escolher da Galeria
+                        Escolher da galeria
                     </button>
                 </div>
                 
@@ -330,7 +327,7 @@
                     <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
                     <div class="camera-actions">
                         <button class="btn-cancelar-camera" onclick="fecharCamera()">Cancelar</button>
-                        <button class="btn-capturar" onclick="capturarFoto()">📷</button>
+                        <button class="btn-capturar" onclick="capturarFoto()" aria-label="Tirar a foto"></button>
                     </div>
                 </div>
                 
@@ -534,12 +531,12 @@
             </div>
             
             <div class="audio-section">
-                <div class="audio-icon">🎙️</div>
+                
                 <div class="audio-title">Fale para você mesmo!</div>
                 <div class="audio-desc">E aí, futuro eu! O que você gostaria de dizer?<br>Conte seus sonhos, medos, esperanças...</div>
                 
                 <div class="tempo-gravacao" id="tempoGravacao">00:00</div>
-                <button class="btn-gravar" id="btnGravar" onclick="toggleGravacao()">🎤</button>
+                <button class="btn-gravar" id="btnGravar" onclick="toggleGravacao()" aria-label="Gravar"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
                 <div class="tempo-limite">Máximo: 60 segundos</div>
                 
                 <div class="audio-preview" id="audioPreview" style="display:none">
@@ -609,7 +606,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
 
         <!-- TELA SUCESSO -->
         <div class="tela tela-sucesso" id="telaSucesso">
-            <div class="sucesso-foto" id="sucessoFoto">🎉</div>
+            <div class="sucesso-foto" id="sucessoFoto"></div>
             <h2 class="sucesso-titulo">Cápsula lacrada</h2>
             <p class="sucesso-msg" id="sucessoMsg">Sua cápsula está segura até a cerimônia!</p>
             <div class="sucesso-data">Abre em <span id="sucessoData">--/--/----</span></div>
@@ -636,7 +633,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
 
     <!-- LOADING -->
     <div class="loading-overlay" id="loading">
-        <div class="loading-capsula">🎁</div>
+        
         <div class="loading-text">Lacrando sua cápsula...</div>
     </div>
 
@@ -850,7 +847,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             fotoBase64 = null;
             const container = document.getElementById('fotoContainer');
             container.classList.remove('has-photo');
-            container.innerHTML = `<div class="foto-placeholder" onclick="abrirGaleria()"><span>📷</span><p>Toque para adicionar foto</p></div>`;
+            container.innerHTML = `<div class="foto-placeholder" onclick="abrirGaleria()"><p>Toque para adicionar foto</p></div>`;
             document.getElementById('fotoInput').value = '';
         }
 
@@ -962,7 +959,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             document.getElementById('audioPreview').style.display = 'none';
             document.getElementById('audioConfirmado').style.display = 'none';
             document.getElementById('btnGravar').style.display = 'flex';
-            document.getElementById('btnGravar').innerHTML = '🎤';
+            document.getElementById('btnGravar').innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
             document.getElementById('tempoGravacao').style.display = 'block';
             document.getElementById('tempoGravacao').textContent = '00:00';
         }
