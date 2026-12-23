@@ -279,6 +279,9 @@
         .btn-zap { background: var(--fita); }
         .sucesso-btns .btn-compartilhar { background: var(--lata); }
         .sucesso-foto { border-radius: 3px; border: 10px solid #fbf8f1; border-bottom-width: 34px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+        .sucesso-foto:not(:has(img)) { display: none; }
+        .sucesso-data { background: none; padding: 0; }
+        .sucesso-btns .btn-ver { background: none; color: var(--claro); border: 1.5px solid rgba(248,241,227,.5); }
         .sucesso-titulo { color: var(--claro); }
         .loading-overlay { background: linear-gradient(rgba(8,18,13,.45), rgba(8,18,13,.75)), url(img/lata.jpg) center/cover; }
         .loading-capsula { display: none; }
@@ -986,7 +989,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             document.getElementById('resumoDesejos').innerHTML = desejosSelecionados.map(d => `<span class="mini-tag">${d}</span>`).join('');
             document.getElementById('resumoPessoas').textContent = pessoasSelecionadas.length > 0 ? pessoasSelecionadas.join(', ') : '-';
             document.getElementById('resumoFelicidade').textContent = notaFelicidade || '-';
-            document.getElementById('resumoAudio').textContent = audioConfirmadoFlag ? '✅ Gravado' : 'Sem áudio';
+            document.getElementById('resumoAudio').textContent = audioConfirmadoFlag ? 'Gravado' : 'Sem áudio';
             mostrarTela('telaMensagem');
         }
 
