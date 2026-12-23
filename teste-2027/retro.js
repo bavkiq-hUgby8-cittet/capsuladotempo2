@@ -53,7 +53,7 @@ window.Retro = (function () {
 
         const nota = Math.max(0, Math.min(10, Number(p.felicidade) || 0));
         if (nota) nova(['#e8407f', '#fffaf0', '#ffd23f'], 3, false, () => {
-            const bolas = el('div', { classe: 'bolas' }, ...Array.from({ length: 10 }, (_, i) => el('i', i < nota ? { classe: 'sim bate', ...t(.5 + i * .16) } : {})));
+            const bolas = el('div', { classe: `bolas${nota < 5 ? ' calma' : ''}` }, ...Array.from({ length: 10 }, (_, i) => el('i', i < nota ? { classe: 'sim bate', ...t(.5 + i * .16) } : {})));
             batidas(.5, .16, nota);
             const hoje = el('b', {}, '?'), frase = el('p', { classe: 'fala' }, 'E hoje? Arraste e responda.');
             const faixa = el('input', { type: 'range', min: 1, max: 10, value: nota, id: 'hoje', 'aria-label': 'Sua felicidade hoje, de 1 a 10' });

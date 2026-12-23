@@ -2,11 +2,11 @@
 #livro.retro { --c1: #0b4a52; --c2: #fffaf0; --c3: #ffd23f; background: var(--c1); color: var(--c2); transition: opacity 1s, background-color .5s; overflow: hidden; }
 #livro.retro #marcas i { background: color-mix(in srgb, var(--c2) 28%, transparent); }
 #livro.retro #marcas i.foi { background: var(--c2); }
-#livro.retro #folha { position: relative; z-index: 2; overflow-x: hidden; }
+#livro.retro #folha { position: relative; z-index: 2; overflow-x: hidden; grid-template-rows: minmax(100%, max-content); }
 #livro.retro #passos { position: relative; z-index: 3; }
 #livro.retro #passos .botao.claro { background: var(--c2); color: var(--c1); }
 #livro.retro #passos .botao.vazado { background: transparent; color: var(--c2); box-shadow: inset 0 0 0 2px var(--c2); }
-.r { width: 100%; max-width: 600px; min-height: 100%; margin: 0 auto; padding: 22px 24px 14px; display: flex; flex-direction: column; justify-content: center; gap: 14px; position: relative; -webkit-tap-highlight-color: transparent; }
+.r { width: 100%; max-width: 600px; margin: 0 auto; padding: 22px 24px 14px; display: flex; flex-direction: column; justify-content: center; gap: 14px; position: relative; -webkit-tap-highlight-color: transparent; }
 .r h2, .r .grita { font-family: 'Titan One', 'Pacifico', sans-serif; font-weight: 400; line-height: 1.06; text-wrap: balance; }
 html.festa #livro.retro .cap h2 { font-family: 'Titan One', sans-serif; line-height: 1.08; }
 .r .grita.inteira { white-space: nowrap; overflow-wrap: normal; }
@@ -58,6 +58,8 @@ html.festa .r h2 { font-family: 'Titan One', sans-serif; font-size: clamp(1.9rem
 .bolas i { aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; }
 .bolas i.sim { background: var(--c3); }
 .bolas i.sim { background: #ffd23f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='14' cy='16' r='2.9' fill='%2323305c'/%3E%3Ccircle cx='26' cy='16' r='2.9' fill='%2323305c'/%3E%3Cpath d='M11 22.5h18a9 8.5 0 0 1-18 0z' fill='%2323305c'/%3E%3Cpath d='M15.5 28.8a5.6 3.2 0 0 1 9 0a8.6 8 0 0 1-9 0z' fill='%23ff5a5f'/%3E%3C/svg%3E") center/100%; }
+/* Nota baixa pede cara neutra, não risada */
+.bolas.calma i.sim { background: #ffd23f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='14' cy='16' r='2.9' fill='%2323305c'/%3E%3Ccircle cx='26' cy='16' r='2.9' fill='%2323305c'/%3E%3Cpath d='M13 27h14' stroke='%2323305c' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E") center/100%; }
 .hoje { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; font-weight: 700; font-size: 1.1rem; }
 .hoje input { width: 100%; height: 46px; accent-color: var(--c3); }
 .hoje b { font: 400 2rem/1 'Titan One', sans-serif; min-width: 1.3em; text-align: center; }
