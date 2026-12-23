@@ -29,6 +29,7 @@ html, body { height: 100%; overflow: hidden; }
 #cena .aberta, #cena video { opacity: 0; transition: opacity .5s; }
 #cena.video video { opacity: 1; }
 #cena.aberta .aberta { opacity: 1; }
+#cena.aberta video { transition-delay: .5s; }
 #cena.sem-video .aberta { transition-duration: 1.8s; }
 #cena.entrar { transform: scale(6); opacity: 0; }
 .chama { position: absolute; left: 60%; top: 4%; width: 44%; height: 32%; background: radial-gradient(closest-side, rgba(255,190,90,.42), rgba(255,170,60,.12) 55%, transparent); animation: chama 3.4s ease-in-out infinite; }
