@@ -220,5 +220,5 @@ window.Cartaz = (function () {
         })().catch((e) => { console.error(e); estado('refazer'); });
         return janela;
     }
-    return { painel, parar };
+    return { painel, parar, arquivo: () => pronto };
 })();
