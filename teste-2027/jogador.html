@@ -556,12 +556,12 @@
                 </div>
                 
                 <div class="audio-confirmado" id="audioConfirmado" style="display:none">
-                    <span class="check">✅</span>
+                    
                     <div class="info">
                         <strong>Áudio gravado com sucesso!</strong>
                         <div class="duracao" id="duracaoAudio">00:00</div>
                     </div>
-                    <button style="background:transparent;border:none;color:white;cursor:pointer;font-size:1.3rem" onclick="regravar()">🔄</button>
+                    <button class="btn-regravar" onclick="regravar()">Gravar de novo</button>
                 </div>
             </div>
             
@@ -581,9 +581,9 @@
                 <div class="progress-step active"></div>
             </div>
             <div class="header-tela">
-                <p class="passo">Passo 6 de 6 - Último!</p>
-                <h2>Carta para o Futuro</h2>
-                <p>Escreva uma mensagem especial</p>
+                <p class="passo">Passo 6 de 6</p>
+                <h2>A sua carta</h2>
+                <p>Escreva como quem conversa com você mesmo daqui a um ano.</p>
             </div>
             
             <div class="resumo-section">
@@ -986,7 +986,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             document.getElementById('resumoDesejos').innerHTML = desejosSelecionados.map(d => `<span class="mini-tag">${d}</span>`).join('');
             document.getElementById('resumoPessoas').textContent = pessoasSelecionadas.length > 0 ? pessoasSelecionadas.join(', ') : '-';
             document.getElementById('resumoFelicidade').textContent = notaFelicidade || '-';
-            document.getElementById('resumoAudio').textContent = audioConfirmadoFlag ? '✅ Gravado' : '❌ Não';
+            document.getElementById('resumoAudio').textContent = audioConfirmadoFlag ? '✅ Gravado' : 'Sem áudio';
             mostrarTela('telaMensagem');
         }
 
