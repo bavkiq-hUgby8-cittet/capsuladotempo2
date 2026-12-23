@@ -40,11 +40,14 @@ window.Retro = (function () {
         });
 
         if ((p.palavra || '').trim()) nova(['#0f8f84', '#fffaf0', '#ffd23f'], 2, true, () => {
-            const w = p.palavra.trim(), curto = w.length <= 14;
+            const w = p.palavra.trim(), curto = w.length <= 16;
+            // mede de verdade para a palavra caber inteira numa linha
+            const m = document.createElement('canvas').getContext('2d'); let largura = w.length * 62; if (m) { m.font = "100px 'Titan One', sans-serif"; largura = m.measureText(w).width; }
+            const util = Math.min(innerWidth, 600) - 56, tam = Math.min(150, util / largura * 100);
             const fundo = el('div', { classe: 'letreiro', 'aria-hidden': 'true' }, ...Array.from({ length: 7 }, () => el('p', {}, `${w}  `.repeat(Math.max(8, Math.ceil(120 / w.length))))));
             batidas(1, .35, 3);
             return el('div', { style: 'display:contents' }, fundo, el('article', { classe: 'r' }, el('p', { classe: 'fala sobe' }, `Se ${x.ano} coubesse numa palavra, a sua era`),
-                el('p', { classe: 'grita bate', style: `--t:1s;font-size:${curto ? `min(${(150 / Math.max(w.length, 5)).toFixed(1)}vw, 8rem)` : 'clamp(1.8rem, 9vw, 3.4rem)'}` }, w),
+                el('p', { classe: `grita bate${curto ? ' inteira' : ''}`, style: `--t:1s;font-size:${curto ? `${tam.toFixed(0)}px` : 'clamp(1.8rem, 9vw, 3.4rem)'}` }, w),
                 el('p', { classe: 'fala sobe', ...t(1.9) }, 'Ainda combina com você?')));
         });
 

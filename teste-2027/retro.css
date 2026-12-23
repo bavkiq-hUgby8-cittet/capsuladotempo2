@@ -8,6 +8,9 @@
 #livro.retro #passos .botao.vazado { background: transparent; color: var(--c2); box-shadow: inset 0 0 0 2px var(--c2); }
 .r { width: 100%; max-width: 600px; min-height: 100%; margin: 0 auto; padding: 22px 24px 14px; display: flex; flex-direction: column; justify-content: center; gap: 14px; position: relative; -webkit-tap-highlight-color: transparent; }
 .r h2, .r .grita { font-family: 'Titan One', 'Pacifico', sans-serif; font-weight: 400; line-height: 1.06; text-wrap: balance; }
+html.festa #livro.retro .cap h2 { font-family: 'Titan One', sans-serif; line-height: 1.08; }
+.r .grita.inteira { white-space: nowrap; overflow-wrap: normal; }
+@media (orientation: landscape) and (max-height: 520px) { .turma, .cara { display: none; } }
 html.festa .r h2 { font-family: 'Titan One', sans-serif; font-size: clamp(1.9rem, 8.6vw, 3rem); line-height: 1.08; margin: 0; }
 .r .fala { font-size: clamp(1.12rem, 4.7vw, 1.4rem); line-height: 1.4; font-weight: 600; }
 .r .grita { font-size: clamp(3rem, 21vw, 8rem); color: var(--c3); overflow-wrap: anywhere; }
@@ -42,10 +45,10 @@ html.festa .r h2 { font-family: 'Titan One', sans-serif; font-size: clamp(1.9rem
 .lampadas { position: absolute; inset: -20px; pointer-events: none; }
 .lampadas i { position: absolute; width: 13px; height: 13px; border-radius: 50%; margin: -6px; background: var(--k); box-shadow: 0 0 12px 3px var(--k); animation: pisca 1s steps(2) infinite; animation-delay: calc(var(--n) * -.25s); }
 @keyframes pisca { 50% { opacity: .25; box-shadow: none; } }
-.fundo-retrato { position: absolute; inset: -60px; z-index: 0; background: center/cover; filter: blur(26px) saturate(1.3) brightness(.5); animation: respira 14s ease-in-out infinite alternate; }
+.fundo-retrato { position: fixed; inset: -60px; z-index: -1; background: center/cover; filter: blur(26px) saturate(1.3) brightness(.5); animation: respira 14s ease-in-out infinite alternate; }
 
 /* Letreiro da palavra */
-.letreiro { position: absolute; inset: -10% -30%; z-index: 0; display: flex; flex-direction: column; justify-content: space-between; opacity: .15; rotate: -9deg; pointer-events: none; }
+.letreiro { position: fixed; inset: -10% -30%; z-index: -1; display: flex; flex-direction: column; justify-content: space-between; opacity: .15; rotate: -9deg; pointer-events: none; }
 .letreiro p { white-space: nowrap; font: 400 13vh/1 'Titan One', sans-serif; animation: letreiro 16s linear infinite; }
 .letreiro p:nth-child(even) { animation-direction: reverse; }
 @keyframes letreiro { to { transform: translateX(-50%); } }
@@ -54,7 +57,7 @@ html.festa .r h2 { font-family: 'Titan One', sans-serif; font-size: clamp(1.9rem
 .bolas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 420px; width: 100%; align-self: center; }
 .bolas i { aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.22); display: grid; place-items: center; }
 .bolas i.sim { background: var(--c3); }
-.bolas i.sim::before { content: ''; width: 52%; height: 42%; background: radial-gradient(circle at 22% 18%, #23305c 13%, transparent 15%), radial-gradient(circle at 78% 18%, #23305c 13%, transparent 15%), radial-gradient(ellipse at 50% 52%, transparent 37%, #23305c 39%, #23305c 51%, transparent 53%) 0 0/100% 100%; clip-path: polygon(0 0, 100% 0, 100% 36%, 100% 100%, 0 100%); }
+.bolas i.sim { background: #ffd23f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='14' cy='16' r='2.9' fill='%2323305c'/%3E%3Ccircle cx='26' cy='16' r='2.9' fill='%2323305c'/%3E%3Cpath d='M11 22.5h18a9 8.5 0 0 1-18 0z' fill='%2323305c'/%3E%3Cpath d='M15.5 28.8a5.6 3.2 0 0 1 9 0a8.6 8 0 0 1-9 0z' fill='%23ff5a5f'/%3E%3C/svg%3E") center/100%; }
 .hoje { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; font-weight: 700; font-size: 1.1rem; }
 .hoje input { width: 100%; height: 46px; accent-color: var(--c3); }
 .hoje b { font: 400 2rem/1 'Titan One', sans-serif; min-width: 1.3em; text-align: center; }
