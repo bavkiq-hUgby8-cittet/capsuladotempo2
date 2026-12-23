@@ -4,6 +4,13 @@ Sistema interativo para criar cápsulas do tempo em eventos como Natal e Ano Nov
 
 Este repositório (`capsuladotempo2`) é a versão usada pela família no Natal de 2025. O repositório irmão `capsuladotempo` é uma versão anterior, menor, e não é onde as cápsulas daquele Natal estão salvas.
 
+## Como está desde 23/12/2026
+
+- Raiz: versão nova. `index.html` (entrada), `capsula.html?id=` (link pessoal), `tv.html` (telão, sem senha), `entrega.html` (lista de links, com senha), `jogador.html` (edição 2026 para 2027).
+- `site.js` guarda o evento do telão e o da edição nova.
+- `antiga/`: versão de 2025 e o painel do guardião, com a mesma senha.
+- `teste-2027/`: testes com dados inventados.
+
 ## Abertura do Natal 2025 Veloso
 
 A data **não está fixa no código**. Ela está no Firebase, no evento `Natal 2025 Veloso`:
