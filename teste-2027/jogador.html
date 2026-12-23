@@ -260,7 +260,8 @@
         .foto-preview { border-radius: 0; }
         .foto-placeholder { color: #cfc4b4; }
         .btn-foto { border-radius: 12px; }
-        .tag, .pessoa-card, .escala-num { border-radius: 12px; }
+        .tag, .pessoa-card, .escala-num { border-radius: 12px; font-family: var(--texto); }
+        .contador-selecao { background: none; border: 0; padding: 0; text-align: left; }
         .pessoa-card .emoji { display: none; }
         .categoria-titulo { color: var(--claro); font-weight: 600; }
         #mensagem { background: var(--papel) !important; color: var(--tinta) !important; font: 400 1.25rem/1.6 var(--mao) !important; border-color: var(--kraft) !important; }
@@ -358,8 +359,8 @@
             </div>
             <div class="header-tela">
                 <p class="passo">Passo 2 de 6</p>
-                <h2>Suas Prioridades</h2>
-                <p>Quais são suas prioridades para o ano que vem chegando?</p>
+                <h2>O que você quer para o próximo ano?</h2>
+                <p>Toque no que importa agora. No dia, você confere o que aconteceu.</p>
             </div>
             <div class="contador-selecao">Selecionados: <span id="contadorDesejos">0</span> / 10</div>
             
@@ -933,7 +934,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
                     };
                     mediaRecorder.start(100);
                     btn.classList.add('gravando');
-                    btn.innerHTML = '⏹️';
+                    btn.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff"/></svg>';
                     tempoInicio = Date.now();
                     timerInterval = setInterval(atualizarTempo, 100);
                     setTimeout(() => { if (mediaRecorder?.state === 'recording') pararGravacao(); }, 60000);
