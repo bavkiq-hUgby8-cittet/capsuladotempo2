@@ -124,7 +124,7 @@ window.Cartaz = (function () {
         quadro = requestAnimationFrame(rodar);
         if (!janela.isConnected) { parar(); return; }
         const t = (agora - inicio) / 1000;
-        if (gravando) { progresso(lim(t / total)); if (t >= total) { pintar(total - .01); gravando.parar(); return; } pintar(Math.max(0, t)); return; }
+        if (gravando) { progresso(lim(t / total)); if (t >= total) { pintar(total - .01); gravando.parar(); return; } pintar(Math.max(0, t)); gravando.quadro(); return; }
         if (!document.hidden) pintar(Math.max(0, t) % total);
     }
     function parar() { cancelAnimationFrame(quadro); quadro = 0; versao++; gravando?.parar(true); }
@@ -156,7 +156,8 @@ window.Cartaz = (function () {
         const encerrar = (cancela) => { if (parado) return; parado = true; cancelado = !!cancela; if (rec.state !== 'inactive') rec.stop(); som?.fim(); };
         const sumiu = () => { if (document.hidden) encerrar(true); };
         document.addEventListener('visibilitychange', sumiu);
-        gravando = { parar: encerrar }; inicio = performance.now(); pintar(0); rec.start(500); som?.tocar();
+        const faixaDeVideo = fluxo.getVideoTracks()[0], esperado = total;
+        gravando = { parar: encerrar, quadro: () => faixaDeVideo.requestFrame?.() }; inicio = performance.now(); pintar(0); rec.start(500); som?.tocar();
         await fim;
         document.removeEventListener('visibilitychange', sumiu);
         if (gravando?.parar === encerrar) gravando = null;
@@ -166,8 +167,14 @@ window.Cartaz = (function () {
         if (cancelado || !partes.length) { estado('refazer'); return; }
         const mp4 = tipo.includes('mp4'), mime = mp4 ? 'video/mp4' : 'video/webm';
         pronto = new File([new Blob(partes, { type: mime })], `minha-capsula-do-tempo.${mp4 ? 'mp4' : 'webm'}`, { type: mime });
+        // Se o aparelho engoliu parte do filme, tenta de novo uma vez; na segunda, entrega a imagem.
+        const durou = await duracao(pronto);
+        if (minha !== versao) return;
+        if (durou && durou < esperado * .85) { console.warn('vídeo incompleto', durou, esperado); if (!repetiu) { repetiu = true; return gravar(); } await fotografar(); aviso('Seu aparelho não deu conta do vídeo, então fiz uma imagem.'); return; }
         estado('pronto');
     }
+    let repetiu = false;
+    const duracao = (f) => new Promise((ok) => { const v = document.createElement('video'), u = URL.createObjectURL(f), fim = (n) => { URL.revokeObjectURL(u); ok(n); }; v.preload = 'metadata'; v.muted = true; v.onloadedmetadata = () => fim(Number.isFinite(v.duration) ? v.duration : 0); v.onerror = () => fim(0); setTimeout(() => fim(0), 4000); v.src = u; });
     /** Imagem parada: o filme congelado no melhor momento. */
     const congelar = () => new Promise((ok) => { pintar(melhorFoto); tela.toBlob((b) => ok(b && new File([b], 'minha-capsula-do-tempo.jpg', { type: 'image/jpeg' })), 'image/jpeg', .93); });
     async function fotografar() { pronto = await congelar(); estado(pronto ? 'pronto' : 'refazer'); }
@@ -202,7 +209,7 @@ window.Cartaz = (function () {
             <label class="linkado trocar"><span>Usar outra foto</span><input type="file" accept="image/*"></label></details>
             <div class="miudos"><button class="linkado guardar" type="button">Salvar no celular</button><button class="linkado so-imagem" type="button">Só a imagem</button>${window.CAPSULA_CONVITE ? '<button class="linkado convite" type="button">Copiar convite de 2027</button>' : ''}</div>`;
         tela = null;
-        const refazer = () => { roteiro(); return gravar().catch((e) => { console.error(e); gravando = null; estado('refazer'); }); };
+        const refazer = () => { repetiu = false; roteiro(); return gravar().catch((e) => { console.error(e); gravando = null; estado('refazer'); }); };
         janela.querySelectorAll('fieldset input').forEach((i) => i.addEventListener('change', refazer));
         janela.querySelector('.principal').addEventListener('click', () => pronto ? mandar(pronto) : refazer());
         janela.querySelector('.guardar').addEventListener('click', () => pronto ? salvar(pronto) : aviso('Só mais um pouquinho, o vídeo está ficando pronto.'));
