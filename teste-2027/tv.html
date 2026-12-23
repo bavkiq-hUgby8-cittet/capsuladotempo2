@@ -8,20 +8,20 @@
 <title>Cápsulas na TV</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=4">
+<link rel="stylesheet" href="visual.css?v=5">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="comum.js?v=4"></script>
-<script src="banco.js?v=4"></script>
-<script src="midia.js?v=4"></script>
+<script src="comum.js?v=5"></script>
+<script src="banco.js?v=5"></script>
+<script src="midia.js?v=5"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 .fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
 .fundo.ver { opacity: 1; }
 #f-lata { background-image: url(img/larga.jpg); animation: aproximar 40s ease-out both; transform-origin: 70% 60%; }
-#f-familia { background-image: linear-gradient(rgba(8,18,13,.15), rgba(8,18,13,.75)), url(img/familia.jpg); }
-#f-familia.ver { animation: aproximar 16s ease-out both; }
+#f-cidade { background-image: linear-gradient(rgba(8,18,13,.15), rgba(8,18,13,.75)), url(img/cidade.jpg); }
+#f-cidade.ver { animation: aproximar 16s ease-out both; }
 @keyframes aproximar { from { transform: scale(1); } to { transform: scale(1.09); } }
 .tela { position: fixed; inset: 0; padding: 5vh 5vw; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
 .tela.ver { opacity: 1; pointer-events: auto; }
@@ -66,7 +66,7 @@ html, body { height: 100%; overflow: hidden; }
 </head>
 <body>
 <div class="fundo ver" id="f-lata"></div>
-<div class="fundo" id="f-familia"></div>
+<div class="fundo" id="f-cidade"></div>
 <section class="tela ver" id="inicio">
     <h1 id="titulo"></h1>
     <p id="sub"></p>
@@ -159,14 +159,14 @@ html, body { height: 100%; overflow: hidden; }
         const n = pessoas.length;
         const quantas = extenso[n] || String(n);
         await espera(1500);
-        $('f-familia').classList.add('ver');
+        $('f-cidade').classList.add('ver');
         for (const [t, ms] of [['Lembra do último Natal?', 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} uma carta para o futuro.`, 5600], ['O futuro é hoje.', 4000]]) {
             $('texto').textContent = t;
             $('texto').classList.remove('nova'); void $('texto').offsetWidth; $('texto').classList.add('nova');
             await espera(ms);
         }
         ver('mural');
-        $('f-familia').classList.remove('ver');
+        $('f-cidade').classList.remove('ver');
         muralAberto = true;
         medir();
         pessoas.filter((p) => p.aberta).forEach((p) => revelar(p));
@@ -215,11 +215,10 @@ html, body { height: 100%; overflow: hidden; }
     const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('placar').textContent = a === pessoas.length && a ? 'Todas abertas. Agora, o abraço.' : `${a} de ${pessoas.length} abertas`; };
     async function comFoto(p, figura) {
         const url = p.foto ?? (p.foto = await ler(`capsulas/${encodeURIComponent(p.id)}/foto`).catch(() => null) || await ler(`capsulas/${encodeURIComponent(p.id)}/fotoLocal`).catch(() => null) || '');
-        if (!url) return;
         await new Promise((ok) => {
             const im = new Image(); im.alt = `Foto de ${p.nome}`;
             im.onload = () => { figura.querySelector('.quadro').replaceChildren(im); figura.classList.add('revelar'); ok(); };
-            im.onerror = ok; im.src = url;
+            im.onerror = () => { im.onerror = ok; im.src = arteDe(p.id); }; im.src = url || arteDe(p.id);
         });
     }
     async function revelar(p) { await comFoto(p, p.botao.querySelector('.instantanea')); placar(); }

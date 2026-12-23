@@ -1,16 +1,17 @@
 /**
  * Banco de TESTE da Cápsula do Tempo.
  * Tudo fica só neste aparelho (localStorage). Nada é lido nem gravado no Firebase,
- * e as cápsulas reais da família não aparecem aqui. Pessoas e fotos são fictícias.
+ * e as cápsulas reais da família não aparecem aqui. Os nomes são inventados e, no lugar das fotos, há pinturas.
  */
 (function () {
-    const CHAVE = 'capsula_teste_v3';
+    const CHAVE = 'capsula_teste_v4';
     const E25 = 'evt_teste_natal_2025', E26 = 'evt_teste_natal_2026';
     const ABRE25 = '2026-12-25T15:00:00.000Z', ABRE26 = '2027-12-25T15:00:00.000Z';
 
     function inicial() {
+        const ARTE = { ana: 'natal', bruno: 'virada', lucia: 'amor', rafa: 'saude', antonio: 'casa', marina: 'paz' };
         const cap = (chave, nome, extra) => ['cap_exemplo_' + chave, Object.assign({
-            eventoId: E25, nome, sobrenome: 'Exemplo', foto: `img/p-${chave}.jpg`,
+            eventoId: E25, nome, sobrenome: 'Exemplo', foto: `img/a-${ARTE[chave]}.jpg`,
             desejos: ['Saúde', 'Viajar', 'Paz interior'], pessoas: ['Família'],
             dataCriacao: '2025-12-25T03:20:00.000Z', dataAbertura: ABRE25, liberada: false, aberta: false
         }, extra)];
@@ -70,7 +71,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         const f = document.createElement('div');
         f.className = 'faixa-teste';
-        f.textContent = 'Teste com pessoas fictícias';
+        f.textContent = 'Teste: pinturas no lugar das fotos';
         document.body.append(f);
     });
 })();

@@ -17,3 +17,9 @@ window.CapsulaSom = (function () {
         alternar() { emSilencio = !emSilencio; aplicar(); return emSilencio; }
     };
 })();
+
+/* Quem não mandou foto ganha uma pintura, sempre a mesma para a mesma cápsula. */
+window.arteDe = (id) => {
+    const artes = ['natal', 'virada', 'amor', 'saude', 'paz', 'casa'];
+    return `img/a-${artes[[...String(id)].reduce((s, c) => s + c.charCodeAt(0), 0) % artes.length]}.jpg`;
+};

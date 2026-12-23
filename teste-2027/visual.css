@@ -33,6 +33,8 @@ button { cursor: pointer; border: 0; background: none; }
 .revelar img, .revelar .inicial { animation: revelar 5s ease-out both; }
 @keyframes revelar { 0% { opacity: 0; filter: sepia(1) brightness(.35) contrast(.6) blur(6px); } 35% { opacity: .55; } 100% { opacity: 1; filter: none; } }
 
+/* Pinturas de Natal, virada, amor, saúde, paz e casa: no lugar de fotos de pessoas */
+.arte { display: block; width: 100%; height: clamp(110px, 21dvh, 200px); object-fit: cover; border-radius: 8px; margin: 0 0 20px; }
 .faixa-teste { position: fixed; z-index: 60; left: 50%; transform: translateX(-50%); bottom: calc(6px + env(safe-area-inset-bottom)); background: var(--vela); color: #20160a;
     font: 600 13px/1.3 var(--texto); padding: 5px 12px; border-radius: 20px; white-space: nowrap; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; } }
