@@ -15,22 +15,25 @@ window.Palco3D = (function () {
     const tela2d = (l, a) => { const c = document.createElement('canvas'); c.width = l; c.height = a; return [c, c.getContext('2d')]; };
     const textura = (c) => { const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
 
+    // As cores são escritas como na tela; a luz trabalha em escala linear.
+    const tinta = (c) => new THREE.Color(c).convertSRGBToLinear();
+
     function preparar() {
         if (R) return;
         R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
         R.setPixelRatio(1); R.setSize(L, A, false); R.outputEncoding = THREE.sRGBEncoding;
         cam = new THREE.PerspectiveCamera(35, L / A, .1, 60);
         // Estúdio com janelas de luz: é o que dá o brilho na moldura, nas bolas e na lata.
-        const est = new THREE.Scene(); est.background = new THREE.Color('#54606a');
-        [['#ffffff', 5, -3, 4, 3, 2.5, 5], ['#ffe2a8', 4, 4, 2, 2, 2, 4], ['#8fe8ff', 2.5, 0, -4, 4, 6, 1.5], ['#ff9ac4', 2.5, 4, 0, -4, 3, 3]].forEach(([c, f, a, b, d, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(f) })); m.position.set(a, b, d); m.lookAt(0, 0, 0); est.add(m); });
+        const est = new THREE.Scene(); est.background = tinta('#6b7680');
+        [['#ffffff', 5, -3, 4, 3, 2.5, 5], ['#ffe2a8', 4, 4, 2, 2, 2, 4], ['#8fe8ff', 2.5, 0, -4, 4, 6, 1.5], ['#ff9ac4', 2.5, 4, 0, -4, 3, 3]].forEach(([c, f, a, b, d, w, h]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .2), new THREE.MeshBasicMaterial({ color: tinta(c).multiplyScalar(f) })); m.position.set(a, b, d); m.lookAt(0, 0, 0); est.add(m); });
         env = new THREE.PMREMGenerator(R).fromScene(est, .05).texture;
         // Digital de massinha
         const [n, nx] = tela2d(256, 256); nx.fillStyle = '#808080'; nx.fillRect(0, 0, 256, 256);
         for (let i = 0; i < 900; i++) { const v = 100 + sorte(i, 4) * 70; nx.fillStyle = `rgba(${v},${v},${v},.35)`; nx.beginPath(); nx.ellipse(sorte(i) * 256, sorte(i, 2) * 256, 3 + sorte(i, 3) * 9, 2 + sorte(i, 5) * 5, sorte(i, 6) * 3, 0, 7); nx.fill(); }
         base = new THREE.CanvasTexture(n); base.wrapS = base.wrapT = THREE.RepeatWrapping;
     }
-    const massa = (cor, extra) => new THREE.MeshStandardMaterial({ color: cor, roughness: .48, metalness: 0, bumpMap: base, bumpScale: .012, ...extra });
-    const lustro = (cor, extra) => new THREE.MeshPhysicalMaterial({ color: cor, roughness: .22, clearcoat: 1, clearcoatRoughness: .12, ...extra });
+    const massa = (cor, extra) => new THREE.MeshStandardMaterial({ color: tinta(cor), roughness: .48, metalness: 0, bumpMap: base, bumpScale: .012, ...extra });
+    const lustro = (cor, extra) => new THREE.MeshPhysicalMaterial({ color: tinta(cor), roughness: .22, clearcoat: 1, clearcoatRoughness: .12, ...extra });
     function malha(g, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; }
     function retangulo(l, a, r) { const s = new THREE.Shape(), x = -l / 2, y = -a / 2; s.moveTo(x + r, y); s.lineTo(x + l - r, y); s.quadraticCurveTo(x + l, y, x + l, y + r); s.lineTo(x + l, y + a - r); s.quadraticCurveTo(x + l, y + a, x + l - r, y + a); s.lineTo(x + r, y + a); s.quadraticCurveTo(x, y + a, x, y + a - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
     const chapa = (forma, fundo, b = .02) => new THREE.ExtrudeGeometry(forma, { depth: fundo, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 10 });
@@ -43,10 +46,10 @@ window.Palco3D = (function () {
         const lado = textura(c); lado.wrapS = THREE.RepeatWrapping;
         const corpo = malha(new THREE.CylinderGeometry(1, .97, 1.05, 72, 1, true), massa('#fff', { map: lado, side: THREE.DoubleSide })); g.add(corpo);
         g.add(malha(new THREE.CylinderGeometry(.97, .97, .04, 60), massa(verm), 0, -.51, 0));
-        const luz = malha(new THREE.CircleGeometry(.95, 48), new THREE.MeshBasicMaterial({ color: '#ffdf7a' }), 0, .2, 0); luz.rotation.x = -Math.PI / 2; g.add(luz);
+        const luz = malha(new THREE.CircleGeometry(.95, 48), new THREE.MeshBasicMaterial({ color: tinta('#ffdf7a') }), 0, .2, 0); luz.rotation.x = -Math.PI / 2; g.add(luz);
         const aro = malha(new THREE.TorusGeometry(1, .025, 10, 72), lustro('#e9c37a', { metalness: .6 }), 0, .52, 0); aro.rotation.x = Math.PI / 2; g.add(aro);
         // rosto
-        const olho = (s) => { const o = new THREE.Group(); o.add(malha(new THREE.SphereGeometry(.21, 32, 24), lustro('#fffdf6'))); const p = malha(new THREE.SphereGeometry(.105, 24, 18), lustro('#15161a')); const br = malha(new THREE.SphereGeometry(.03, 12, 10), new THREE.MeshBasicMaterial({ color: '#fff' }), -.03, .05, .09); p.add(br); o.add(p); o.position.set(s * .25, .13, .93); o.pupila = p; g.add(o); return o; };
+        const olho = (s) => { const o = new THREE.Group(); o.add(malha(new THREE.SphereGeometry(.21, 32, 24), lustro('#fffdf6'))); const p = malha(new THREE.SphereGeometry(.105, 24, 18), lustro('#15161a')); const br = malha(new THREE.SphereGeometry(.03, 12, 10), new THREE.MeshBasicMaterial({ color: tinta('#fff') }), -.03, .05, .09); p.add(br); o.add(p); o.position.set(s * .25, .13, .93); o.pupila = p; g.add(o); return o; };
         const olhos = [olho(-1), olho(1)];
         const sob = [-1, 1].map((s) => { const b = malha(new THREE.CylinderGeometry(.034, .034, .24, 12), massa('#2a1512'), s * .27, .41, .95); b.rotation.z = Math.PI / 2 - s * .22; g.add(b); return b; });
         const boca = new THREE.Group(), f = new THREE.Shape(); f.moveTo(-.42, .06); f.quadraticCurveTo(0, -.03, .42, .06); f.quadraticCurveTo(.36, -.38, 0, -.4); f.quadraticCurveTo(-.36, -.38, -.42, .06);
@@ -85,7 +88,7 @@ window.Palco3D = (function () {
     }
 
     /* ---------- letras com espessura ---------- */
-    function letras(txt, { cor = '#fffaf0', lado = '#7a1409', larg = 2.7, alt = .5, linhas = 2, camadas = 9, fonte = "'Titan One', sans-serif" } = {}) {
+    function letras(txt, { cor = '#fffaf0', lado = '#7a1409', larg = 2.4, alt = .5, linhas = 2, camadas = 9, fonte = "'Titan One', sans-serif" } = {}) {
         const [c, x] = tela2d(1024, 512), g = new THREE.Group(); let tam = 220, ls;
         const quebra = () => { x.font = `400 ${tam}px ${fonte}`; const out = []; let at = ''; for (const p of txt.split(/\s+/)) { const j = at ? `${at} ${p}` : p; if (at && x.measureText(j).width > 980) { out.push(at); at = p; } else at = j; } out.push(at); return out; };
         do { tam -= 6; ls = quebra(); } while (tam > 40 && (ls.length > linhas || ls.some((v) => x.measureText(v).width > 980) || ls.length * tam * 1.12 > 490));
@@ -108,7 +111,7 @@ window.Palco3D = (function () {
         preparar();
         cena?.traverse((m) => { m.geometry?.dispose(); if (m.material) { m.material.map?.dispose?.(); m.material.dispose(); } });
         cena = new THREE.Scene(); cena.environment = env;
-        cena.add(new THREE.AmbientLight('#ffffff', .32));
+        cena.add(new THREE.AmbientLight('#ffffff', .25));
         const sol = new THREE.DirectionalLight('#fff3dc', .85); sol.position.set(-3, 5, 6); cena.add(sol);
         const contra = new THREE.PointLight('#ffb35c', 0, 9); contra.position.set(0, -.2, 1.2); cena.add(contra);
 
@@ -128,10 +131,10 @@ window.Palco3D = (function () {
         });
         // brilhos fora de foco, em três profundidades
         const [bc, bx] = tela2d(64, 64), bg = bx.createRadialGradient(32, 32, 0, 32, 32, 32); bg.addColorStop(0, 'rgba(255,255,255,.95)'); bg.addColorStop(.75, 'rgba(255,255,255,.55)'); bg.addColorStop(1, 'rgba(255,255,255,0)'); bx.fillStyle = bg; bx.fillRect(0, 0, 64, 64);
-        const bokeh = Array.from({ length: 26 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(bc), color: ['#ffd98a', '#fff1cf', '#ffb0cf', '#9ff0e4'][i % 4], transparent: true, opacity: .1 + sorte(i, 9) * .2, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.2 + sorte(i, 3) * .75); s.d = { x: (sorte(i) - .5) * 6, y: (sorte(i, 2) - .5) * 8, z: -4 + sorte(i, 5) * 3.2, v: .1 + sorte(i, 7) * .25 }; cena.add(s); return s; });
+        const bokeh = Array.from({ length: 26 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(bc), color: tinta(['#ffd98a', '#fff1cf', '#ffb0cf', '#9ff0e4'][i % 4]), transparent: true, opacity: .1 + sorte(i, 9) * .2, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.2 + sorte(i, 3) * .75); s.d = { x: (sorte(i) - .5) * 6, y: (sorte(i, 2) - .5) * 8, z: -4 + sorte(i, 5) * 3.2, v: .1 + sorte(i, 7) * .25 }; cena.add(s); return s; });
         // confete de verdade: 150 pecinhas iluminadas
         const N = 150, conf = new THREE.InstancedMesh(new THREE.BoxGeometry(.085, .05, .008), new THREE.MeshStandardMaterial({ roughness: .3, metalness: .1, side: THREE.DoubleSide }), N), cc = ['#ffd23f', '#ff5a3c', '#ff6fae', '#35dccb', '#fff6df', '#8be05e'];
-        for (let i = 0; i < N; i++) conf.setColorAt(i, new THREE.Color(cc[i % 6])); conf.frustumCulled = false; cena.add(conf); const D = new THREE.Object3D();
+        for (let i = 0; i < N; i++) conf.setColorAt(i, tinta(cc[i % 6])); conf.frustumCulled = false; cena.add(conf); const D = new THREE.Object3D();
         // objetos flutuando perto e longe da câmera
         const solto = [
             [malha(new THREE.SphereGeometry(.3, 40, 28), lustro('#d5311f', { metalness: .55 })), -1.45, 1.9, .5], [malha(new THREE.SphereGeometry(.2, 32, 24), lustro('#ffcf3a', { metalness: .7 })), 1.45, 2.1, -.5],
@@ -145,24 +148,24 @@ window.Palco3D = (function () {
         const quadro = fazerMoldura(o.foto, `${o.nome}, ${o.ano}`); cena.add(quadro);
 
         const textos = []; const texto = (ini, fim, y, g, giro = 0) => { g.d = { ini, fim, y, giro }; cena.add(g); textos.push(g); return g; };
-        texto(.5, F.foto - .15, 1.95, letras('Abri a minha', { alt: .42, larg: 2.4 })); texto(.85, F.foto - .15, 1.42, letras('cápsula do tempo!', { cor: '#ffd23f', larg: 2.75, alt: .5, linhas: 1 }));
+        texto(.5, F.foto - .15, 1.95, letras('Abri a minha', { alt: .42, larg: 2.4 })); texto(.85, F.foto - .15, 1.42, letras('cápsula do tempo!', { cor: '#ffd23f', larg: 2.39, alt: .5, linhas: 1 }));
         const f2 = F.palavra ?? F.desejos ?? F.pessoas ?? F.carta ?? F.convite;
-        texto(F.foto + 1, f2 - .1, -1.72, letras('Olha eu aqui!', { cor: '#ffd23f', lado: '#05343a', alt: .55, larg: 2.6, linhas: 1 }), -.05);
+        texto(F.foto + 1, f2 - .1, -1.72, letras('Olha eu aqui!', { cor: '#ffd23f', lado: '#05343a', alt: .55, larg: 2.26, linhas: 1 }), -.05);
         const fimDe = (k) => { const v = Object.values(F).filter((n) => n > F[k]); return Math.min(...v); };
-        if (o.palavra) { texto(F.palavra + .25, fimDe('palavra') - .1, -.42, letras(`Minha palavra em ${o.ano}`, { lado: '#7d123c', larg: 2.3, alt: .26, linhas: 1, camadas: 5 })); texto(F.palavra + .7, fimDe('palavra') - .1, -1.12, letras(o.palavra, { cor: '#ffd23f', lado: '#7d123c', larg: 2.75, alt: .85, camadas: 14 }), -.05); }
+        if (o.palavra) { texto(F.palavra + .25, fimDe('palavra') - .1, -.42, letras(`Minha palavra em ${o.ano}`, { lado: '#7d123c', larg: 2.3, alt: .26, linhas: 1, camadas: 5 })); texto(F.palavra + .7, fimDe('palavra') - .1, -1.12, letras(o.palavra, { cor: '#ffd23f', lado: '#7d123c', larg: 2.39, alt: .85, camadas: 14 }), -.05); }
         const pal = [['#d5311f', '#fff'], ['#0b5a63', '#fff'], ['#fffaf0', '#23305c'], ['#e8407f', '#fff'], ['#23305c', '#fff']], blocos = [];
-        const pilha = (k, titulo, itens, lado) => { texto(F[k] + .2, fimDe(k) - .1, .12, letras(titulo, { cor: '#fffaf0', lado, larg: 2.6, alt: .36, linhas: 1, camadas: 7 })); itens.slice(0, 5).forEach((v, i) => { const b = bloco(v, ...pal[i % 5]); b.d = { ini: F[k] + .6 + i * .32, fim: fimDe(k) - .1, y: -.42 - i * .43, i }; cena.add(b); blocos.push(b); }); };
+        const pilha = (k, titulo, itens, lado) => { texto(F[k] + .2, fimDe(k) - .1, .12, letras(titulo, { cor: '#fffaf0', lado, larg: 2.26, alt: .36, linhas: 1, camadas: 7 })); itens.slice(0, 5).forEach((v, i) => { const b = bloco(v, ...pal[i % 5]); b.d = { ini: F[k] + .6 + i * .32, fim: fimDe(k) - .1, y: -.42 - i * .43, i }; cena.add(b); blocos.push(b); }); };
         if (o.desejos?.length) pilha('desejos', `Em ${o.ano} eu pedi`, o.desejos, '#8a4a06');
         if (o.pessoas?.length) pilha('pessoas', 'Quem eu queria por perto', o.pessoas, '#0b3f4a');
         if (o.carta) {
-            texto(F.carta + .2, fimDe('carta') - .1, .1, letras('Um pedaço da minha carta', { cor: '#ffd23f', lado: '#0c1a3c', larg: 2.6, alt: .34, linhas: 1, camadas: 7 }));
+            texto(F.carta + .2, fimDe('carta') - .1, .1, letras('Um pedaço da minha carta', { cor: '#ffd23f', lado: '#0c1a3c', larg: 2.26, alt: .34, linhas: 1, camadas: 7 }));
             const [c, x] = tela2d(1024, 640); x.fillStyle = '#fff3d6'; x.fillRect(0, 0, 1024, 640); x.fillStyle = '#23305c'; x.textAlign = 'center'; x.textBaseline = 'middle'; let tam = 74, ls;
             do { tam -= 3; x.font = `400 ${tam}px Kalam, cursive`; ls = []; let at = ''; for (const p of o.carta.split(/\s+/)) { const j = at ? `${at} ${p}` : p; if (at && x.measureText(j).width > 900) { ls.push(at); at = p; } else at = j; } ls.push(at); } while (ls.length * tam * 1.35 > 570 && tam > 26);
             ls.forEach((v, i) => x.fillText(v, 512, 322 + (i - (ls.length - 1) / 2) * tam * 1.35));
             const g = new THREE.Group(); g.add(malha(chapa(retangulo(2.6, 1.62, .05), .03, .01), massa('#fff3d6'), 0, 0, -.04), malha(new THREE.PlaneGeometry(2.56, 1.6), new THREE.MeshBasicMaterial({ map: textura(c) }), 0, 0, .006)); texto(F.carta + .6, fimDe('carta') - .1, -1.05, g, .03);
         }
-        texto(F.convite + .3, total + 9, 2, letras('Agora é a vez da cápsula', { lado: '#02191c', larg: 2.6, alt: .32, linhas: 1, camadas: 7 })); texto(F.convite + .7, total + 9, 1.42, letras('2026 para 2027', { cor: '#ffd23f', lado: '#02191c', larg: 2.8, alt: .56, linhas: 1, camadas: 12 }));
-        texto(F.convite + 1.3, total + 9, -1.95, letras('Escreva a sua neste Natal', { lado: '#02191c', larg: 2.6, alt: .32, linhas: 1, camadas: 6 }));
+        texto(F.convite + .3, total + 9, 2, letras('Agora é a vez da cápsula', { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 7 })); texto(F.convite + .7, total + 9, 1.42, letras('2026 para 2027', { cor: '#ffd23f', lado: '#02191c', larg: 2.44, alt: .56, linhas: 1, camadas: 12 }));
+        texto(F.convite + 1.3, total + 9, -1.95, letras('Escreva a sua neste Natal', { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 6 }));
 
         // posições da moldura ao longo do filme: [tempo, x, y, z, giroX, giroY, giroZ, tamanho]
         const alto = [0, 1.32, 0, 0, 0, -.03, .62], chave = [[F.foto - .75, 0, -.5, -.2, -1.2, 0, 0, .12], [F.foto + .55, 0, .35, .5, .05, Math.PI * 4, .02, 1.04]];
