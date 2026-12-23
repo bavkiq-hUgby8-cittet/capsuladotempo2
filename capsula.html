@@ -1101,7 +1101,7 @@
                 }
                 
                 // Foto circular com animação de revelação
-                if (frame > 80 && fotoImg && fotoImg.complete) {
+                if (frame > 80 && fotoImg && fotoImg.complete && fotoImg.naturalWidth > 0) {
                     const fotoY = 500;
                     const fotoSize = 300;
                     const fotoAlpha = Math.min(1, (frame - 80) / 30);
@@ -1290,7 +1290,7 @@
             ctx.fillText(eventoData?.nome || 'Cápsula do Tempo', canvas.width/2, 250);
             
             // Foto
-            if (fotoImg && fotoImg.complete) {
+            if (fotoImg && fotoImg.complete && fotoImg.naturalWidth > 0) {
                 const fotoY = 450;
                 const fotoSize = 280;
                 
