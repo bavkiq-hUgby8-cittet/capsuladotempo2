@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0e14">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+    <title>🎁 Minha Cápsula do Tempo</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;500;600;700;800&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="comum.js"></script>
+    <script src="banco.js"></script>
+    
+    <style>
+        :root { --natal-red: #c41e3a; --natal-green: #165b33; --natal-gold: #ffd700; --midnight: #0a0e14; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, #0a0e14 0%, #1a2e1a 50%, #2a1a1a 100%); min-height: 100vh; color: white; overflow-x: hidden; }
+        h1, h2, h3 { font-family: 'Pacifico', cursive; }
+
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .snowflake { position: absolute; top: -20px; color: rgba(255,255,255,0.8); animation: snowfall linear infinite; }
+        @keyframes snowfall { 0% { transform: translateY(-10vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
+        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle ease-in-out infinite; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+        .container { max-width: 520px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 1; }
+
+        .tela { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.5s ease; }
+        .tela.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .tela-lacrada { align-items: center; text-align: center; padding: 30px 20px; }
+        .foto-lacrada { width: 160px; height: 160px; border-radius: 50%; border: 5px solid var(--natal-gold); overflow: hidden; margin-bottom: 20px; background: linear-gradient(135deg, var(--natal-red), var(--natal-green)); display: flex; align-items: center; justify-content: center; font-size: 4.5rem; box-shadow: 0 0 50px rgba(255,215,0,0.4); }
+        .foto-lacrada img { width: 100%; height: 100%; object-fit: cover; }
+        .nome-lacrada { font-size: 2rem; color: var(--natal-gold); margin-bottom: 6px; }
+        .evento-lacrada { color: rgba(255,255,255,0.7); font-size: 1rem; margin-bottom: 28px; }
+
+        .capsula-3d { position: relative; width: 180px; height: 220px; margin: 20px auto; }
+        .capsula-corpo { position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #ffd700 0%, #ffaa00 50%, #cc8800 100%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset -20px -20px 40px rgba(0,0,0,0.3), 0 20px 40px rgba(0,0,0,0.4); animation: float 4s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .capsula-tampa { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 120px; height: 50px; background: linear-gradient(135deg, #ffcc00, #ff9900); border-radius: 50% 50% 0 0; }
+        .capsula-lacre { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 3.5rem; z-index: 2; }
+        .capsula-brilho { position: absolute; top: 20%; left: 20%; width: 30px; height: 30px; background: rgba(255,255,255,0.6); border-radius: 50%; filter: blur(5px); }
+
+        .status-badge { padding: 14px 28px; border-radius: 20px; font-weight: 700; margin: 24px 0; font-size: 1.1rem; }
+        .status-lacrada { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
+        .status-liberada { background: rgba(255,215,0,0.2); color: var(--natal-gold); animation: pulse 2s infinite; border: 2px solid var(--natal-gold); }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        .countdown { display: flex; justify-content: center; gap: 14px; margin: 28px 0; }
+        .countdown-item { text-align: center; }
+        .countdown-value { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; font-weight: 900; color: var(--natal-gold); background: rgba(0,0,0,0.4); padding: 14px 18px; border-radius: 14px; min-width: 65px; border: 2px solid rgba(255,215,0,0.3); }
+        .countdown-label { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 6px; font-weight: 500; }
+
+        .btn-abrir { background: linear-gradient(135deg, var(--natal-gold), #ffaa00); color: var(--midnight); border: none; padding: 20px 52px; border-radius: 16px; font-size: 1.3rem; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; box-shadow: 0 8px 30px rgba(255,215,0,0.4); transition: all 0.3s; margin-top: 24px; }
+        .btn-abrir:hover { transform: translateY(-3px) scale(1.02); }
+        .btn-abrir:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-abrir.pronto { animation: pulse 2s infinite; }
+        .msg-aguarde { color: rgba(255,255,255,0.8); font-size: 1rem; margin-top: 20px; line-height: 1.5; max-width: 360px; }
+        .quando-abre { color: var(--natal-gold); font-weight: 600; margin-top: 8px; }
+
+        .tela-aberta { padding: 20px 0; }
+        .header-aberta { display: flex; align-items: center; gap: 18px; margin-bottom: 28px; padding-bottom: 24px; border-bottom: 2px solid rgba(255,255,255,0.1); }
+        .foto-mini { width: 80px; height: 80px; border-radius: 50%; overflow: hidden; border: 4px solid var(--natal-gold); flex-shrink: 0; }
+        .foto-mini img { width: 100%; height: 100%; object-fit: cover; }
+        .info-header h2 { font-size: 1.5rem; color: var(--natal-gold); }
+        .info-header p { font-size: 0.95rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+        .secao { background: rgba(255,255,255,0.06); border-radius: 18px; padding: 22px; margin-bottom: 18px; border: 2px solid rgba(255,255,255,0.1); }
+        .secao-titulo { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; color: var(--natal-gold); margin-bottom: 14px; font-weight: 600; }
+        .secao-conteudo { color: rgba(255,255,255,0.9); line-height: 1.7; font-size: 1.05rem; }
+
+        .tags-container { display: flex; flex-wrap: wrap; gap: 10px; }
+        .tag-item { background: rgba(255,215,0,0.18); color: var(--natal-gold); padding: 8px 16px; border-radius: 16px; font-size: 0.95rem; font-weight: 500; border: 1px solid rgba(255,215,0,0.3); }
+
+        .secao-audio { background: linear-gradient(135deg, rgba(196,30,58,0.15), rgba(22,91,51,0.15)); border: 3px solid var(--natal-gold); position: relative; overflow: hidden; }
+        .secao-audio::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%); animation: audioGlow 3s ease-in-out infinite; }
+        @keyframes audioGlow { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.2); opacity: 1; } }
+        .audio-player { background: rgba(0,0,0,0.4); border-radius: 16px; padding: 24px; position: relative; z-index: 1; }
+        .audio-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+        .audio-icon-big { font-size: 3.5rem; animation: micPulse 2s ease-in-out infinite; }
+        @keyframes micPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .audio-info h3 { color: var(--natal-gold); font-size: 1.2rem; margin-bottom: 4px; font-family: 'Pacifico', cursive; }
+        .audio-info p { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+        .audio-player audio { width: 100%; height: 60px; border-radius: 12px; background: rgba(255,255,255,0.1); }
+        .btn-play-audio { width: 100%; background: linear-gradient(135deg, var(--natal-gold), #ffaa00); color: var(--midnight); border: none; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
+        .btn-play-audio:hover { transform: scale(1.02); }
+        .btn-play-audio.playing { background: var(--natal-green); }
+        .audio-status { text-align: center; margin-top: 12px; font-size: 0.9rem; color: rgba(255,255,255,0.6); }
+
+        .pergunta-item { background: rgba(0,0,0,0.25); border-radius: 14px; padding: 18px; margin-bottom: 14px; border-left: 4px solid var(--natal-gold); }
+        .pergunta-label { font-size: 0.9rem; color: var(--natal-gold); margin-bottom: 8px; font-weight: 600; }
+        .pergunta-resposta { color: white; font-size: 1.1rem; line-height: 1.5; }
+        .felicidade-display { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+        .felicidade-nota { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: var(--natal-gold); font-weight: 900; }
+        .felicidade-barra { flex: 1; height: 12px; background: rgba(255,255,255,0.15); border-radius: 6px; overflow: hidden; }
+        .felicidade-fill { height: 100%; background: linear-gradient(90deg, var(--natal-gold), #ffaa00); border-radius: 6px; }
+
+        .mensagem-texto { white-space: pre-wrap; font-size: 1.1rem; line-height: 1.8; }
+        .mensagem-chars { text-align: right; font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-top: 12px; }
+
+        .reflexao-form textarea { width: 100%; padding: 18px; border: 3px solid rgba(255,255,255,0.25); border-radius: 14px; background: rgba(255,255,255,0.12); color: white; font-size: 1.1rem; font-family: 'Poppins', sans-serif; resize: none; min-height: 130px; line-height: 1.6; }
+        .reflexao-form textarea:focus { outline: none; border-color: var(--natal-gold); }
+        .reflexao-form textarea::placeholder { color: rgba(255,255,255,0.45); }
+        .btn-salvar { background: var(--natal-green); color: white; border: none; padding: 16px 28px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 14px; font-family: 'Poppins', sans-serif; font-size: 1.1rem; }
+        
+        .reflexao-salva { background: rgba(22,91,51,0.2); border-radius: 14px; padding: 20px; border-left: 4px solid var(--natal-green); }
+        .reflexao-salva-titulo { color: var(--natal-green); font-size: 1rem; margin-bottom: 10px; font-weight: 600; }
+        .reflexao-salva-texto { color: white; font-size: 1.05rem; line-height: 1.6; }
+
+        .btn-compartilhar { width: 100%; background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); border: none; color: white; padding: 18px; border-radius: 14px; font-weight: 700; cursor: pointer; margin-top: 20px; font-family: 'Poppins', sans-serif; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* MODAL COMPARTILHAR - PROFISSIONAL */
+        .share-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 2000; display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding: 15px; overflow-y: auto; }
+        .share-modal.active { display: flex; }
+        .share-modal-content { max-width: 420px; width: 100%; text-align: center; }
+        .share-modal h3 { color: var(--natal-gold); font-size: 1.6rem; margin: 15px 0; font-family: 'Pacifico', cursive; }
+        .share-preview { width: 100%; aspect-ratio: 9/16; max-height: 55vh; overflow: hidden; border-radius: 20px; margin-bottom: 15px; box-shadow: 0 15px 50px rgba(255,215,0,0.3); background: #000; position: relative; }
+        .share-preview canvas { width: 100%; height: 100%; object-fit: contain; border-radius: 20px; }
+        .share-preview video { width: 100%; height: 100%; object-fit: contain; border-radius: 20px; }
+        .share-status { color: var(--natal-gold); font-size: 1rem; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .share-status .spinner { width: 50px; height: 50px; border: 4px solid rgba(255,215,0,0.3); border-top-color: var(--natal-gold); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .share-progress { width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; overflow: hidden; }
+        .share-progress-bar { height: 100%; background: linear-gradient(90deg, var(--natal-gold), #ff6b6b, var(--natal-gold)); width: 0%; transition: width 0.3s; }
+        .share-btns { display: flex; flex-direction: column; gap: 10px; }
+        .share-btns button { padding: 16px; border-radius: 16px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; transition: all 0.3s; }
+        .share-btns button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-baixar-video { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white; border: none; }
+        .btn-baixar-img { background: linear-gradient(135deg, var(--natal-gold), #ffaa00); color: var(--midnight); border: none; }
+        .btn-copiar-link { background: var(--natal-green); color: white; border: none; }
+        .btn-fechar-share { background: transparent; border: 2px solid rgba(255,255,255,0.3); color: white; margin-top: 5px; }
+
+        .abertura-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.5s; }
+        .abertura-overlay.active { opacity: 1; visibility: visible; }
+        .abertura-capsula { font-size: 9rem; }
+        .abertura-capsula.shake { animation: shakeOpen 0.5s ease; }
+        @keyframes shakeOpen { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+        .abertura-capsula.explode { animation: explodeOpen 0.8s ease forwards; }
+        @keyframes explodeOpen { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); } 100% { transform: scale(3); opacity: 0; } }
+        .flash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; z-index: 1001; pointer-events: none; }
+        .flash.active { animation: flashAnim 0.8s ease; }
+        @keyframes flashAnim { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+
+        .confetes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1500; }
+        .confete { position: absolute; animation: confeteFall 3s ease-out forwards; }
+        @keyframes confeteFall { 0% { transform: translateY(-100vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(720deg); } }
+
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--natal-green); color: white; padding: 16px 28px; border-radius: 14px; font-weight: 600; z-index: 3000; opacity: 0; transition: all 0.4s; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        .tela-erro { align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
+        .erro-icon { font-size: 5rem; margin-bottom: 24px; }
+        .erro-titulo { color: var(--natal-gold); font-size: 1.5rem; margin-bottom: 12px; }
+        .erro-msg { color: rgba(255,255,255,0.7); font-size: 1.1rem; }
+
+        :focus-visible { outline: 3px solid var(--natal-gold); outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake, .confete, .star, .capsula-corpo { animation: none; }
+        }
+        @media (max-width: 400px) {
+            .container { padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+            .countdown { gap: 8px; flex-wrap: wrap; }
+            .countdown-value { font-size: 1.5rem; padding: 12px 10px; min-width: 52px; }
+            .foto-lacrada { width: 140px; height: 140px; }
+            .btn-abrir { width: 100%; padding: 18px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="confetes" id="confetes"></div>
+    <div class="flash" id="flash"></div>
+
+    <div class="container">
+        <!-- TELA LACRADA -->
+        <div class="tela tela-lacrada active" id="telaLacrada">
+            <div class="foto-lacrada" id="fotoLacrada">👤</div>
+            <h1 class="nome-lacrada" id="nomeLacrada">Carregando...</h1>
+            <p class="evento-lacrada" id="eventoLacrada">Evento</p>
+            
+            <div class="capsula-3d">
+                <div class="capsula-corpo"><div class="capsula-brilho"></div></div>
+                <div class="capsula-tampa"></div>
+                <div class="capsula-lacre" id="capsulLacre">🔒</div>
+            </div>
+            
+            <div class="status-badge status-lacrada" id="statusBadge">🔒 Cápsula Lacrada</div>
+            
+            <div class="countdown" id="countdown" aria-live="polite">
+                <div class="countdown-item"><div class="countdown-value" id="dias">--</div><div class="countdown-label">DIAS</div></div>
+                <div class="countdown-item"><div class="countdown-value" id="horas">--</div><div class="countdown-label">HORAS</div></div>
+                <div class="countdown-item"><div class="countdown-value" id="minutos">--</div><div class="countdown-label">MIN</div></div>
+                <div class="countdown-item"><div class="countdown-value" id="segundos">--</div><div class="countdown-label">SEG</div></div>
+            </div>
+            <p class="quando-abre" id="quandoAbre"></p>
+            
+            <button class="btn-abrir" id="btnAbrir" type="button" onclick="iniciarAbertura()" disabled>🎁 ABRIR CÁPSULA</button>
+            <p class="msg-aguarde" id="msgAguarde">Carregando sua cápsula...</p>
+        </div>
+
+        <!-- TELA ABERTA -->
+        <div class="tela tela-aberta" id="telaAberta">
+            <div class="header-aberta">
+                <div class="foto-mini" id="fotoAberta"></div>
+                <div class="info-header">
+                    <h2 id="nomeAberta">Nome</h2>
+                    <p id="dataAberta">Criada em --/--/----</p>
+                    <p id="eventoAberta">Evento</p>
+                </div>
+            </div>
+            
+            <div class="secao secao-audio" id="secaoAudio" style="display:none">
+                <div class="secao-titulo">🎤 Mensagem de Voz</div>
+                <div class="audio-player">
+                    <div class="audio-header">
+                        <span class="audio-icon-big">🎙️</span>
+                        <div class="audio-info">
+                            <h3>Ouça você mesmo!</h3>
+                            <p>Mensagem do passado</p>
+                        </div>
+                    </div>
+                    <audio id="audioPlayer" controls preload="auto" playsinline></audio>
+                    <button class="btn-play-audio" id="btnPlayAudio" onclick="toggleAudio()">
+                        <span id="playIcon">▶️</span>
+                        <span id="playText">Ouvir Mensagem</span>
+                    </button>
+                    <div class="audio-status" id="audioStatus"></div>
+                </div>
+            </div>
+            
+            <div class="secao" id="secaoDesejos">
+                <div class="secao-titulo">🌟 Prioridades</div>
+                <div class="tags-container" id="desejosContainer"></div>
+            </div>
+            
+            <div class="secao" id="secaoPessoas" style="display:none">
+                <div class="secao-titulo">👥 Pessoas importantes</div>
+                <div class="tags-container" id="pessoasContainer"></div>
+            </div>
+            
+            <div class="secao" id="secaoPerguntas" style="display:none">
+                <div class="secao-titulo">💭 Reflexões</div>
+                <div id="perguntasContainer"></div>
+            </div>
+            
+            <div class="secao">
+                <div class="secao-titulo">💌 Mensagem</div>
+                <div class="secao-conteudo">
+                    <div class="mensagem-texto" id="mensagemTexto"></div>
+                    <div class="mensagem-chars" id="mensagemChars"></div>
+                </div>
+            </div>
+            
+            <div class="secao" id="secaoReflexao">
+                <div class="secao-titulo">✍️ Sua reflexão agora</div>
+                <div class="reflexao-form" id="reflexaoForm">
+                    <textarea id="reflexaoInput" placeholder="O que você sente ao ler isso?"></textarea>
+                    <button class="btn-salvar" onclick="salvarReflexao()">💾 Salvar reflexão</button>
+                </div>
+                <div class="reflexao-salva" id="reflexaoSalva" style="display:none">
+                    <div class="reflexao-salva-titulo">📝 Sua reflexão:</div>
+                    <div class="reflexao-salva-texto" id="reflexaoTexto"></div>
+                </div>
+            </div>
+            
+            <button class="btn-compartilhar" onclick="abrirCompartilhar()">🎬 Criar Vídeo para Stories</button>
+        </div>
+
+        <!-- TELA ERRO -->
+        <div class="tela tela-erro" id="telaErro">
+            <div class="erro-icon">😕</div>
+            <h2 class="erro-titulo" id="erroTitulo">Cápsula não encontrada</h2>
+            <p class="erro-msg" id="erroMsg">Verifique o link e tente de novo.</p>
+        </div>
+    </div>
+
+    <!-- MODAL COMPARTILHAR -->
+    <div class="share-modal" id="shareModal">
+        <div class="share-modal-content">
+            <h3>🎬 Momento épico!</h3>
+            <div class="share-preview" id="sharePreview">
+                <div class="share-status" id="shareStatus">
+                    <div class="spinner"></div>
+                    <span>Criando animação de abertura...</span>
+                    <div class="share-progress">
+                        <div class="share-progress-bar" id="progressBar"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="share-btns">
+                <button class="btn-baixar-video" id="btnBaixarVideo" onclick="baixarVideo()" disabled>
+                    🎬 Baixar Vídeo (.webm)
+                </button>
+                <button class="btn-baixar-img" id="btnBaixarImg" onclick="baixarImagem()" disabled>
+                    📸 Baixar Imagem (.png)
+                </button>
+                <button class="btn-copiar-link" onclick="copiarLink()">🔗 Copiar Link</button>
+                <button class="btn-fechar-share" onclick="fecharCompartilhar()">✕ Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANIMAÇÃO ABERTURA -->
+    <div class="abertura-overlay" id="aberturaOverlay">
+        <div class="abertura-capsula" id="aberturaCapsula">🎁</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB2cNiBL1SU_QfjH_S_QGv_KSiFoocfqd4",
+            authDomain: "capsuladotempo-f86bf.firebaseapp.com",
+            databaseURL: "https://capsuladotempo-f86bf-default-rtdb.firebaseio.com",
+            projectId: "capsuladotempo-f86bf",
+            storageBucket: "capsuladotempo-f86bf.firebasestorage.app",
+            messagingSenderId: "43014678980",
+            appId: "1:43014678980:web:0c84f48037ee6924afdc91"
+        };
+        
+        if (!window.bancoCapsula) firebase.initializeApp(firebaseConfig);
+        const database = window.bancoCapsula || firebase.database();
+
+        let capsulaId = null;
+        let capsulaData = null;
+        let eventoData = null;
+        let countdownInterval = null;
+        let isPlaying = false;
+        let abrindo = false;
+        let modoDemo = false;
+        let relogioDemo = window.CAPSULA_RELOGIO ?? null;
+        const agoraCapsula = () => relogioDemo ?? Date.now();
+        let videoBlob = null;
+        let imagemBlob = null;
+        let fotoImg = null;
+
+        const formatarData = (d) => CapsulaTempo.formatarData(d);
+        const mostrarToast = (msg) => {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'toast show';
+            setTimeout(() => t.className = 'toast', 3000);
+        };
+
+        function criarParticulas() {
+            const c = document.getElementById('particles');
+            ['❄','❅','❆','✧'].forEach(f => {
+                for(let i=0;i<6;i++) {
+                    const e = document.createElement('div');
+                    e.className = 'snowflake';
+                    e.textContent = f;
+                    e.style.left = Math.random()*100+'vw';
+                    e.style.animationDuration = (8+Math.random()*5)+'s';
+                    e.style.animationDelay = Math.random()*10+'s';
+                    e.style.fontSize = (0.5+Math.random()*0.8)+'rem';
+                    c.appendChild(e);
+                }
+            });
+            for(let i=0;i<30;i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                s.style.left = Math.random()*100+'vw';
+                s.style.top = Math.random()*100+'vh';
+                const sz = 1+Math.random()*2;
+                s.style.width = sz+'px';
+                s.style.height = sz+'px';
+                s.style.animationDuration = (2+Math.random()*3)+'s';
+                c.appendChild(s);
+            }
+        }
+
+        function criarConfetes() {
+            const c = document.getElementById('confetes');
+            c.innerHTML = '';
+            const cores = ['#c41e3a','#165b33','#ffd700','#fff','#ff6b6b','#4ecdc4'];
+            for(let i=0;i<150;i++) {
+                const cf = document.createElement('div');
+                cf.className = 'confete';
+                cf.style.left = Math.random()*100+'vw';
+                cf.style.background = cores[Math.floor(Math.random()*cores.length)];
+                cf.style.animationDelay = Math.random()*2+'s';
+                const sz = 5+Math.random()*10;
+                cf.style.width = sz+'px';
+                cf.style.height = sz+'px';
+                cf.style.borderRadius = Math.random()>0.5?'50%':'0';
+                c.appendChild(cf);
+            }
+        }
+
+        function mostrarTela(id) {
+            document.querySelectorAll('.tela').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function mostrarErro(titulo, msg) {
+            document.getElementById('erroTitulo').textContent = titulo;
+            document.getElementById('erroMsg').textContent = msg;
+            mostrarTela('telaErro');
+        }
+
+        function fotoDaCapsula() {
+            return capsulaData?.foto || capsulaData?.fotoLocal || '';
+        }
+
+        function colocarFoto(el, url, emoji) {
+            el.replaceChildren();
+            if (!url) {
+                el.textContent = emoji;
+                return;
+            }
+            const img = document.createElement('img');
+            img.alt = '';
+            img.src = url;
+            img.addEventListener('error', () => {
+                el.replaceChildren();
+                el.textContent = emoji;
+            });
+            el.appendChild(img);
+        }
+
+        function preencherTags(container, itens) {
+            container.replaceChildren();
+            (itens || []).forEach((item) => {
+                const span = document.createElement('span');
+                span.className = 'tag-item';
+                span.textContent = item;
+                container.appendChild(span);
+            });
+        }
+
+        function adicionarPergunta(container, rotulo, texto, extra) {
+            if (!texto && texto !== 0) return;
+            const item = document.createElement('div');
+            item.className = 'pergunta-item';
+            const label = document.createElement('div');
+            label.className = 'pergunta-label';
+            label.textContent = rotulo;
+            item.appendChild(label);
+            if (extra) extra(item);
+            else {
+                const resposta = document.createElement('div');
+                resposta.className = 'pergunta-resposta';
+                resposta.textContent = texto;
+                item.appendChild(resposta);
+            }
+            container.appendChild(item);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            criarParticulas();
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('demo') === '1') {
+                iniciarDemo(params.get('quando') || 'dia');
+                return;
+            }
+
+            capsulaId = params.get('id');
+            if (!capsulaId) {
+                mostrarErro('Link incompleto', 'Este endereço não tem o código da cápsula.');
+                return;
+            }
+
+            try {
+                const capSnap = await database.ref(`capsulas/${capsulaId}`).once('value');
+                capsulaData = capSnap.val();
+                if (!capsulaData) {
+                    mostrarErro('Cápsula não encontrada', 'Confira o link. Nada foi apagado daqui.');
+                    return;
+                }
+
+                if (capsulaData.eventoId) {
+                    const evtSnap = await database.ref(`eventos/${capsulaData.eventoId}`).once('value');
+                    eventoData = evtSnap.val() || { nome: 'Cápsula do Tempo' };
+                } else {
+                    eventoData = { nome: 'Cápsula do Tempo' };
+                }
+
+                prepararFotoCanvas();
+                if (capsulaData.aberta) {
+                    mostrarConteudo(false);
+                    return;
+                }
+                renderizarLacrada();
+                database.ref(`capsulas/${capsulaId}`).on('value', aoAtualizarCapsula, (err) => {
+                    console.error(err);
+                });
+            } catch (err) {
+                console.error(err);
+                mostrarErro('Sem conexão', 'Não foi possível falar com o servidor. Verifique a internet e atualize a página.');
+            }
+        });
+
+        function iniciarDemo(quando) {
+            modoDemo = true;
+            capsulaId = 'demo';
+            capsulaData = {
+                nome: 'Ana',
+                sobrenome: 'Demonstração',
+                foto: '',
+                desejos: ['Família', 'Saúde', 'Viajar'],
+                pessoas: ['Família', 'Eu mesmo'],
+                perguntas: {
+                    conquista: 'Aprender algo novo',
+                    momento: 'O Natal em família',
+                    palavra: 'Gratidão',
+                    felicidade: 9,
+                    previsao: 'Mais tempo juntos'
+                },
+                mensagemPessoal: 'Esta é uma cápsula de demonstração. As cartas reais da família não são abertas nem alteradas neste modo.',
+                audioBase64: null,
+                audioUrl: null,
+                dataCriacao: '2025-12-25T18:00:00.000Z',
+                dataAbertura: '2026-12-25T15:00:00.000Z',
+                liberada: false,
+                aberta: false
+            };
+            eventoData = { nome: 'Natal — demonstração' };
+            relogioDemo = quando === 'antes'
+                ? Date.parse('2026-10-18T15:00:00.000Z')
+                : Date.parse('2026-12-25T15:00:01.000Z');
+            const aviso = document.createElement('p');
+            aviso.className = 'msg-aguarde';
+            aviso.textContent = 'Modo demonstração. As cápsulas reais da família não são lidas nem alteradas.';
+            document.querySelector('.container').prepend(aviso);
+            renderizarLacrada();
+        }
+
+        function aoAtualizarCapsula(snap) {
+            const val = snap.val();
+            if (!val || abrindo) return;
+            const jaEstavaAberta = capsulaData && capsulaData.aberta;
+            capsulaData = val;
+            if (capsulaData.aberta) {
+                if (!jaEstavaAberta) mostrarConteudo(false);
+                return;
+            }
+            aplicarEstadoLacre();
+        }
+
+        function prepararFotoCanvas() {
+            const url = fotoDaCapsula();
+            if (!url || url.startsWith('data:')) {
+                if (url) {
+                    fotoImg = new Image();
+                    fotoImg.src = url;
+                }
+                return;
+            }
+            fotoImg = new Image();
+            fotoImg.crossOrigin = 'anonymous';
+            fotoImg.src = url;
+        }
+
+        function renderizarLacrada() {
+            colocarFoto(document.getElementById('fotoLacrada'), fotoDaCapsula(), '👤');
+            document.getElementById('nomeLacrada').textContent = `${capsulaData.nome || ''} ${capsulaData.sobrenome || ''}`.trim();
+            document.getElementById('eventoLacrada').textContent = eventoData?.nome || 'Cápsula do Tempo';
+            document.getElementById('quandoAbre').textContent = capsulaData.dataAbertura
+                ? `Abertura: ${CapsulaTempo.formatarDataHora(capsulaData.dataAbertura)} (horário de Brasília)`
+                : '';
+            aplicarEstadoLacre();
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                const antes = CapsulaTempo.jaChegou(capsulaData.dataAbertura, agoraCapsula());
+                atualizarCountdown();
+                const depois = CapsulaTempo.jaChegou(capsulaData.dataAbertura, agoraCapsula());
+                if (!antes && depois) aplicarEstadoLacre();
+            }, 1000);
+        }
+
+        function aplicarEstadoLacre() {
+            const chegou = CapsulaTempo.jaChegou(capsulaData.dataAbertura, agoraCapsula());
+            const badge = document.getElementById('statusBadge');
+            const btn = document.getElementById('btnAbrir');
+            const msg = document.getElementById('msgAguarde');
+            const lacre = document.getElementById('capsulLacre');
+
+            if (chegou) {
+                badge.className = 'status-badge status-liberada';
+                badge.textContent = capsulaData.liberada ? '🔓 Liberada pelo guardião!' : '🎁 Chegou a hora!';
+                lacre.textContent = '🎁';
+                btn.disabled = false;
+                btn.classList.add('pronto');
+                msg.textContent = 'Toque no botão para abrir. Sua carta, seus áudios e seus desejos continuam guardados.';
+            } else {
+                badge.className = 'status-badge status-lacrada';
+                badge.textContent = '🔒 Cápsula lacrada';
+                lacre.textContent = '🔒';
+                btn.disabled = true;
+                btn.classList.remove('pronto');
+                msg.textContent = 'Ainda não chegou a data. Antes disso, o conteúdo não abre — nem com o link de guardião.';
+            }
+            atualizarCountdown();
+        }
+
+        function atualizarCountdown() {
+            const p = CapsulaTempo.partesContagem(capsulaData.dataAbertura, agoraCapsula());
+            document.getElementById('dias').textContent = String(p.dias);
+            document.getElementById('horas').textContent = String(p.horas).padStart(2, '0');
+            document.getElementById('minutos').textContent = String(p.minutos).padStart(2, '0');
+            document.getElementById('segundos').textContent = String(p.segundos).padStart(2, '0');
+        }
+
+        async function iniciarAbertura() {
+            if (abrindo || !capsulaData) return;
+            if (!CapsulaTempo.jaChegou(capsulaData.dataAbertura, agoraCapsula())) {
+                mostrarToast('Ainda não chegou a hora da abertura.');
+                return;
+            }
+
+            abrindo = true;
+            document.getElementById('btnAbrir').disabled = true;
+            const overlay = document.getElementById('aberturaOverlay');
+            const capsula = document.getElementById('aberturaCapsula');
+            const flash = document.getElementById('flash');
+
+            overlay.classList.add('active');
+
+            await esperar(500);
+            capsula.classList.add('shake');
+            await esperar(500);
+            capsula.classList.remove('shake');
+
+            await esperar(300);
+            capsula.classList.add('shake');
+            await esperar(500);
+            capsula.classList.remove('shake');
+
+            await esperar(200);
+            capsula.classList.add('explode');
+            await esperar(400);
+            flash.classList.add('active');
+
+            if (!modoDemo && !capsulaData.aberta) {
+                try {
+                    await database.ref(`capsulas/${capsulaId}`).update({
+                        aberta: true,
+                        dataVisualizacao: new Date().toISOString()
+                    });
+                    capsulaData.aberta = true;
+                } catch (err) {
+                    console.error(err);
+                    mostrarToast('Aberta neste aparelho. A sincronização falhou e será tentada de novo.');
+                    database.ref(`capsulas/${capsulaId}`).update({
+                        aberta: true,
+                        dataVisualizacao: new Date().toISOString()
+                    }).catch((e) => console.error(e));
+                }
+            } else if (modoDemo) {
+                capsulaData.aberta = true;
+            }
+
+            await esperar(800);
+            flash.classList.remove('active');
+            overlay.classList.remove('active');
+            capsula.classList.remove('explode');
+
+            clearInterval(countdownInterval);
+            mostrarConteudo(true);
+            criarConfetes();
+            abrindo = false;
+        }
+
+        function esperar(ms) {
+            return new Promise((resolve) => setTimeout(resolve, ms));
+        }
+
+        function mostrarConteudo(autoplayAudio = false) {
+            const fotoAberta = document.getElementById('fotoAberta');
+            colocarFoto(fotoAberta, fotoDaCapsula(), '👤');
+            
+            document.getElementById('nomeAberta').textContent = `${capsulaData.nome || ''} ${capsulaData.sobrenome || ''}`.trim();
+            document.getElementById('dataAberta').textContent = `Criada em ${formatarData(capsulaData.dataCriacao)}`;
+            document.getElementById('eventoAberta').textContent = eventoData?.nome || '';
+            
+            configurarAudio(autoplayAudio);
+            
+            if (capsulaData.desejos?.length > 0) {
+                preencherTags(document.getElementById('desejosContainer'), capsulaData.desejos);
+            }
+            
+            if (capsulaData.pessoas?.length > 0) {
+                document.getElementById('secaoPessoas').style.display = 'block';
+                preencherTags(document.getElementById('pessoasContainer'), capsulaData.pessoas);
+            }
+            
+            if (capsulaData.perguntas) {
+                const p = capsulaData.perguntas;
+                const box = document.getElementById('perguntasContainer');
+                box.replaceChildren();
+                adicionarPergunta(box, '🎯 Conquista esperada:', p.conquista);
+                adicionarPergunta(box, '✨ Momento marcante:', p.momento);
+                adicionarPergunta(box, '📝 Palavra do momento:', p.palavra, p.palavra ? (item) => {
+                    const resposta = document.createElement('div');
+                    resposta.className = 'pergunta-resposta';
+                    resposta.style.cssText = 'font-size:1.4rem;color:var(--natal-gold);font-weight:600';
+                    resposta.textContent = `"${p.palavra}"`;
+                    item.appendChild(resposta);
+                } : null);
+                if (p.felicidade) {
+                    adicionarPergunta(box, '😊 Felicidade:', p.felicidade, (item) => {
+                        const display = document.createElement('div');
+                        display.className = 'felicidade-display';
+                        const nota = document.createElement('span');
+                        nota.className = 'felicidade-nota';
+                        nota.textContent = p.felicidade;
+                        const barra = document.createElement('div');
+                        barra.className = 'felicidade-barra';
+                        const fill = document.createElement('div');
+                        fill.className = 'felicidade-fill';
+                        const notaNum = Math.max(0, Math.min(10, Number(p.felicidade) || 0));
+                        fill.style.width = `${notaNum * 10}%`;
+                        barra.appendChild(fill);
+                        const sufixo = document.createElement('span');
+                        sufixo.style.color = 'rgba(255,255,255,0.5)';
+                        sufixo.textContent = '/10';
+                        display.append(nota, barra, sufixo);
+                        item.appendChild(display);
+                    });
+                }
+                adicionarPergunta(box, '🔮 Previsão:', p.previsao, p.previsao ? (item) => {
+                    const resposta = document.createElement('div');
+                    resposta.className = 'pergunta-resposta';
+                    resposta.style.fontStyle = 'italic';
+                    resposta.textContent = `"${p.previsao}"`;
+                    item.appendChild(resposta);
+                } : null);
+                if (box.childElementCount) document.getElementById('secaoPerguntas').style.display = 'block';
+            }
+            
+            const carta = (capsulaData.mensagemPessoal || '').trim();
+            document.getElementById('mensagemTexto').textContent = carta || 'Nenhuma carta escrita. Os desejos, as respostas e o áudio continuam nesta cápsula.';
+            document.getElementById('mensagemChars').textContent = `${carta.length} caracteres`;
+            
+            if (capsulaData.reflexao) {
+                document.getElementById('reflexaoForm').style.display = 'none';
+                document.getElementById('reflexaoSalva').style.display = 'block';
+                document.getElementById('reflexaoTexto').textContent = capsulaData.reflexao;
+            }
+            
+            mostrarTela('telaAberta');
+        }
+
+        function configurarAudio(autoplay) {
+            const secaoAudio = document.getElementById('secaoAudio');
+            const audioPlayer = document.getElementById('audioPlayer');
+            const audioStatus = document.getElementById('audioStatus');
+            
+            const fontes = [capsulaData.audioBase64, capsulaData.audioUrl].filter(Boolean);
+            if (!fontes.length) { secaoAudio.style.display = 'none'; return; }
+            
+            secaoAudio.style.display = 'block';
+            let fonteAtual = 0;
+            audioPlayer.src = fontes[0];
+            
+            audioPlayer.oncanplay = () => {
+                audioStatus.textContent = '🎵 Pronto para ouvir';
+                if (autoplay) setTimeout(() => playAudio(), 1000);
+            };
+            audioPlayer.onplay = () => {
+                isPlaying = true;
+                document.getElementById('btnPlayAudio').classList.add('playing');
+                document.getElementById('playIcon').textContent = '⏸️';
+                document.getElementById('playText').textContent = 'Pausar';
+            };
+            audioPlayer.onpause = () => {
+                isPlaying = false;
+                document.getElementById('btnPlayAudio').classList.remove('playing');
+                document.getElementById('playIcon').textContent = '▶️';
+                document.getElementById('playText').textContent = 'Ouvir';
+            };
+            audioPlayer.onended = () => {
+                isPlaying = false;
+                document.getElementById('btnPlayAudio').classList.remove('playing');
+                document.getElementById('playIcon').textContent = '🔄';
+                document.getElementById('playText').textContent = 'Ouvir de novo';
+            };
+            audioPlayer.onerror = () => {
+                fonteAtual += 1;
+                if (fontes[fonteAtual]) {
+                    audioStatus.textContent = 'Tentando outra cópia do áudio...';
+                    audioPlayer.src = fontes[fonteAtual];
+                    audioPlayer.load();
+                    return;
+                }
+                audioStatus.textContent = 'Não foi possível reproduzir o áudio neste navegador. A gravação continua salva.';
+            };
+            audioPlayer.load();
+        }
+        
+        function toggleAudio() {
+            const audioPlayer = document.getElementById('audioPlayer');
+            if (isPlaying) audioPlayer.pause();
+            else playAudio();
+        }
+        
+        function playAudio() {
+            document.getElementById('audioPlayer').play().catch(() => {
+                document.getElementById('audioStatus').textContent = '👆 Toque para ouvir';
+            });
+        }
+
+        async function salvarReflexao() {
+            const texto = document.getElementById('reflexaoInput').value.trim();
+            if (!texto) { mostrarToast('Escreva algo'); return; }
+            if (modoDemo) {
+                document.getElementById('reflexaoForm').style.display = 'none';
+                document.getElementById('reflexaoSalva').style.display = 'block';
+                document.getElementById('reflexaoTexto').textContent = texto;
+                mostrarToast('Demonstração: nada foi gravado no servidor.');
+                return;
+            }
+            
+            try {
+                await database.ref(`capsulas/${capsulaId}/reflexao`).set(texto);
+            } catch (err) {
+                console.error(err);
+                mostrarToast('Não foi possível salvar a reflexão. Tente de novo.');
+                return;
+            }
+            document.getElementById('reflexaoForm').style.display = 'none';
+            document.getElementById('reflexaoSalva').style.display = 'block';
+            document.getElementById('reflexaoTexto').textContent = texto;
+            mostrarToast('✓ Salvo!');
+        }
+
+        // ==========================================
+        // COMPARTILHAR - ANIMAÇÃO DE ABERTURA ÉPICA
+        // ==========================================
+        async function abrirCompartilhar() {
+            const modal = document.getElementById('shareModal');
+            modal.classList.add('active');
+            
+            document.getElementById('btnBaixarVideo').disabled = true;
+            document.getElementById('btnBaixarImg').disabled = true;
+            document.getElementById('sharePreview').innerHTML = `
+                <div class="share-status" id="shareStatus">
+                    <div class="spinner"></div>
+                    <span>Criando animação épica de abertura...</span>
+                    <div class="share-progress">
+                        <div class="share-progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            `;
+            
+            try {
+                await criarAnimacaoAbrir();
+            } catch (err) {
+                console.error('Erro na animação:', err);
+                await criarImagemEstatica();
+            }
+        }
+
+        async function criarAnimacaoAbrir() {
+            const preview = document.getElementById('sharePreview');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 1080;
+            canvas.height = 1920;
+            
+            preview.innerHTML = '';
+            preview.appendChild(canvas);
+            
+            // Dados
+            const nome = capsulaData.nome;
+            const palavra = capsulaData.perguntas?.palavra || '';
+            const felicidade = capsulaData.perguntas?.felicidade || 0;
+            const prioridades = (capsulaData.desejos || []).slice(0, 4).join(' • ');
+            const dataCriacao = formatarData(capsulaData.dataCriacao);
+            const dataAbertura = formatarData(new Date());
+            
+            // Elementos da animação
+            const confetes = [];
+            const particulas = [];
+            const fogos = [];
+            const estrelas = [];
+            
+            // Criar estrelas
+            for (let i = 0; i < 120; i++) {
+                estrelas.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 3 + 1,
+                    twinkle: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.1 + 0.05
+                });
+            }
+            
+            // Criar confetes
+            for (let i = 0; i < 100; i++) {
+                confetes.push({
+                    x: Math.random() * canvas.width,
+                    y: -100 - Math.random() * 800,
+                    size: Math.random() * 18 + 8,
+                    color: ['#ffd700', '#c41e3a', '#165b33', '#ff6b6b', '#4ecdc4', '#fff', '#ff69b4', '#00ffff'][Math.floor(Math.random() * 8)],
+                    speedY: Math.random() * 10 + 5,
+                    speedX: Math.random() * 6 - 3,
+                    rotation: Math.random() * 360,
+                    rotSpeed: Math.random() * 15 - 7.5
+                });
+            }
+            
+            // Criar partículas de explosão
+            for (let i = 0; i < 80; i++) {
+                const angle = (i / 80) * Math.PI * 2;
+                const speed = Math.random() * 25 + 10;
+                particulas.push({
+                    x: canvas.width / 2,
+                    y: 600,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    color: ['#ffd700', '#ff6b6b', '#4ecdc4', '#fff'][Math.floor(Math.random() * 4)],
+                    size: Math.random() * 8 + 4
+                });
+            }
+            
+            // Criar fogos de artifício
+            for (let i = 0; i < 5; i++) {
+                fogos.push({
+                    x: 200 + Math.random() * 680,
+                    y: 300 + Math.random() * 400,
+                    radius: 0,
+                    maxRadius: 150 + Math.random() * 100,
+                    color: ['#ffd700', '#ff6b6b', '#4ecdc4', '#ff69b4'][Math.floor(Math.random() * 4)],
+                    delay: i * 20,
+                    alpha: 0
+                });
+            }
+            
+            // Animação
+            let frame = 0;
+            const totalFrames = 210; // 3.5 segundos
+            const chunks = [];
+            
+            const stream = canvas.captureStream(30);
+            const tiposVideo = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+            const mimeVideo = tiposVideo.find((tipo) => MediaRecorder.isTypeSupported(tipo));
+            if (!mimeVideo) throw new Error('Gravação de vídeo não suportada neste navegador');
+            const recorder = new MediaRecorder(stream, { mimeType: mimeVideo });
+            
+            recorder.ondataavailable = (e) => {
+                if (e.data.size > 0) chunks.push(e.data);
+            };
+            
+            recorder.onstop = () => {
+                videoBlob = new Blob(chunks, { type: 'video/webm' });
+                
+                canvas.toBlob((blob) => {
+                    imagemBlob = blob;
+                    document.getElementById('btnBaixarImg').disabled = false;
+                }, 'image/png');
+                
+                const videoUrl = URL.createObjectURL(videoBlob);
+                preview.innerHTML = `<video src="${videoUrl}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain;border-radius:20px"></video>`;
+                
+                document.getElementById('btnBaixarVideo').disabled = false;
+                mostrarToast('🎬 Vídeo criado!');
+            };
+            
+            recorder.start();
+            
+            function animate() {
+                frame++;
+                const progress = frame / totalFrames;
+                document.getElementById('progressBar').style.width = (progress * 100) + '%';
+                
+                // Background épico
+                ctx.fillStyle = '#0a0e14';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Gradiente radial que pulsa
+                const pulseSize = 800 + Math.sin(frame * 0.1) * 100;
+                const bgGrad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, pulseSize);
+                bgGrad.addColorStop(0, 'rgba(255, 215, 0, 0.15)');
+                bgGrad.addColorStop(0.3, 'rgba(196, 30, 58, 0.1)');
+                bgGrad.addColorStop(0.6, 'rgba(22, 91, 51, 0.08)');
+                bgGrad.addColorStop(1, 'transparent');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Estrelas com twinkle
+                estrelas.forEach(s => {
+                    s.twinkle += s.speed;
+                    const alpha = 0.3 + Math.sin(s.twinkle) * 0.7;
+                    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                
+                // Fase 1: Explosão inicial (frames 0-60)
+                if (frame < 60) {
+                    // Cápsula tremendo e explodindo
+                    const shake = Math.sin(frame * 0.8) * (10 - frame * 0.15);
+                    const scale = frame < 40 ? 1 : 1 + (frame - 40) * 0.05;
+                    const alpha = frame < 50 ? 1 : 1 - (frame - 50) * 0.1;
+                    
+                    ctx.save();
+                    ctx.translate(canvas.width/2 + shake, 600);
+                    ctx.scale(scale, scale);
+                    ctx.globalAlpha = alpha;
+                    ctx.font = '200px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🎁', 0, 0);
+                    ctx.restore();
+                    
+                    // Flash de explosão
+                    if (frame > 45 && frame < 60) {
+                        const flashAlpha = (frame - 45) / 15 * 0.8;
+                        ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`;
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    }
+                }
+                
+                // Fase 2: Partículas de explosão (frames 30-100)
+                if (frame > 30) {
+                    particulas.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.5; // Gravidade
+                        p.life -= 0.015;
+                        p.vx *= 0.98;
+                        
+                        if (p.life > 0) {
+                            ctx.globalAlpha = p.life;
+                            ctx.fillStyle = p.color;
+                            ctx.beginPath();
+                            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.globalAlpha = 1;
+                        }
+                    });
+                }
+                
+                // Fase 3: Fogos de artifício (frames 60-150)
+                if (frame > 60) {
+                    fogos.forEach((f, i) => {
+                        if (frame > 60 + f.delay) {
+                            f.radius += 8;
+                            f.alpha = f.radius < f.maxRadius * 0.5 ? f.radius / (f.maxRadius * 0.5) : 1 - (f.radius - f.maxRadius * 0.5) / (f.maxRadius * 0.5);
+                            
+                            if (f.alpha > 0) {
+                                // Círculo de fogo
+                                ctx.strokeStyle = f.color;
+                                ctx.lineWidth = 4;
+                                ctx.globalAlpha = f.alpha * 0.8;
+                                ctx.beginPath();
+                                ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                                ctx.stroke();
+                                
+                                // Partículas do fogo
+                                for (let j = 0; j < 12; j++) {
+                                    const angle = (j / 12) * Math.PI * 2 + frame * 0.05;
+                                    const px = f.x + Math.cos(angle) * f.radius;
+                                    const py = f.y + Math.sin(angle) * f.radius;
+                                    ctx.fillStyle = f.color;
+                                    ctx.beginPath();
+                                    ctx.arc(px, py, 6, 0, Math.PI * 2);
+                                    ctx.fill();
+                                }
+                                ctx.globalAlpha = 1;
+                            }
+                        }
+                    });
+                }
+                
+                // Título CÁPSULA ABERTA com efeito de aparição
+                if (frame > 50) {
+                    const titleAlpha = Math.min(1, (frame - 50) / 30);
+                    const titleScale = 0.5 + titleAlpha * 0.5;
+                    
+                    ctx.save();
+                    ctx.translate(canvas.width/2, 200);
+                    ctx.scale(titleScale, titleScale);
+                    ctx.globalAlpha = titleAlpha;
+                    
+                    // Glow
+                    ctx.shadowColor = '#ffd700';
+                    ctx.shadowBlur = 40;
+                    ctx.font = 'bold 72px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🎉 CÁPSULA ABERTA! 🎉', 0, 0);
+                    ctx.shadowBlur = 0;
+                    
+                    ctx.restore();
+                    
+                    // Subtítulo
+                    ctx.globalAlpha = titleAlpha;
+                    ctx.font = '36px Arial';
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(eventoData?.nome || 'Cápsula do Tempo', canvas.width/2, 280);
+                    ctx.globalAlpha = 1;
+                }
+                
+                // Foto circular com animação de revelação
+                if (frame > 80 && fotoImg && fotoImg.complete) {
+                    const fotoY = 500;
+                    const fotoSize = 300;
+                    const fotoAlpha = Math.min(1, (frame - 80) / 30);
+                    const fotoScale = 0.3 + fotoAlpha * 0.7;
+                    
+                    ctx.save();
+                    ctx.translate(canvas.width/2, fotoY);
+                    ctx.scale(fotoScale, fotoScale);
+                    ctx.globalAlpha = fotoAlpha;
+                    
+                    // Borda brilhante animada
+                    const hue = (frame * 3) % 360;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, fotoSize/2 + 20, 0, Math.PI * 2);
+                    const borderGrad = ctx.createLinearGradient(-200, 0, 200, 0);
+                    borderGrad.addColorStop(0, `hsl(${hue}, 100%, 60%)`);
+                    borderGrad.addColorStop(0.5, '#ffd700');
+                    borderGrad.addColorStop(1, `hsl(${(hue + 120) % 360}, 100%, 60%)`);
+                    ctx.fillStyle = borderGrad;
+                    ctx.fill();
+                    
+                    // Foto
+                    ctx.beginPath();
+                    ctx.arc(0, 0, fotoSize/2, 0, Math.PI * 2);
+                    ctx.clip();
+                    
+                    const imgRatio = fotoImg.width / fotoImg.height;
+                    let drawW = fotoSize, drawH = fotoSize;
+                    if (imgRatio > 1) drawW = fotoSize * imgRatio;
+                    else drawH = fotoSize / imgRatio;
+                    ctx.drawImage(fotoImg, -drawW/2, -drawH/2, drawW, drawH);
+                    
+                    ctx.restore();
+                }
+                
+                // Nome com typewriter
+                if (frame > 100) {
+                    const nameChars = Math.min(nome.length, Math.floor((frame - 100) / 2));
+                    ctx.font = 'bold 64px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.textAlign = 'center';
+                    ctx.shadowColor = '#ffd700';
+                    ctx.shadowBlur = 25;
+                    ctx.fillText(nome.substring(0, nameChars), canvas.width/2, 720);
+                    ctx.shadowBlur = 0;
+                }
+                
+                // Datas
+                if (frame > 120) {
+                    ctx.font = '28px Arial';
+                    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                    ctx.fillText(`Criada: ${dataCriacao}  →  Aberta: ${dataAbertura}`, canvas.width/2, 790);
+                }
+                
+                // Palavra do momento com destaque
+                if (frame > 140 && palavra) {
+                    ctx.font = '28px Arial';
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.fillText('Palavra que me definia:', canvas.width/2, 880);
+                    
+                    const wordScale = 1 + Math.sin(frame * 0.1) * 0.05;
+                    ctx.save();
+                    ctx.translate(canvas.width/2, 950);
+                    ctx.scale(wordScale, wordScale);
+                    ctx.font = 'bold 52px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText(`"${palavra}"`, 0, 0);
+                    ctx.restore();
+                }
+                
+                // Felicidade com barra animada
+                if (frame > 160 && felicidade) {
+                    ctx.font = '28px Arial';
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.fillText('Felicidade naquela época:', canvas.width/2, 1050);
+                    
+                    // Barra
+                    const barWidth = 500;
+                    const barX = (canvas.width - barWidth) / 2;
+                    const barY = 1090;
+                    const fillProgress = Math.min(1, (frame - 160) / 30);
+                    
+                    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                    ctx.fillRect(barX, barY, barWidth, 30);
+                    
+                    const fillGrad = ctx.createLinearGradient(barX, 0, barX + barWidth, 0);
+                    fillGrad.addColorStop(0, '#ffd700');
+                    fillGrad.addColorStop(1, '#ff6b6b');
+                    ctx.fillStyle = fillGrad;
+                    ctx.fillRect(barX, barY, barWidth * (felicidade / 10) * fillProgress, 30);
+                    
+                    ctx.font = 'bold 48px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText(`${felicidade}/10 ⭐`, canvas.width/2, 1180);
+                }
+                
+                // Prioridades
+                if (frame > 180 && prioridades) {
+                    ctx.font = '26px Arial';
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.fillText('Minhas prioridades eram:', canvas.width/2, 1280);
+                    ctx.font = 'bold 30px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText(prioridades, canvas.width/2, 1330);
+                }
+                
+                // Confetes caindo (sempre após frame 60)
+                if (frame > 60) {
+                    confetes.forEach(c => {
+                        c.y += c.speedY;
+                        c.x += c.speedX;
+                        c.rotation += c.rotSpeed;
+                        
+                        if (c.y > canvas.height + 50) {
+                            c.y = -50;
+                            c.x = Math.random() * canvas.width;
+                        }
+                        
+                        ctx.save();
+                        ctx.translate(c.x, c.y);
+                        ctx.rotate(c.rotation * Math.PI / 180);
+                        ctx.fillStyle = c.color;
+                        ctx.fillRect(-c.size/2, -c.size/2, c.size, c.size);
+                        ctx.restore();
+                    });
+                }
+                
+                // Rodapé
+                ctx.font = '28px Arial';
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎄 capsuladotempo.com 🎄', canvas.width/2, canvas.height - 60);
+                
+                // Continuar
+                if (frame < totalFrames) {
+                    requestAnimationFrame(animate);
+                } else {
+                    recorder.stop();
+                }
+            }
+            
+            animate();
+        }
+
+        async function criarImagemEstatica() {
+            const preview = document.getElementById('sharePreview');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 1080;
+            canvas.height = 1920;
+            
+            // Background
+            const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bg.addColorStop(0, '#0a0e14');
+            bg.addColorStop(0.3, '#1a3a1a');
+            bg.addColorStop(0.7, '#2a1a2a');
+            bg.addColorStop(1, '#0a0e14');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Estrelas
+            for (let i = 0; i < 150; i++) {
+                ctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.8})`;
+                ctx.beginPath();
+                ctx.arc(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 2 + 1, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // Confetes
+            const cores = ['#ffd700', '#c41e3a', '#165b33', '#ff6b6b', '#4ecdc4'];
+            for (let i = 0; i < 60; i++) {
+                ctx.fillStyle = cores[Math.floor(Math.random() * cores.length)];
+                ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, Math.random() * 15 + 5, Math.random() * 15 + 5);
+            }
+            
+            // Título
+            ctx.font = 'bold 64px Arial';
+            ctx.fillStyle = '#ffd700';
+            ctx.textAlign = 'center';
+            ctx.fillText('🎉 CÁPSULA ABERTA! 🎉', canvas.width/2, 180);
+            
+            // Subtítulo
+            ctx.font = '36px Arial';
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillText(eventoData?.nome || 'Cápsula do Tempo', canvas.width/2, 250);
+            
+            // Foto
+            if (fotoImg && fotoImg.complete) {
+                const fotoY = 450;
+                const fotoSize = 280;
+                
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, fotoY, fotoSize/2 + 15, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffd700';
+                ctx.fill();
+                
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(canvas.width/2, fotoY, fotoSize/2, 0, Math.PI * 2);
+                ctx.clip();
+                const imgRatio = fotoImg.width / fotoImg.height;
+                let drawW = fotoSize, drawH = fotoSize;
+                if (imgRatio > 1) drawW = fotoSize * imgRatio;
+                else drawH = fotoSize / imgRatio;
+                ctx.drawImage(fotoImg, canvas.width/2 - drawW/2, fotoY - drawH/2, drawW, drawH);
+                ctx.restore();
+            }
+            
+            // Nome
+            ctx.font = 'bold 56px Arial';
+            ctx.fillStyle = '#ffd700';
+            ctx.fillText(capsulaData.nome, canvas.width/2, 680);
+            
+            // Datas
+            ctx.font = '28px Arial';
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            ctx.fillText(`Criada: ${formatarData(capsulaData.dataCriacao)}`, canvas.width/2, 750);
+            ctx.fillText(`Aberta: ${formatarData(new Date())}`, canvas.width/2, 790);
+            
+            // Palavra
+            if (capsulaData.perguntas?.palavra) {
+                ctx.font = '28px Arial';
+                ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                ctx.fillText('Palavra que me definia:', canvas.width/2, 880);
+                ctx.font = 'bold 48px Arial';
+                ctx.fillStyle = '#ffd700';
+                ctx.fillText(`"${capsulaData.perguntas.palavra}"`, canvas.width/2, 940);
+            }
+            
+            // Felicidade
+            if (capsulaData.perguntas?.felicidade) {
+                const barWidth = 400;
+                const barX = (canvas.width - barWidth) / 2;
+                ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                ctx.fillRect(barX, 1020, barWidth, 25);
+                ctx.fillStyle = '#ffd700';
+                ctx.fillRect(barX, 1020, barWidth * (capsulaData.perguntas.felicidade / 10), 25);
+                
+                ctx.font = 'bold 40px Arial';
+                ctx.fillText(`${capsulaData.perguntas.felicidade}/10 ⭐`, canvas.width/2, 1100);
+            }
+            
+            // Prioridades
+            if (capsulaData.desejos?.length > 0) {
+                ctx.font = '28px Arial';
+                ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                ctx.fillText('Minhas prioridades eram:', canvas.width/2, 1200);
+                ctx.font = 'bold 30px Arial';
+                ctx.fillStyle = '#ffd700';
+                ctx.fillText(capsulaData.desejos.slice(0, 4).join(' • '), canvas.width/2, 1250);
+            }
+            
+            // Rodapé
+            ctx.font = '28px Arial';
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.fillText('🎄 capsuladotempo.com 🎄', canvas.width/2, canvas.height - 60);
+            
+            // Converter
+            canvas.toBlob((blob) => {
+                imagemBlob = blob;
+                const url = URL.createObjectURL(blob);
+                preview.innerHTML = `<img src="${url}" style="width:100%;height:auto">`;
+                document.getElementById('btnBaixarImg').disabled = false;
+                document.getElementById('btnBaixarVideo').disabled = true;
+                document.getElementById('progressBar').style.width = '100%';
+            }, 'image/png');
+        }
+
+        function baixarVideo() {
+            if (!videoBlob) { mostrarToast('Aguarde...'); return; }
+            const url = URL.createObjectURL(videoBlob);
+            const link = document.createElement('a');
+            link.download = `capsula-aberta-${Date.now()}.webm`;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            mostrarToast('🎬 Vídeo salvo!');
+        }
+        
+        function baixarImagem() {
+            if (!imagemBlob) { mostrarToast('Aguarde...'); return; }
+            const url = URL.createObjectURL(imagemBlob);
+            const link = document.createElement('a');
+            link.download = `capsula-aberta-${Date.now()}.png`;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            mostrarToast('📸 Imagem salva!');
+        }
+        
+        function copiarLink() {
+            const url = window.location.href;
+            navigator.clipboard.writeText(url).then(() => mostrarToast('🔗 Link copiado!')).catch(() => {
+                const i = document.createElement('textarea');
+                i.value = url;
+                document.body.appendChild(i);
+                i.select();
+                document.execCommand('copy');
+                document.body.removeChild(i);
+                mostrarToast('🔗 Link copiado!');
+            });
+        }
+        
+        function fecharCompartilhar() {
+            document.getElementById('shareModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>

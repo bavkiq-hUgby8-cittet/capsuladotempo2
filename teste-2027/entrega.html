@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0a0e14">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+    <title>🎁 Entregar as cápsulas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="comum.js"></script>
+    <script src="banco.js"></script>
+    <style>
+        :root { --ouro: #ffd700; --verde: #1b7a43; --noite: #0a0e14; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', system-ui, sans-serif; background: linear-gradient(180deg, #0a0e14, #1a2e1a 60%, #2a1a1a); color: #fff; min-height: 100vh; }
+        main { max-width: 640px; margin: 0 auto; padding: 24px 16px calc(40px + env(safe-area-inset-bottom)); }
+        h1 { font-family: 'Pacifico', cursive; font-weight: 400; color: var(--ouro); font-size: 2rem; }
+        .sub { margin: 6px 0 20px; line-height: 1.5; color: rgba(255,255,255,.85); }
+        label { display: block; font-weight: 600; margin-bottom: 6px; }
+        select, input { width: 100%; min-height: 48px; font: inherit; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); background: #18211c; color: #fff; padding: 10px 14px; margin-bottom: 14px; }
+        button { font: inherit; font-weight: 600; min-height: 48px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; padding: 10px 14px; }
+        :focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+        .quando { background: rgba(255,215,0,.12); border-left: 4px solid var(--ouro); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; line-height: 1.5; }
+        ul { list-style: none; }
+        li { background: rgba(255,255,255,.07); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+        .linha { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 10px; }
+        .nome { font-weight: 700; font-size: 1.1rem; overflow-wrap: anywhere; }
+        .estado { font-size: .9rem; color: rgba(255,255,255,.8); white-space: nowrap; }
+        .botoes { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+        .zap { background: #15803d; color: #fff; }
+        .outro { background: transparent; border-color: rgba(255,255,255,.4); color: #fff; }
+        .entrar { background: var(--ouro); color: var(--noite); width: 100%; }
+        .aviso { padding: 20px; text-align: center; line-height: 1.5; }
+        dialog { margin: auto; border: 0; border-radius: 20px; padding: 24px; text-align: center; width: min(92vw, 420px); background: #fff; color: #111; }
+        dialog::backdrop { background: rgba(0,0,0,.85); }
+        dialog h2 { font-size: 1.5rem; margin-bottom: 4px; overflow-wrap: anywhere; }
+        #qr { display: flex; justify-content: center; margin: 18px 0; }
+        dialog button { background: var(--noite); color: #fff; width: 100%; }
+        [hidden] { display: none !important; }
+        #recado { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #fff; color: #111; border-radius: 12px; padding: 12px 18px; font-weight: 600; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Entregar as cápsulas</h1>
+    <p class="sub">Mande para cada pessoa o link da cápsula dela, ou mostre o QR Code na TV para ela ler com o celular. As cartas não aparecem aqui.</p>
+
+    <form id="porta" hidden>
+        <label for="senha">Senha do guardião</label>
+        <input id="senha" type="password" autocomplete="current-password">
+        <button class="entrar" type="submit">Entrar</button>
+    </form>
+
+    <section id="painel" hidden>
+        <label for="evento">Evento</label>
+        <select id="evento"></select>
+        <p class="quando" id="quando"></p>
+        <ul id="lista"></ul>
+    </section>
+    <p class="aviso" id="aviso" role="status" hidden></p>
+</main>
+
+<dialog id="janela" aria-labelledby="qrNome">
+    <h2 id="qrNome"></h2>
+    <p>Aponte a câmera do seu celular</p>
+    <div id="qr"></div>
+    <button type="button" id="fechar">Fechar</button>
+</dialog>
+<p id="recado" role="status" hidden></p>
+
+<script>
+    const BANCO = 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com';
+    const SENHA_HASH = '';
+    const $ = (id) => document.getElementById(id);
+    const enviados = new Set(JSON.parse(localStorage.getItem('capsula_enviados') || '[]'));
+    let eventos = {};
+    let pessoas = [];
+
+    // Lê só nome, evento e situação. Cartas, fotos e áudios não são baixados.
+    async function ler(caminho, soChaves) {
+        if (window.bancoCapsula) return (await window.bancoCapsula.ref(caminho).once('value')).val();
+        const r = await fetch(`${BANCO}/${caminho}.json${soChaves ? '?shallow=true' : ''}`);
+        if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
+        return r.json();
+    }
+
+    async function carregar() {
+        avisar('Carregando...');
+        try {
+            eventos = await ler('eventos') || {};
+            const ids = Object.keys(await ler('capsulas', true) || {});
+            pessoas = await Promise.all(ids.map(async (id) => {
+                const base = `capsulas/${encodeURIComponent(id)}`;
+                const [eventoId, nome, sobrenome, aberta] = await Promise.all(
+                    ['eventoId', 'nome', 'sobrenome', 'aberta'].map((campo) => ler(`${base}/${campo}`)));
+                return { id, eventoId, nome: `${nome || ''} ${sobrenome || ''}`.trim() || 'Sem nome', aberta: !!aberta };
+            }));
+        } catch (err) {
+            console.error(err);
+            avisar('Não consegui carregar. Confira a internet e atualize a página. Nada foi alterado.');
+            return;
+        }
+        const comGente = Object.entries(eventos)
+            .filter(([id]) => pessoas.some((p) => p.eventoId === id))
+            .sort((a, b) => a[1].dataAbertura < b[1].dataAbertura ? -1 : 1);
+        if (!comGente.length) { avisar('Nenhuma cápsula ainda.'); return; }
+        $('evento').replaceChildren(...comGente.map(([id, e]) => new Option(e.nome, id)));
+        // Começa no evento com mais cápsulas ainda fechadas.
+        const fechadas = (id) => pessoas.filter((p) => p.eventoId === id && !p.aberta).length;
+        $('evento').value = comGente.reduce((m, [id]) => fechadas(id) > fechadas(m) ? id : m, comGente[0][0]);
+        $('aviso').hidden = true;
+        $('painel').hidden = false;
+        mostrar();
+    }
+
+    const linkDe = (p) => new URL(`capsula.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+
+    function mostrar() {
+        const evento = eventos[$('evento').value];
+        const lista = pessoas.filter((p) => p.eventoId === $('evento').value)
+            .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        const abertas = lista.filter((p) => p.aberta).length;
+        $('quando').textContent = `Abre em ${CapsulaTempo.formatarDataHora(evento.dataAbertura)} (Brasília). ` +
+            `${lista.length} ${lista.length === 1 ? 'cápsula' : 'cápsulas'}, ${abertas} já ${abertas === 1 ? 'aberta' : 'abertas'}. ` +
+            'Pode mandar o link antes: ele mostra a contagem até a hora.';
+        $('lista').replaceChildren(...lista.map((p) => linhaDe(p, evento)));
+    }
+
+    function linhaDe(p, evento) {
+        const li = document.createElement('li');
+        const linha = document.createElement('div');
+        linha.className = 'linha';
+        const nome = document.createElement('span');
+        nome.className = 'nome';
+        nome.textContent = p.nome;
+        const estado = document.createElement('span');
+        estado.className = 'estado';
+        const pintar = () => { estado.textContent = p.aberta ? '✅ Já abriu' : (enviados.has(p.id) ? '📨 WhatsApp aberto' : '🔒 Fechada'); };
+        pintar();
+        linha.append(nome, estado);
+
+        const botoes = document.createElement('div');
+        botoes.className = 'botoes';
+        botoes.append(
+            botao('💬 WhatsApp', 'zap', `Mandar no WhatsApp para ${p.nome}`, () => {
+                const texto = `Oi, ${p.nome.split(' ')[0]}! Este é o link da sua Cápsula do Tempo (${evento.nome}). ` +
+                    `Ela abre em ${CapsulaTempo.formatarDataHora(evento.dataAbertura)}, horário de Brasília. É só sua, não passe o link adiante: ${linkDe(p)}`;
+                window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+                enviados.add(p.id);
+                localStorage.setItem('capsula_enviados', JSON.stringify([...enviados]));
+                pintar();
+            }),
+            botao('Copiar', 'outro', `Copiar o link de ${p.nome}`, async () => {
+                try { await navigator.clipboard.writeText(linkDe(p)); recado(`Link de ${p.nome} copiado`); }
+                catch { prompt('Copie o link:', linkDe(p)); }
+            }),
+            botao('QR', 'outro', `Mostrar o QR Code de ${p.nome}`, () => {
+                $('qrNome').textContent = p.nome;
+                $('qr').replaceChildren();
+                new QRCode($('qr'), { text: linkDe(p), width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
+                $('janela').showModal();
+            })
+        );
+        li.append(linha, botoes);
+        return li;
+    }
+
+    function botao(texto, classe, descricao, aoTocar) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = classe;
+        b.textContent = texto;
+        b.setAttribute('aria-label', descricao);
+        b.addEventListener('click', aoTocar);
+        return b;
+    }
+
+    function avisar(texto) { $('aviso').textContent = texto; $('aviso').hidden = false; }
+    function recado(texto) {
+        $('recado').textContent = texto;
+        $('recado').hidden = false;
+        clearTimeout(recado.t);
+        recado.t = setTimeout(() => { $('recado').hidden = true; }, 2500);
+    }
+
+    $('evento').addEventListener('change', mostrar);
+    $('fechar').addEventListener('click', () => $('janela').close());
+    $('porta').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const bytes = new TextEncoder().encode($('senha').value.trim().toLowerCase());
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        $('senha').value = '';
+        if (hash !== SENHA_HASH) { avisar('Senha incorreta. Tente de novo.'); return; }
+        sessionStorage.setItem('capsula_guardiao', 'ok');
+        $('porta').hidden = true;
+        carregar();
+    });
+
+    if (window.bancoCapsula || sessionStorage.getItem('capsula_guardiao') === 'ok') carregar();
+    else $('porta').hidden = false;
+</script>
+</body>
+</html>
