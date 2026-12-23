@@ -14,7 +14,6 @@
     
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
     <script src="comum.js"></script>
     
     <style>
@@ -173,6 +172,12 @@
         .sucesso-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; }
         .sucesso-btns button { padding: 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .btn-compartilhar { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); border: none; color: white; }
+        .guarde-link { width: 100%; background: rgba(255,215,0,0.12); border: 2px solid var(--natal-gold); border-radius: 14px; padding: 16px; margin-bottom: 14px; text-align: left; }
+        .guarde-link strong { color: var(--natal-gold); font-size: 1.1rem; }
+        .guarde-link p { font-size: 0.95rem; line-height: 1.5; margin: 6px 0 10px; }
+        .link-texto { font-size: 0.8rem; word-break: break-all; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 10px; }
+        .btn-zap { background: #1da851; border: none; color: white; }
+        .btn-copiar { background: transparent; border: 2px solid var(--natal-gold) !important; color: var(--natal-gold); }
         .btn-ver { background: var(--natal-gold); border: none; color: var(--midnight); }
 
         /* MODAL COMPARTILHAR - ULTRA PROFISSIONAL */
@@ -565,7 +570,14 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             <p class="sucesso-msg" id="sucessoMsg">Sua cápsula está segura até a cerimônia!</p>
             <div class="sucesso-data">📅 <span id="sucessoData">--/--/----</span></div>
             <div class="sucesso-dias" id="sucessoDias">-- dias restantes</div>
+            <div class="guarde-link">
+                <strong>🔑 Guarde o seu link</strong>
+                <p>É com ele que você abre a sua cápsula no dia. Mande para o seu próprio WhatsApp e não passe para ninguém.</p>
+                <div class="link-texto" id="linkTexto"></div>
+            </div>
             <div class="sucesso-btns">
+                <button class="btn-zap" type="button" onclick="mandarParaMim()">💬 Guardar no meu WhatsApp</button>
+                <button class="btn-copiar" type="button" onclick="copiarLink()">📋 Copiar meu link</button>
                 <button class="btn-compartilhar" onclick="abrirCompartilhar()">📸 Criar Imagem p/ Stories</button>
                 <button class="btn-ver" onclick="verCapsula()">👁️ Ver Minha Cápsula</button>
             </div>
@@ -638,9 +650,9 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             appId: "1:43014678980:web:0c84f48037ee6924afdc91"
         };
         
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const storage = firebase.storage();
+        // banco.js só existe na versão de teste; no site de verdade vale o Firebase.
+        if (!window.bancoCapsula) firebase.initializeApp(firebaseConfig);
+        const database = window.bancoCapsula || firebase.database();
 
         // ==========================================
         // VARIÁVEIS GLOBAIS
@@ -809,11 +821,22 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             ctx.translate(canvas.width, 0);
             ctx.scale(-1, 1);
             ctx.drawImage(video, 0, 0);
-            fotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+            fotoBase64 = reduzirFoto(canvas);
             mostrarPreviewFoto(fotoBase64);
             fecharCamera();
         }
         
+        // A foto fica dentro da própria cápsula, sem depender da parte paga do Firebase.
+        function reduzirFoto(origem) {
+            const max = 640;
+            const escala = Math.min(1, max / Math.max(origem.width, origem.height));
+            const menor = document.createElement('canvas');
+            menor.width = Math.round(origem.width * escala);
+            menor.height = Math.round(origem.height * escala);
+            menor.getContext('2d').drawImage(origem, 0, 0, menor.width, menor.height);
+            return menor.toDataURL('image/jpeg', 0.78);
+        }
+
         function abrirGaleria() { document.getElementById('fotoInput').click(); }
         
         function processarFotoGaleria(event) {
@@ -830,7 +853,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
                     else { if (h > max) { w *= max/h; h = max; } }
                     canvas.width = w; canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    fotoBase64 = canvas.toDataURL('image/jpeg', 0.8);
+                    fotoBase64 = reduzirFoto(canvas);
                     mostrarPreviewFoto(fotoBase64);
                 };
                 img.src = e.target.result;
@@ -916,7 +939,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
                     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
                     let mimeType = 'audio/webm';
                     if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
-                    mediaRecorder = new MediaRecorder(stream, { mimeType });
+                    mediaRecorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 48000 });
                     audioChunks = [];
                     mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
                     mediaRecorder.onstop = async () => {
@@ -1005,37 +1028,11 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
 
             try {
                 capsulaId = gerarID('cap');
-                let fotoUrl = null, audioUrl = null;
-
-                let fotoLocal = null;
-                if (fotoBase64) {
-                    try {
-                        const fotoRef = storage.ref(`capsulas/${capsulaId}/foto.jpg`);
-                        const fotoBlob = await (await fetch(fotoBase64)).blob();
-                        await fotoRef.put(fotoBlob, { contentType: 'image/jpeg' });
-                        fotoUrl = await fotoRef.getDownloadURL();
-                    } catch (e) {
-                        console.warn('Foto não foi para o Storage. Uma cópia fica na cápsula.', e);
-                        fotoLocal = fotoBase64;
-                    }
-                }
-
-                if (audioBase64 && audioConfirmadoFlag) {
-                    try {
-                        const audioBlob = await (await fetch(audioBase64)).blob();
-                        const tipo = audioBlob.type || 'audio/mp4';
-                        const ext = tipo.includes('webm') ? 'webm' : 'm4a';
-                        const audioRef = storage.ref(`capsulas/${capsulaId}/audio.${ext}`);
-                        await audioRef.put(audioBlob, { contentType: tipo });
-                        audioUrl = await audioRef.getDownloadURL();
-                    } catch (e) { console.log('Audio storage error:', e); }
-                }
-
                 await database.ref(`capsulas/${capsulaId}`).set({
-                    eventoId, nome, sobrenome, foto: fotoUrl, fotoLocal,
+                    eventoId, nome, sobrenome, foto: fotoBase64,
                     desejos: desejosSelecionados, pessoas: pessoasSelecionadas,
                     perguntas: { conquista, momento, palavra, previsao, felicidade: notaFelicidade },
-                    audioUrl, audioBase64: audioConfirmadoFlag ? audioBase64 : null,
+                    audioBase64: audioConfirmadoFlag ? audioBase64 : null,
                     mensagemPessoal: mensagem,
                     dataCriacao: new Date().toISOString(),
                     dataAbertura: eventoData.dataAbertura,
@@ -1046,7 +1043,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
                 linkCapsula = `${base}capsula.html?id=${capsulaId}`;
 
                 document.getElementById('loading').classList.remove('active');
-                mostrarSucesso(fotoUrl || fotoBase64, nome);
+                mostrarSucesso(fotoBase64, nome);
                 
             } catch (err) {
                 console.error(err);
@@ -1063,6 +1060,7 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
             document.getElementById('sucessoData').textContent = CapsulaTempo.formatarDataHora(eventoData.dataAbertura);
             const dias = Math.ceil((new Date(eventoData.dataAbertura) - new Date()) / (1000*60*60*24));
             document.getElementById('sucessoDias').textContent = `${dias} dias restantes`;
+            document.getElementById('linkTexto').textContent = linkCapsula;
             mostrarTela('telaSucesso');
             criarConfetes();
         }
@@ -1731,6 +1729,12 @@ Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" 
         
         function fecharCompartilhar() {
             document.getElementById('shareModal').classList.remove('active');
+        }
+
+        function mandarParaMim() {
+            const quando = CapsulaTempo.formatarDataHora(eventoData.dataAbertura);
+            const texto = `Minha Cápsula do Tempo (${eventoData.nome}). Abre em ${quando}, horário de Brasília. Meu link: ${linkCapsula}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
         }
 
         function verCapsula() {
