@@ -48,7 +48,14 @@
     }
     const ouvintes = [];
     const avisar = () => ouvintes.forEach(([c, fn]) => fn(foto(c)));
-    function gravar(d) { localStorage.setItem(CHAVE, JSON.stringify(d)); setTimeout(avisar, 0); }
+    function gravar(d) {
+        try { localStorage.setItem(CHAVE, JSON.stringify(d)); }
+        catch (e) { // sem espaço no teste: solta as fotos e a voz das cápsulas de teste mais antigas
+            const minhas = Object.keys(d.capsulas).filter((k) => /^cap_\d/.test(k)).sort(); minhas.slice(0, -1).forEach((k) => { delete d.capsulas[k]; });
+            localStorage.setItem(CHAVE, JSON.stringify(d));
+        }
+        setTimeout(avisar, 0);
+    }
     window.addEventListener('storage', (e) => { if (e.key === CHAVE) avisar(); });
 
     const partes = (c) => String(c).split('/').filter(Boolean);

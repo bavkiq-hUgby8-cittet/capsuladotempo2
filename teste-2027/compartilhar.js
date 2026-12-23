@@ -68,7 +68,7 @@ window.Cartaz = (function () {
             x.beginPath(); x.rect(-255, -285, 510, 510); x.clip(); cobrir(retrato, -255, -285, 510, 510, 1.02 + t * .035);
             const b = -500 + ((t * 520) % 2100), g = x.createLinearGradient(b, -285, b + 260, 225); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(-255, -285, 510, 510); x.restore();
             x.save(); x.translate(L / 2, 590); x.rotate(v * .035 - .02); x.scale(k * (1 - Math.abs(v) * .035), k); x.fillStyle = '#23305c'; x.textAlign = 'center'; x.textBaseline = 'middle'; let tam = 58; do { x.font = `700 ${tam}px Kalam, cursive`; tam -= 3; } while (x.measureText(`${d.nome}, ${d.ano}`).width > 500 && tam > 24); x.fillText(`${d.nome}, ${d.ano}`, 0, 302); x.restore();
-            escreve('Olha eu aqui!', 1090, 76, '#ffd23f', (t - .8) * 2);
+            escreve(dela ? 'Olha eu aqui!' : `Guardei em ${d.ano}`, 1090, 76, '#ffd23f', (t - .8) * 2);
         }]);
         const palavra = (d.cap.perguntas?.palavra || '').trim();
         if (quer('palavra') && palavra) c.push([2.9, (t) => {
@@ -108,7 +108,7 @@ window.Cartaz = (function () {
         motor = null;
         if (window.THREE && window.Palco3D && !Palco3D.falhou) {
             try {
-                motor = Palco3D.montar({ foto: quer('foto') ? retrato : null, nome: d.nome, ano: d.ano, palavra: quer('palavra') ? (p.palavra || '').trim() : '', desejos: quer('desejos') ? d.cap.desejos : null, pessoas: quer('pessoas') ? d.cap.pessoas : null,
+                motor = Palco3D.montar({ foto: quer('foto') ? retrato : null, dela, nome: d.nome, ano: d.ano, palavra: quer('palavra') ? (p.palavra || '').trim() : '', desejos: quer('desejos') ? d.cap.desejos : null, pessoas: quer('pessoas') ? d.cap.pessoas : null,
                     carta: quer('carta') && carta ? (carta.length > 150 ? `${carta.slice(0, 150).replace(/\s\S*$/, '')}...` : carta) : '' });
                 total = motor.total; melhorFoto = motor.melhor;
                 motor.pintar(.01);
@@ -119,7 +119,7 @@ window.Cartaz = (function () {
         if (!motor) x = nova.getContext('2d');
         if (nova !== tela) { tela = nova; tela.setAttribute('role', 'img'); tela.setAttribute('aria-label', 'Prévia do seu vídeo'); janela.querySelector('.previa').replaceChildren(tela); }
     }
-    let tela2d = null;
+    let tela2d = null, dela = false;
     function rodar(agora) {
         quadro = requestAnimationFrame(rodar);
         if (!janela.isConnected) { parar(); return; }
@@ -208,12 +208,12 @@ window.Cartaz = (function () {
         janela.querySelector('.guardar').addEventListener('click', () => pronto ? salvar(pronto) : aviso('Só mais um pouquinho, o vídeo está ficando pronto.'));
         janela.querySelector('.so-imagem').addEventListener('click', async () => { if (gravando) { aviso('Espere o vídeo terminar e toque de novo.'); return; } const f = await congelar(); if (f) mandar(f); });
         janela.querySelector('.convite')?.addEventListener('click', async (e) => { const l = new URL(CAPSULA_CONVITE, location.href).href, b = e.currentTarget; try { await navigator.clipboard.writeText(`Faça a sua cápsula do tempo de 2026 para 2027. Ela abre no Natal que vem: ${l}`); b.textContent = 'Convite copiado'; } catch (err) { prompt('Copie o convite:', l); } });
-        janela.querySelector('input[type=file]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const im = await imagem(URL.createObjectURL(f)); if (!im) { aviso('Não consegui abrir essa foto.'); return; } retrato = im; janela.querySelector('[name=foto]').checked = true; refazer(); aviso('A foto trocou só no vídeo. A cápsula não muda.'); });
+        janela.querySelector('input[type=file]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const im = await imagem(URL.createObjectURL(f)); if (!im) { aviso('Não consegui abrir essa foto.'); return; } retrato = im; dela = true; janela.querySelector('[name=foto]').checked = true; refazer(); aviso('A foto trocou só no vídeo. A cápsula não muda.'); });
         const esta = janela;
         (async () => {
             const [lata, saude, amor, fogos, foto] = await Promise.all([...['img/f-lata.jpg', 'img/fa-saude.jpg', 'img/fa-amor.jpg', 'img/f-fogos.jpg'].map((u) => imagem(u)), buscarFoto(d.foto), trazer(), document.fonts?.load?.("40px 'Titan One'"), document.fonts?.load?.('700 40px Kalam'), document.fonts?.load?.('400 40px Kalam')]);
             if (janela !== esta) return;
-            imgs = { lata, saude, amor, fogos }; retrato = foto || await imagem(arteDe(d.cap.id || d.nome));
+            imgs = { lata, saude, amor, fogos }; retrato = foto || await imagem(arteDe(d.cap.id || d.nome)); dela = !!foto && d.temFoto;
             if (!foto || !d.temFoto) aviso('Quer a sua foto no vídeo? Toque em Escolher o que aparece.');
             roteiro(); inicio = performance.now(); quadro = requestAnimationFrame(rodar);
             await refazer();

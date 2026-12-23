@@ -150,7 +150,7 @@ window.Palco3D = (function () {
         const textos = []; const texto = (ini, fim, y, g, giro = 0) => { g.d = { ini, fim, y, giro }; cena.add(g); textos.push(g); return g; };
         texto(.5, F.foto - .15, 1.95, letras('Abri a minha', { alt: .42, larg: 2.2, linhas: 1 })); texto(.85, F.foto - .15, 1.42, letras('cápsula do tempo!', { cor: '#ffd23f', larg: 2.39, alt: .5, linhas: 1 }));
         const f2 = F.palavra ?? F.desejos ?? F.pessoas ?? F.carta ?? F.convite;
-        texto(F.foto + 1, f2 - .1, -1.72, letras('Olha eu aqui!', { cor: '#ffd23f', lado: '#05343a', alt: .55, larg: 2.26, linhas: 1 }), -.05);
+        texto(F.foto + 1, f2 - .1, -1.72, letras(o.dela === false ? `Guardei em ${o.ano}` : 'Olha eu aqui!', { cor: '#ffd23f', lado: '#05343a', alt: .55, larg: 2.26, linhas: 1 }), -.05);
         const fimDe = (k) => { const v = Object.values(F).filter((n) => n > F[k]); return Math.min(...v); };
         if (o.palavra) { texto(F.palavra + .25, fimDe('palavra') - .1, -.42, letras(`Minha palavra em ${o.ano}`, { lado: '#7d123c', larg: 2.3, alt: .36, linhas: 1, camadas: 6 })); texto(F.palavra + .7, fimDe('palavra') - .1, -1.12, letras(o.palavra, { cor: '#ffd23f', lado: '#7d123c', larg: 2.39, alt: .85, camadas: 14 }), -.05); }
         const pal = [['#d5311f', '#fff'], ['#0b5a63', '#fff'], ['#fffaf0', '#23305c'], ['#e8407f', '#fff'], ['#23305c', '#fff']], blocos = [];

@@ -1,1131 +1,293 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0a0e14">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='9' width='26' height='19' rx='4' fill='%231c4a36'/><rect x='14' y='9' width='4' height='19' fill='%23a32c40'/></svg>">
-    <title>Criar Cápsula do Tempo</title>
-<meta property="og:title" content="Crie a sua Cápsula do Tempo">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a14">
+<title>Criar Cápsula do Tempo</title>
+<meta property="og:title" content="Faça a sua Cápsula do Tempo, de 2026 para 2027">
 <meta property="og:description" content="Escreva hoje para quem você vai ser no próximo Natal.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://bavkiq-hugby8-cittet.github.io/capsuladotempo2/teste-2027/img/previa.jpg">
 <meta name="twitter:card" content="summary_large_image">
-    
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
-    
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    <script src="comum.js?v=15"></script>
-    <script src="banco.js?v=15"></script>
-    
-    <style>
-        :root { --natal-red: #c41e3a; --natal-green: #165b33; --natal-gold: #ffd700; --midnight: #0a0e14; }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg, #0a0e14 0%, #1a2e1a 50%, #2a1a1a 100%); min-height: 100vh; color: white; overflow-x: hidden; }
-        h1, h2, h3 { font-family: 'Pacifico', cursive; }
-
-        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-        .snowflake { position: absolute; top: -20px; color: rgba(255,255,255,0.8); animation: snowfall linear infinite; }
-        @keyframes snowfall { 0% { transform: translateY(-10vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
-        .star { position: absolute; background: white; border-radius: 50%; animation: twinkle ease-in-out infinite; }
-        @keyframes twinkle { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
-
-        .container { max-width: 520px; margin: 0 auto; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; position: relative; z-index: 1; }
-
-        .tela { display: none; flex-direction: column; flex: 1; animation: fadeIn 0.5s ease; }
-        .tela.active { display: flex; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-        .progress-bar { display: flex; gap: 6px; margin-bottom: 24px; padding: 0 10px; }
-        .progress-step { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.2); transition: all 0.3s; }
-        .progress-step.active { background: var(--natal-gold); }
-        .progress-step.done { background: var(--natal-green); }
-
-        .tela-boas { align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
-        .icone-presente { font-size: 5rem; animation: bounce 2s ease-in-out infinite; }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-        .titulo-evento { font-size: 2.2rem; color: var(--natal-gold); margin: 24px 0 12px; text-shadow: 0 0 30px rgba(255,215,0,0.5); }
-        .subtitulo { color: rgba(255,255,255,0.8); margin-bottom: 8px; font-size: 1.1rem; }
-        .data-abertura { background: rgba(255,215,0,0.15); color: var(--natal-gold); padding: 14px 28px; border-radius: 12px; margin: 20px 0 40px; font-weight: 600; font-size: 1.1rem; }
-        .btn-iniciar { background: linear-gradient(135deg, var(--natal-gold), #ffaa00); color: var(--midnight); border: none; padding: 20px 52px; border-radius: 16px; font-size: 1.3rem; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; box-shadow: 0 8px 30px rgba(255,215,0,0.4); transition: all 0.3s; }
-        .btn-iniciar:hover { transform: translateY(-3px) scale(1.02); }
-
-        .header-tela { text-align: center; margin-bottom: 28px; }
-        .header-tela h2 { font-size: 1.8rem; color: var(--natal-gold); margin-bottom: 10px; }
-        .header-tela p { color: rgba(255,255,255,0.8); font-size: 1.05rem; }
-        .passo { font-size: 0.9rem; color: var(--natal-gold); margin-bottom: 8px; opacity: 0.9; font-weight: 500; }
-
-        .foto-section { text-align: center; margin-bottom: 28px; }
-        .foto-container { width: 180px; height: 180px; border-radius: 50%; margin: 0 auto 20px; position: relative; overflow: hidden; border: 5px solid rgba(255,215,0,0.5); background: rgba(255,255,255,0.08); transition: all 0.3s; }
-        .foto-container.has-photo { border-color: var(--natal-gold); box-shadow: 0 0 40px rgba(255,215,0,0.4); }
-        .foto-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--natal-gold); cursor: pointer; }
-        .foto-placeholder span { font-size: 3.5rem; }
-        .foto-placeholder p { font-size: 1rem; margin-top: 8px; font-weight: 500; }
-        .foto-preview { width: 100%; height: 100%; object-fit: cover; }
-        
-        .foto-opcoes { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-        .btn-foto { background: rgba(255,255,255,0.1); border: 3px solid rgba(255,255,255,0.3); color: white; padding: 14px 24px; border-radius: 14px; font-size: 1.05rem; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; display: flex; align-items: center; gap: 8px; }
-        .btn-foto:hover { border-color: var(--natal-gold); background: rgba(255,215,0,0.1); }
-        
-        .camera-container { display: none; flex-direction: column; align-items: center; margin-top: 20px; background: rgba(0,0,0,0.3); border-radius: 20px; padding: 20px; }
-        .camera-container.active { display: flex; }
-        .camera-video { width: 100%; max-width: 300px; border-radius: 16px; background: #000; transform: scaleX(-1); }
-        .camera-actions { display: flex; gap: 12px; margin-top: 16px; }
-        .btn-capturar { width: 70px; height: 70px; border-radius: 50%; background: var(--natal-red); border: 4px solid white; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; }
-        .btn-capturar:hover { transform: scale(1.1); }
-        .btn-cancelar-camera { background: transparent; border: 2px solid rgba(255,255,255,0.4); color: white; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-family: 'Poppins', sans-serif; }
-        
-        .foto-input { display: none; }
-
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 10px; font-weight: 600; color: #ffffff; font-size: 1.1rem; }
-        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 18px 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 14px; background: rgba(255,255,255,0.15); color: #ffffff; font-size: 1.15rem; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
-        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--natal-gold); background: rgba(255,255,255,0.2); box-shadow: 0 0 20px rgba(255,215,0,0.3); }
-        .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.5); font-size: 1rem; }
-        .form-group textarea { resize: none; min-height: 140px; line-height: 1.6; }
-        .char-counter { text-align: right; font-size: 0.95rem; color: rgba(255,255,255,0.6); margin-top: 8px; font-weight: 500; }
-
-        .btn-continuar { width: 100%; background: linear-gradient(135deg, var(--natal-gold), #ffaa00); color: var(--midnight); border: none; padding: 18px; border-radius: 14px; font-size: 1.2rem; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 20px; transition: all 0.3s; }
-        .btn-continuar:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255,215,0,0.4); }
-        .btn-continuar:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        
-        .btn-voltar { background: transparent; border: 3px solid rgba(255,255,255,0.4); color: white; padding: 14px; border-radius: 12px; font-size: 1.05rem; font-weight: 600; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 12px; transition: all 0.3s; width: 100%; }
-        .btn-voltar:hover { border-color: white; background: rgba(255,255,255,0.1); }
-
-        .btn-lacrar { width: 100%; background: linear-gradient(135deg, var(--natal-red), #a01830); color: white; border: none; padding: 20px; border-radius: 14px; font-size: 1.3rem; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; box-shadow: 0 8px 30px rgba(196,30,58,0.4); transition: all 0.3s; margin-top: 24px; }
-        .btn-lacrar:hover { transform: translateY(-2px); }
-        .btn-lacrar:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-
-        .tags-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
-        .tag { padding: 12px 20px; border-radius: 25px; background: rgba(255,255,255,0.1); border: 3px solid rgba(255,255,255,0.25); color: #ffffff; font-size: 1.05rem; cursor: pointer; transition: all 0.3s; font-family: 'Poppins', sans-serif; font-weight: 500; }
-        .tag:hover { border-color: rgba(255,215,0,0.6); background: rgba(255,215,0,0.15); }
-        .tag.selected { background: rgba(255,215,0,0.25); border-color: var(--natal-gold); color: var(--natal-gold); font-weight: 700; transform: scale(1.05); box-shadow: 0 0 15px rgba(255,215,0,0.3); }
-
-        .categoria { margin-bottom: 24px; }
-        .categoria-titulo { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 1.15rem; color: var(--natal-gold); font-weight: 600; }
-        .contador-selecao { text-align: center; padding: 14px; background: rgba(255,215,0,0.15); border-radius: 12px; color: var(--natal-gold); font-weight: 700; margin-bottom: 20px; font-size: 1.1rem; border: 2px solid rgba(255,215,0,0.3); }
-
-        .pessoas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px; }
-        .pessoa-card { background: rgba(255,255,255,0.08); border: 3px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.3s; }
-        .pessoa-card:hover { border-color: rgba(255,215,0,0.5); background: rgba(255,215,0,0.08); }
-        .pessoa-card.selected { border-color: var(--natal-gold); background: rgba(255,215,0,0.2); box-shadow: 0 0 20px rgba(255,215,0,0.3); }
-        .pessoa-card .emoji { font-size: 2.5rem; margin-bottom: 10px; }
-        .pessoa-card .nome { font-size: 1.05rem; font-weight: 600; }
-
-        .audio-section { background: rgba(255,255,255,0.08); border-radius: 24px; padding: 28px; text-align: center; border: 3px solid rgba(255,255,255,0.15); }
-        .audio-icon { font-size: 4.5rem; margin-bottom: 16px; }
-        .audio-title { font-size: 1.3rem; color: var(--natal-gold); margin-bottom: 10px; font-weight: 600; }
-        .audio-desc { color: rgba(255,255,255,0.8); font-size: 1.05rem; margin-bottom: 24px; line-height: 1.5; }
-        
-        .btn-gravar { width: 110px; height: 110px; border-radius: 50%; background: linear-gradient(135deg, var(--natal-red), #ff4444); border: none; color: white; font-size: 2.8rem; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 30px rgba(196,30,58,0.5); margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; }
-        .btn-gravar:hover { transform: scale(1.1); }
-        .btn-gravar.gravando { animation: pulseRecord 1s infinite; background: #ff0000; }
-        @keyframes pulseRecord { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,0,0,0.7); } 50% { transform: scale(1.05); box-shadow: 0 0 0 25px rgba(255,0,0,0); } }
-        
-        .tempo-gravacao { font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: var(--natal-gold); margin-bottom: 16px; }
-        .tempo-limite { font-size: 1rem; color: rgba(255,255,255,0.6); font-weight: 500; }
-        
-        .audio-preview { margin-top: 24px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 16px; }
-        .audio-preview audio { width: 100%; height: 50px; margin-bottom: 16px; }
-        .audio-actions { display: flex; gap: 12px; }
-        .audio-actions button { flex: 1; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; font-size: 1rem; }
-        .btn-regravar { background: transparent; border: 3px solid rgba(255,255,255,0.4); color: white; }
-        .btn-confirmar-audio { background: var(--natal-green); border: none; color: white; }
-        
-        .audio-confirmado { display: flex; align-items: center; gap: 14px; padding: 18px; background: rgba(22,91,51,0.25); border-radius: 14px; margin-top: 20px; border: 2px solid rgba(22,91,51,0.5); }
-        .audio-confirmado .check { font-size: 2rem; }
-        .audio-confirmado .info { flex: 1; text-align: left; }
-        .audio-confirmado .info strong { font-size: 1.1rem; }
-        .audio-confirmado .duracao { color: var(--natal-gold); font-size: 1rem; margin-top: 4px; }
-
-        .btn-pular { background: transparent; border: none; color: rgba(255,255,255,0.6); font-size: 1rem; cursor: pointer; margin-top: 20px; text-decoration: underline; font-weight: 500; }
-
-        .pergunta-box { background: rgba(255,255,255,0.1); border-radius: 18px; padding: 22px; margin-bottom: 20px; border-left: 5px solid var(--natal-gold); }
-        .pergunta-box label { display: block; margin-bottom: 14px; font-weight: 600; color: var(--natal-gold); font-size: 1.1rem; line-height: 1.4; }
-        .pergunta-box input, .pergunta-box textarea { background: rgba(0,0,0,0.3); border: 3px solid rgba(255,255,255,0.25); color: #ffffff; font-size: 1.15rem; padding: 16px 18px; }
-        .pergunta-box input:focus, .pergunta-box textarea:focus { border-color: var(--natal-gold); background: rgba(0,0,0,0.4); }
-        .pergunta-box input::placeholder, .pergunta-box textarea::placeholder { color: rgba(255,255,255,0.45); font-size: 1rem; }
-        
-        .escala-felicidade { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
-        .escala-num { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.15); border: 3px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; font-size: 1.2rem; transition: all 0.3s; }
-        .escala-num:hover { border-color: var(--natal-gold); background: rgba(255,215,0,0.2); }
-        .escala-num.selected { background: var(--natal-gold); color: var(--midnight); border-color: var(--natal-gold); transform: scale(1.15); box-shadow: 0 0 15px rgba(255,215,0,0.5); }
-
-        .resumo-section { background: rgba(255,255,255,0.08); border-radius: 18px; padding: 22px; margin-bottom: 20px; border: 2px solid rgba(255,255,255,0.15); }
-        .resumo-section h4 { color: var(--natal-gold); margin-bottom: 14px; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
-        .resumo-item { color: rgba(255,255,255,0.9); font-size: 1rem; margin-bottom: 10px; }
-        .mini-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-        .mini-tag { background: var(--natal-gold); color: var(--midnight); padding: 6px 12px; border-radius: 12px; font-size: 0.85rem; font-weight: 700; }
-
-        .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s; }
-        .loading-overlay.active { opacity: 1; visibility: visible; }
-        .loading-capsula { font-size: 6rem; animation: shake 0.5s infinite; }
-        @keyframes shake { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-        .loading-text { margin-top: 24px; font-size: 1.4rem; color: var(--natal-gold); animation: pulse 1.5s infinite; }
-
-        .tela-sucesso { align-items: center; justify-content: flex-start; text-align: center; padding: 30px 20px; }
-        .sucesso-foto { width: 130px; height: 130px; border-radius: 50%; margin: 0 auto 24px; border: 5px solid var(--natal-gold); overflow: hidden; background: linear-gradient(135deg, var(--natal-red), var(--natal-green)); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; animation: successPop 0.6s ease; }
-        @keyframes successPop { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
-        .sucesso-titulo { font-size: 2rem; color: var(--natal-gold); margin-bottom: 14px; }
-        .sucesso-msg { color: rgba(255,255,255,0.85); margin-bottom: 24px; font-size: 1.1rem; line-height: 1.5; }
-        .sucesso-data { background: rgba(255,215,0,0.15); color: var(--natal-gold); padding: 14px 24px; border-radius: 12px; margin-bottom: 10px; font-weight: 700; font-size: 1.1rem; }
-        .sucesso-dias { color: rgba(255,255,255,0.6); font-size: 1rem; margin-bottom: 28px; }
-
-        .sucesso-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; }
-        .sucesso-btns button { padding: 16px; border-radius: 12px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.3s; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .btn-compartilhar { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); border: none; color: white; }
-        .guarde-link { width: 100%; background: rgba(255,215,0,0.12); border: 2px solid var(--natal-gold); border-radius: 14px; padding: 16px; margin-bottom: 14px; text-align: left; }
-        .guarde-link strong { color: var(--natal-gold); font-size: 1.1rem; }
-        .guarde-link p { font-size: 0.95rem; line-height: 1.5; margin: 6px 0 10px; }
-        .link-texto { font-size: 0.8rem; word-break: break-all; background: rgba(0,0,0,0.35); border-radius: 8px; padding: 10px; }
-        .btn-zap { background: #1da851; border: none; color: white; }
-        .btn-copiar { background: transparent; border: 2px solid var(--natal-gold) !important; color: var(--natal-gold); }
-        .btn-ver { background: var(--natal-gold); border: none; color: var(--midnight); }
-
-        /* MODAL COMPARTILHAR - ULTRA PROFISSIONAL */
-        .share-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.98); z-index: 2000; display: none; flex-direction: column; align-items: center; padding: 15px; overflow-y: auto; }
-        .share-modal.active { display: flex; }
-        .share-modal-content { max-width: 420px; width: 100%; text-align: center; }
-        .share-modal h3 { color: var(--natal-gold); font-size: 1.5rem; margin: 15px 0; font-family: 'Pacifico', cursive; }
-        .share-preview { width: 100%; max-width: 280px; margin: 0 auto 20px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 50px rgba(255,215,0,0.4); background: #000; }
-        .share-preview img { width: 100%; display: block; }
-        .share-preview canvas { width: 100%; display: block; }
-        
-        .share-status { background: rgba(255,215,0,0.1); border: 2px solid rgba(255,215,0,0.3); border-radius: 12px; padding: 15px; margin-bottom: 20px; }
-        .share-status .spinner { width: 40px; height: 40px; border: 4px solid rgba(255,215,0,0.3); border-top-color: var(--natal-gold); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .share-status p { color: var(--natal-gold); font-weight: 600; }
-        .share-progress { width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; margin-top: 10px; overflow: hidden; }
-        .share-progress-bar { height: 100%; background: linear-gradient(90deg, var(--natal-gold), #ff6b6b, var(--natal-gold)); width: 0%; transition: width 0.3s; background-size: 200% 100%; animation: shimmer 2s infinite; }
-        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-        
-        .share-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .share-btns button { padding: 14px 10px; border-radius: 14px; font-weight: 700; cursor: pointer; font-family: 'Poppins', sans-serif; font-size: 0.95rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; transition: all 0.3s; border: none; }
-        .share-btns button:disabled { opacity: 0.4; cursor: not-allowed; }
-        .share-btns button span.icon { font-size: 1.5rem; }
-        .btn-img { background: linear-gradient(135deg, var(--natal-gold), #ffaa00); color: var(--midnight); }
-        .btn-gif { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: white; }
-        .btn-link { background: var(--natal-green); color: white; }
-        .btn-fechar { background: rgba(255,255,255,0.1); color: white; border: 2px solid rgba(255,255,255,0.3) !important; }
-        .share-btns .full-width { grid-column: span 2; }
-
-        .tela-erro { align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
-        .erro-icon { font-size: 5rem; margin-bottom: 20px; }
-        .erro-msg { color: rgba(255,255,255,0.7); font-size: 1.1rem; }
-
-        .confetes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1500; }
-        .confete { position: absolute; animation: confeteFall 3s ease-out forwards; }
-        @keyframes confeteFall { 0% { transform: translateY(-100vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(720deg); } }
-
-        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--natal-green); color: white; padding: 16px 28px; border-radius: 14px; font-weight: 600; z-index: 3000; opacity: 0; transition: all 0.4s; font-size: 1.05rem; }
-        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-        .toast.error { background: var(--natal-red); }
-
-        :focus-visible { outline: 3px solid var(--natal-gold); outline-offset: 3px; }
-        @media (prefers-reduced-motion: reduce) {
-            .snowflake, .confete, .star, .icone-presente { animation: none; }
-        }
-        @media (max-width: 400px) {
-            .container { padding: 16px; }
-            .header-tela h2 { font-size: 1.5rem; }
-            .pessoas-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-            .escala-num { width: 42px; height: 42px; font-size: 1rem; }
-            .foto-opcoes { flex-direction: column; }
-            .share-btns { grid-template-columns: 1fr; }
-            .share-btns .full-width { grid-column: span 1; }
-        }
-    </style>
-    <link rel="stylesheet" href="visual.css?v=15">
-    <style>
-        /* Visual novo por cima do formulário, que continua funcionando igual */
-        :root { --natal-red: var(--fita); --natal-green: #3f7a5c; --natal-gold: var(--vela); --midnight: #20160a; }
-        body { font: 17px/1.55 var(--texto); background: var(--noite); color: var(--claro); }
-        h1, h2, h3 { font-family: var(--titulo); font-weight: 400; }
-        .particles, .confetes, .icone-presente { display: none; }
-        .container { max-width: 560px; padding: 20px 22px calc(60px + env(safe-area-inset-bottom)); }
-        .tela button, .tela input, .tela textarea, .share-modal button { font-family: var(--texto) !important; }
-        .tela-boas { position: fixed; inset: 0; justify-content: flex-end; align-items: center; text-align: left; padding: 30px 24px calc(48px + env(safe-area-inset-bottom)); background: linear-gradient(transparent 32%, rgba(8,18,13,.94) 70%), url(img/fogos.jpg) 50% 20%/cover; }
-        .tela-boas.active { display: flex; }
-        .tela-boas > * { width: 100%; max-width: 500px; }
-        .titulo-evento { font-size: clamp(2.2rem, 10vw, 3.2rem); line-height: 1.08; color: var(--claro); text-shadow: none; margin: 0 0 10px; }
-        .subtitulo { color: var(--suave); }
-        .data-abertura { background: none; padding: 0; margin: 8px 0 22px; color: var(--vela); }
-        .btn-iniciar, .btn-continuar, .btn-lacrar { width: 100%; background: var(--fita) !important; color: #fff !important; border-radius: 14px; font-size: 1.08rem; font-weight: 700; padding: 16px 24px; box-shadow: none; min-height: 54px; }
-        .btn-iniciar:hover, .btn-continuar:hover, .btn-lacrar:hover { transform: none; background: var(--fita-clara) !important; }
-        .btn-voltar, .btn-pular { min-height: 48px; }
-        .progress-bar { gap: 5px; padding: 0; margin: 4px 0 26px; }
-        .progress-step { height: 4px; background: rgba(248,241,227,.25); }
-        .progress-step.done, .progress-step.active { background: var(--vela); }
-        .header-tela { text-align: left; }
-        .header-tela h2 { font-size: clamp(1.8rem, 7.6vw, 2.5rem); line-height: 1.1; color: var(--claro); }
-        .passo, .contador-selecao { color: var(--vela); }
-        .foto-container { width: min(62vw, 250px); height: min(62vw, 250px); border-radius: 3px; border: 12px solid #fbf8f1; border-bottom-width: 44px; background: #37322f; rotate: -2deg; box-sizing: content-box; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
-        .foto-container.has-photo { border-color: #fbf8f1; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
-        .foto-preview { border-radius: 0; }
-        .foto-placeholder { color: #cfc4b4; }
-        .btn-foto { border-radius: 12px; }
-        .tag, .pessoa-card, .escala-num { border-radius: 12px; font-family: var(--texto); }
-        .contador-selecao { background: none; border: 0; padding: 0; text-align: left; }
-        .pessoa-card .emoji { display: none; }
-        .pergunta-box { background: none; border: 0; border-radius: 0; padding: 0; margin-bottom: 26px; }
-        .pergunta-box label { color: var(--claro); font-size: 1.08rem; }
-        .pergunta-box input, .pergunta-box textarea { width: 100%; box-sizing: border-box; border-radius: 12px; }
-        .tela input, .tela textarea { border-width: 1.5px; border-radius: 12px; }
-        .escala-felicidade, .escala-container, .escala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-        .escala-num { width: auto; min-height: 48px; }
-        .categoria-titulo { color: var(--claro); font-weight: 600; }
-        #mensagem { background: var(--papel) !important; color: var(--tinta) !important; font: 400 1.25rem/1.6 var(--mao) !important; border-color: var(--kraft) !important; }
-        #mensagem::placeholder { color: #7d7463 !important; }
-        .btn-gravar { background: var(--fita) !important; }
-        .guarde-link { background: var(--papel); color: #26352c; border: 0; border-radius: 6px; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.4); }
-        .guarde-link strong { font: 400 1.4rem/1.2 var(--titulo); color: #7a2434; }
-        .link-texto { background: #e6d8b9; }
-        .btn-zap { background: var(--fita); }
-        .sucesso-btns .btn-compartilhar { background: var(--lata); }
-        .sucesso-foto { border-radius: 3px; border: 10px solid #fbf8f1; border-bottom-width: 34px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
-        .sucesso-foto:not(:has(img)) { display: none; }
-        .sucesso-data { background: none; padding: 0; }
-        .sucesso-btns .btn-ver { background: none; color: var(--claro); border: 1.5px solid rgba(248,241,227,.5); }
-        .sucesso-titulo { color: var(--claro); }
-        .loading-overlay { background: linear-gradient(rgba(8,18,13,.45), rgba(8,18,13,.75)), url(img/lata.jpg) center/cover; }
-        .loading-capsula { display: none; }
-        .btn-gravar, .btn-continuar { animation: none !important; box-shadow: none !important; }
-        .toast { background: var(--papel); color: #1c2b20; }
-    </style>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='9' width='26' height='19' rx='4' fill='%231c4a36'/><rect x='14' y='9' width='4' height='19' fill='%23a32c40'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=16">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="comum.js?v=16"></script>
+<script src="banco.js?v=16"></script>
+<style>
+body { min-height: 100dvh; }
+#pagina { max-width: 600px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 20px 0; }
+#topo { display: grid; gap: 8px; }
+#trilha { height: 6px; border-radius: 3px; background: rgba(248,241,227,.18); overflow: hidden; }
+#trilha i { display: block; height: 100%; width: 0; background: var(--vela); border-radius: 3px; transition: width .4s; }
+#topo p { display: flex; justify-content: space-between; color: var(--suave); font-size: .95rem; }
+#cartao { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 22px 0; }
+#cartao > * { animation: chegar .5s ease-out both; }
+@keyframes chegar { from { opacity: 0; transform: translateY(16px); } }
+#cartao h1 { font-size: clamp(2.2rem, 10vw, 3.3rem); }
+#cartao h2 { font-size: clamp(1.8rem, 7.4vw, 2.5rem); }
+#cartao .arte { margin: 0; }
+.sub { color: var(--suave); }
+input[type=text], textarea { width: 100%; border-radius: 12px; border: 2px solid rgba(248,241,227,.4); background: var(--mata); padding: 13px 16px; min-height: 54px; }
+input::placeholder, textarea::placeholder { color: rgba(201,210,196,.75); }
+textarea { min-height: 150px; resize: vertical; }
+textarea.carta { min-height: 38dvh; background: var(--papel); color: var(--tinta); font: 400 1.25rem/1.6 var(--mao); border-color: transparent; }
+textarea.carta::placeholder { color: #6b6a63; }
+.campo { display: grid; gap: 6px; } .campo label { font-weight: 600; }
+.fichas { display: flex; flex-wrap: wrap; gap: 9px; }
+.fichas button { min-height: 46px; padding: 8px 17px; border-radius: 999px; background: var(--mata); box-shadow: inset 0 0 0 2px rgba(248,241,227,.28); font-weight: 600; }
+.fichas button[aria-pressed=true] { background: var(--vela); color: #20160a; box-shadow: none; }
+.notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+.notas button { aspect-ratio: 1.15; border-radius: 14px; background: var(--mata); box-shadow: inset 0 0 0 2px rgba(248,241,227,.28); font: 400 1.6rem/1 var(--titulo); }
+.notas button[aria-pressed=true] { background: var(--vela); color: #20160a; box-shadow: none; }
+.arquivo { position: relative; overflow: hidden; cursor: pointer; }
+.arquivo input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 100px; }
+.arquivo:focus-within { outline: 3px solid var(--vela); outline-offset: 3px; }
+.retrato { width: min(66vw, 38dvh, 300px); align-self: center; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.album figure { background: #fbf8f1; border-radius: 4px; padding: 7px 7px 9px; position: relative; }
+.album img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.album input { min-height: 44px; padding: 6px 8px; background: transparent; border: 0; border-bottom: 1px solid #bdb6a6; border-radius: 0; color: #2a2a2a; font: 400 1.1rem/1.2 var(--mao); }
+.album input::placeholder { color: #6b6a63; }
+.album .tirar { position: absolute; right: 0; top: 0; width: 44px; height: 44px; border-radius: 0 4px 0 22px; background: rgba(11,26,20,.82); font-size: 1.4rem; line-height: 1; }
+.gravador { display: grid; justify-items: center; gap: 14px; }
+.gravador .bola { width: 132px; height: 132px; border-radius: 50%; background: var(--fita); display: grid; place-items: center; }
+.gravador .bola.on { animation: pulso 1.3s ease-in-out infinite; }
+@keyframes pulso { 50% { box-shadow: 0 0 0 20px rgba(194,58,80,.28); } }
+.gravador b { font: 400 2.2rem/1 var(--titulo); font-variant-numeric: tabular-nums; }
+audio { width: 100%; }
+#passos { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--noite) 26%); }
+#passos .botao { padding-inline: 20px; } #passos .seguir { flex: 1; }
+#passos.teste { padding-bottom: 40px; }
+.pular { min-height: 44px; align-self: center; text-decoration: underline; text-underline-offset: 4px; color: var(--suave); padding: 6px 14px; }
+.conferir { list-style: none; padding: 0; display: grid; gap: 2px; }
+.conferir button { width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px 2px; min-height: 48px; border-bottom: 1px solid rgba(248,241,227,.16); }
+.conferir span:last-child { flex: none; color: var(--suave); } .conferir .ok { color: var(--vela) !important; font-weight: 700; }
+.endereco { overflow-wrap: anywhere; background: var(--mata); padding: 14px; border-radius: 12px; font-size: .98rem; }
+.erro { color: #ffb4a8; font-weight: 600; }
+</style>
 </head>
 <body>
-        <div class="confetes" id="confetes"></div>
+<div id="pagina">
+    <header id="topo" hidden><div id="trilha"><i></i></div><p><span id="bloco"></span><span id="conta"></span></p></header>
+    <main id="cartao" aria-live="polite"><p>Carregando...</p></main>
+    <nav id="passos" hidden></nav>
+</div>
+<script>
+{
+    const firebaseConfig = {
+        apiKey: 'AIzaSyB2cNiBL1SU_QfjH_S_QGv_KSiFoocfqd4', authDomain: 'capsuladotempo-f86bf.firebaseapp.com',
+        databaseURL: 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com', projectId: 'capsuladotempo-f86bf',
+        storageBucket: 'capsuladotempo-f86bf.firebasestorage.app', messagingSenderId: '43014678980', appId: '1:43014678980:web:0c84f48037ee6924afdc91'
+    };
+    // banco.js só existe na versão de teste; no site de verdade vale o Firebase.
+    if (!window.bancoCapsula) firebase.initializeApp(firebaseConfig);
+    const banco = window.bancoCapsula || firebase.database();
+    const $ = (id) => document.getElementById(id), T = CapsulaTempo;
+    const eventoId = new URLSearchParams(location.search).get('evento');
+    let evento, r = {}, atual = -1, gravador = null;
 
-    <div class="container">
-        <!-- TELA BOAS VINDAS -->
-        <div class="tela tela-boas active" id="telaBoas">
-            <h1 class="titulo-evento" id="nomeEvento">Cápsula do Tempo</h1>
-            <p class="subtitulo">Edição 2026 para 2027. Escreva hoje para quem você vai ser no próximo Natal. Leva uns dez minutos.</p>
-            <div class="data-abertura">Abre em <span id="dataEvento">--/--/----</span></div>
-            <button class="btn-iniciar" onclick="iniciar()">Criar minha cápsula</button>
-        </div>
+    /*
+     * Uma pergunta por tela. "chave" é onde a resposta fica guardada na cápsula.
+     * As cinco primeiras chaves de perguntas (palavra, felicidade, momento, conquista, previsao) são as mesmas
+     * da edição passada. O texto de cada pergunta vai junto na cápsula, para a abertura do ano que vem saber
+     * o que foi perguntado, mesmo que a página mude até lá.
+     */
+    const PERGUNTAS = [
+        { bloco: 'Você', chave: 'nome', tipo: 'nome', titulo: 'Quem está fechando esta cápsula?' },
+        { bloco: 'Você', chave: 'foto', tipo: 'foto', titulo: 'Uma foto sua de hoje', sub: 'Ela sai de dentro da lata no ano que vem.' },
+        { bloco: 'O ano que passou', arte: 'virada', chave: 'palavra', tipo: 'linha', max: 25, titulo: 'Se 2026 coubesse numa palavra, qual seria?', dica: 'Uma palavra só', ideias: ['Gratidão', 'Coragem', 'Recomeço', 'Família', 'Fé', 'Correria'] },
+        { bloco: 'O ano que passou', chave: 'felicidade', tipo: 'nota', titulo: 'De 1 a 10, quanto você está feliz hoje?', sub: 'No ano que vem você compara.' },
+        { bloco: 'O ano que passou', chave: 'momento', tipo: 'texto', titulo: 'Qual dia de 2026 você viveria de novo?', dica: 'Conte o que aconteceu e quem estava lá' },
+        { bloco: 'O ano que passou', chave: 'riso', tipo: 'texto', titulo: 'O que mais fez você rir em 2026?', dica: 'Aquela história que a família repete' },
+        { bloco: 'O ano que passou', chave: 'aprendizado', tipo: 'texto', titulo: 'O que 2026 ensinou para você?', dica: 'Pode ser pequeno' },
+        { bloco: 'O ano que passou', chave: 'musica', tipo: 'musica', titulo: 'Qual música é a cara do seu ano?' },
+        { bloco: 'O ano que passou', chave: 'fotos', tipo: 'fotos', titulo: 'Até 5 fotos de momentos de 2026', sub: 'Uma viagem, uma festa, um dia comum. Elas voltam na abertura.' },
+        { bloco: 'A família', arte: 'amor', chave: 'premio', tipo: 'texto', titulo: 'Quem da família merece um troféu este ano?', dica: 'Diga quem, e o troféu de quê' },
+        { bloco: 'A família', chave: 'comida', tipo: 'linha', max: 60, titulo: 'Que comida tem gosto de casa?', dica: 'O prato, e quem faz' },
+        { bloco: 'A família', chave: 'pessoas', tipo: 'varias', max: 6, titulo: 'De quem você quer estar mais perto em 2027?', opcoes: ['Família', 'Parceiro(a)', 'Filhos', 'Pais', 'Amigos', 'Colegas', 'Eu mesmo'] },
+        { bloco: 'A família', chave: 'recado', tipo: 'recado', titulo: 'Deixe um recado para alguém da família', sub: 'Fica trancado na sua cápsula. Quem vai mostrar é você, na abertura.' },
+        { bloco: 'Sonhos', arte: 'saude', chave: 'desejos', tipo: 'varias', max: 10, titulo: 'O que você quer para 2027?', sub: 'Escolha até 10.', opcoes: ['Saúde', 'Família', 'Paz interior', 'Amor', 'Amizades', 'Viajar', 'Casa própria', 'Carro novo', 'Carreira', 'Estudos', 'Negócio próprio', 'Economizar', 'Quitar dívidas', 'Exercícios', 'Dormir melhor', 'Ler mais', 'Hobby novo', 'Menos stress', 'Mais tempo livre', 'Diversão'] },
+        { bloco: 'Sonhos', chave: 'conquista', tipo: 'texto', titulo: 'O que você vai conquistar até o próximo Natal?', dica: 'Ex.: falar inglês, aprender a dirigir' },
+        { bloco: 'Sonhos', chave: 'lugar', tipo: 'linha', max: 60, titulo: 'Onde você quer pôr os pés em 2027?', dica: 'Uma cidade, uma praia, a casa de alguém' },
+        { bloco: 'Sonhos', chave: 'promessa', tipo: 'texto', titulo: 'Uma promessa que a família pode cobrar', dica: 'Eu prometo que em 2027...' },
+        { bloco: 'Palpites', arte: 'natal', chave: 'previsao', tipo: 'texto', titulo: 'Seu palpite mais ousado para 2027', dica: 'Sobre você, a família ou o mundo' },
+        { bloco: 'Palpites', chave: 'natalOnde', tipo: 'linha', max: 60, titulo: 'Onde vai ser o Natal de 2027?', dica: 'Na casa de quem?' },
+        { bloco: 'Palpites', chave: 'atrasado', tipo: 'linha', max: 60, titulo: 'Quem vai chegar atrasado nele?', dica: 'Seja sincero' },
+        { bloco: 'Para fechar', arte: 'paz', chave: 'audio', tipo: 'voz', titulo: 'Grave a sua voz', sub: 'Até 1 minuto. No ano que vem você se ouve.' },
+        { bloco: 'Para fechar', chave: 'mensagemPessoal', tipo: 'carta', max: 5000, titulo: 'A carta para você em 2027', dica: 'Querido eu do futuro...' },
+        { bloco: 'Para fechar', tipo: 'conferir', titulo: 'Tudo certo para lacrar?' }
+    ];
+    const NOMES = { foto: 'Foto', palavra: 'A palavra do ano', felicidade: 'Felicidade hoje', momento: 'O dia para viver de novo', riso: 'O que fez rir', aprendizado: 'O que 2026 ensinou', musica: 'A música do ano', fotos: 'Fotos de 2026', premio: 'O troféu', comida: 'Gosto de casa', pessoas: 'Quem quero por perto', recado: 'Recado para alguém', desejos: 'O que eu quero', conquista: 'O que vou conquistar', lugar: 'Onde pôr os pés', promessa: 'A promessa', previsao: 'O palpite ousado', natalOnde: 'O Natal de 2027', atrasado: 'Quem vai atrasar', audio: 'Minha voz', mensagemPessoal: 'A carta' };
 
-        <!-- PASSO 1: FOTO E NOME -->
-        <div class="tela" id="telaCadastro">
-            <div class="progress-bar">
-                <div class="progress-step active"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-            </div>
-            <div class="header-tela">
-                <p class="passo">Passo 1 de 6</p>
-                <h2>Quem é você?</h2>
-                <p>Esta foto vai aparecer quando você abrir a lata.</p>
-            </div>
-            
-            <div class="foto-section">
-                <div class="foto-container" id="fotoContainer">
-                    <div class="foto-placeholder" id="fotoPlaceholder" onclick="abrirGaleria()">
-                        
-                        <p>Toque para adicionar foto</p>
-                    </div>
-                </div>
-                
-                <div class="foto-opcoes" id="fotoOpcoes">
-                    <button class="btn-foto" onclick="abrirCamera()">
-                        Tirar selfie
-                    </button>
-                    <button class="btn-foto" onclick="abrirGaleria()">
-                        Escolher da galeria
-                    </button>
-                </div>
-                
-                <div class="camera-container" id="cameraContainer">
-                    <video id="cameraVideo" class="camera-video" autoplay playsinline></video>
-                    <div class="camera-actions">
-                        <button class="btn-cancelar-camera" onclick="fecharCamera()">Cancelar</button>
-                        <button class="btn-capturar" onclick="capturarFoto()" aria-label="Tirar a foto"></button>
-                    </div>
-                </div>
-                
-                <input type="file" id="fotoInput" class="foto-input" accept="image/*" onchange="processarFotoGaleria(event)">
-                <canvas id="fotoCanvas" style="display:none"></canvas>
-            </div>
-            
-            <div class="form-group">
-                <label>Seu nome</label>
-                <input type="text" id="nome" placeholder="Como você se chama?" maxlength="30">
-            </div>
-            <div class="form-group">
-                <label>Seu sobrenome</label>
-                <input type="text" id="sobrenome" placeholder="Seu sobrenome" maxlength="30">
-            </div>
-            <button class="btn-continuar" onclick="irParaDesejos()">Continuar</button>
-        </div>
+    function el(tag, dados = {}, ...filhos) {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(dados)) { if (k === 'aoTocar') e.addEventListener('click', v); else if (k === 'classe') e.className = v; else if (v !== false && v != null) e.setAttribute(k, v); }
+        e.append(...filhos.filter((f) => f != null)); return e;
+    }
+    const botao = (t, fn, classe = '') => el('button', { type: 'button', classe: `botao ${classe}`, aoTocar: fn }, t);
 
-        <!-- PASSO 2: DESEJOS / PRIORIDADES -->
-        <div class="tela" id="telaDesejos">
-            <div class="progress-bar">
-                <div class="progress-step done"></div>
-                <div class="progress-step active"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-            </div>
-            <img class="arte" src="img/a-saude.jpg" alt="" loading="lazy">
-            <div class="header-tela">
-                <p class="passo">Passo 2 de 6</p>
-                <h2>O que você quer para o próximo ano?</h2>
-                <p>Toque no que importa agora. No dia, você confere o que aconteceu.</p>
-            </div>
-            <div class="contador-selecao">Selecionados: <span id="contadorDesejos">0</span> / 10</div>
-            
-            <div class="categoria">
-                <div class="categoria-titulo">Vida Pessoal</div>
-                <div class="tags-grid">
-                    <span class="tag" onclick="toggleTag(this)">Saúde</span>
-                    <span class="tag" onclick="toggleTag(this)">Família</span>
-                    <span class="tag" onclick="toggleTag(this)">Romance</span>
-                    <span class="tag" onclick="toggleTag(this)">Amizades</span>
-                    <span class="tag" onclick="toggleTag(this)">Paz interior</span>
-                    <span class="tag" onclick="toggleTag(this)">Felicidade</span>
-                </div>
-            </div>
-            <div class="categoria">
-                <div class="categoria-titulo">Conquistas</div>
-                <div class="tags-grid">
-                    <span class="tag" onclick="toggleTag(this)">Viajar</span>
-                    <span class="tag" onclick="toggleTag(this)">Carreira</span>
-                    <span class="tag" onclick="toggleTag(this)">Estudos</span>
-                    <span class="tag" onclick="toggleTag(this)">Promoção</span>
-                    <span class="tag" onclick="toggleTag(this)">Negócio próprio</span>
-                    <span class="tag" onclick="toggleTag(this)">Casa própria</span>
-                </div>
-            </div>
-            <div class="categoria">
-                <div class="categoria-titulo">Financeiro</div>
-                <div class="tags-grid">
-                    <span class="tag" onclick="toggleTag(this)">Economizar</span>
-                    <span class="tag" onclick="toggleTag(this)">Investir</span>
-                    <span class="tag" onclick="toggleTag(this)">Quitar dívidas</span>
-                    <span class="tag" onclick="toggleTag(this)">Carro novo</span>
-                    <span class="tag" onclick="toggleTag(this)">Renda extra</span>
-                </div>
-            </div>
-            <div class="categoria">
-                <div class="categoria-titulo">Bem-estar</div>
-                <div class="tags-grid">
-                    <span class="tag" onclick="toggleTag(this)">Exercícios</span>
-                    <span class="tag" onclick="toggleTag(this)">Meditação</span>
-                    <span class="tag" onclick="toggleTag(this)">Terapia</span>
-                    <span class="tag" onclick="toggleTag(this)">Hobby novo</span>
-                    <span class="tag" onclick="toggleTag(this)">Menos stress</span>
-                    <span class="tag" onclick="toggleTag(this)">Ler mais</span>
-                    <span class="tag" onclick="toggleTag(this)">Dormir melhor</span>
-                </div>
-            </div>
-            <button class="btn-continuar" onclick="irParaPessoas()">Continuar</button>
-            <button class="btn-voltar" onclick="voltarPara('telaCadastro')">Voltar</button>
-        </div>
+    /* ---------- rascunho: fica só neste aparelho, até lacrar ---------- */
+    const caixa = () => new Promise((ok, nao) => { const p = indexedDB.open('capsula-rascunho', 1); p.onupgradeneeded = () => p.result.createObjectStore('r'); p.onsuccess = () => ok(p.result); p.onerror = () => nao(p.error); });
+    async function rascunho(modo, valor) {
+        try { const b = await caixa(); return await new Promise((ok, nao) => { const s = b.transaction('r', modo === 'ler' ? 'readonly' : 'readwrite').objectStore('r'), p = modo === 'ler' ? s.get(eventoId) : modo === 'apagar' ? s.delete(eventoId) : s.put(valor, eventoId); p.onsuccess = () => ok(p.result); p.onerror = () => nao(p.error); }); } catch (e) { return null; }
+    }
+    let espera; const guardar = () => { clearTimeout(espera); espera = setTimeout(() => rascunho('gravar', { r, atual }), 350); };
 
-        <!-- PASSO 3: PESSOAS -->
-        <div class="tela" id="telaPessoas">
-            <div class="progress-bar">
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step active"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-            </div>
-            <img class="arte" src="img/a-amor.jpg" alt="" loading="lazy">
-            <div class="header-tela">
-                <p class="passo">Passo 3 de 6</p>
-                <h2>Quem importa para você</h2>
-                <p>A quem você quer se dedicar mais no próximo ano?</p>
-            </div>
-            
-            <div class="pessoas-grid">
-                <div class="pessoa-card" onclick="togglePessoa(this)" data-pessoa="Família">
-                    <div class="emoji">👨‍👩‍👧‍👦</div>
-                    <div class="nome">Família</div>
-                </div>
-                <div class="pessoa-card" onclick="togglePessoa(this)" data-pessoa="Amigos">
-                    <div class="emoji">👯</div>
-                    <div class="nome">Amigos</div>
-                </div>
-                <div class="pessoa-card" onclick="togglePessoa(this)" data-pessoa="Parceiro(a)">
-                    <div class="emoji">💑</div>
-                    <div class="nome">Parceiro(a)</div>
-                </div>
-                <div class="pessoa-card" onclick="togglePessoa(this)" data-pessoa="Filhos">
-                    <div class="emoji">👶</div>
-                    <div class="nome">Filhos</div>
-                </div>
-                <div class="pessoa-card" onclick="togglePessoa(this)" data-pessoa="Colegas">
-                    <div class="emoji">💼</div>
-                    <div class="nome">Colegas</div>
-                </div>
-                <div class="pessoa-card" onclick="togglePessoa(this)" data-pessoa="Eu mesmo">
-                    <div class="emoji">🪞</div>
-                    <div class="nome">Eu mesmo</div>
-                </div>
-            </div>
-            
-            <button class="btn-continuar" onclick="irParaPerguntas()">Continuar</button>
-            <button class="btn-voltar" onclick="voltarPara('telaDesejos')">Voltar</button>
-        </div>
+    /* ---------- fotos: reduzidas no celular antes de guardar ---------- */
+    async function reduzir(arquivo, lado, qualidade) {
+        const u = URL.createObjectURL(arquivo), im = new Image(); im.src = u; await im.decode();
+        const e = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * e); c.height = Math.round(im.naturalHeight * e);
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        return c.toDataURL('image/jpeg', qualidade);
+    }
+    const escolher = (texto, aoEscolher, { varias, camera, classe = '' } = {}) => { const i = el('input', { type: 'file', accept: 'image/*', multiple: varias ? '' : null, capture: camera ? 'user' : null, 'aria-label': texto }); i.addEventListener('change', () => { aoEscolher([...i.files]); i.value = ''; }); return el('label', { classe: `botao arquivo ${classe}` }, texto, i); };
 
-        <!-- PASSO 4: PERGUNTAS -->
-        <div class="tela" id="telaPerguntas">
-            <div class="progress-bar">
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step active"></div>
-                <div class="progress-step"></div>
-                <div class="progress-step"></div>
-            </div>
-            <img class="arte" src="img/a-natal.jpg" alt="" loading="lazy">
-            <div class="header-tela">
-                <p class="passo">Passo 4 de 6</p>
-                <h2>Conte como está hoje</h2>
-                <p>É o que você vai reler daqui a um ano.</p>
-            </div>
-            
-            <div class="pergunta-box">
-                <label>O que você acha que vai conquistar até lá?</label>
-                <input type="text" id="perguntaConquista" placeholder="Ex: Falar inglês, aprender a dirigir...">
-            </div>
-            
-            <div class="pergunta-box">
-                <label>Qual foi o momento mais marcante do seu ano até agora?</label>
-                <textarea id="perguntaMomento" placeholder="Conte aqui o que te marcou esse ano..." rows="3"></textarea>
-            </div>
-            
-            <div class="pergunta-box">
-                <label>Uma palavra que define seu momento atual:</label>
-                <input type="text" id="perguntaPalavra" placeholder="Esperança, Gratidão, Luta, Fé..." maxlength="25">
-            </div>
-            
-            <div class="pergunta-box">
-                <label>De 1 a 10, qual sua felicidade hoje?</label>
-                <div class="escala-felicidade" id="escalaFelicidade">
-                    <div class="escala-num" onclick="selecionarNota(1)">1</div>
-                    <div class="escala-num" onclick="selecionarNota(2)">2</div>
-                    <div class="escala-num" onclick="selecionarNota(3)">3</div>
-                    <div class="escala-num" onclick="selecionarNota(4)">4</div>
-                    <div class="escala-num" onclick="selecionarNota(5)">5</div>
-                    <div class="escala-num" onclick="selecionarNota(6)">6</div>
-                    <div class="escala-num" onclick="selecionarNota(7)">7</div>
-                    <div class="escala-num" onclick="selecionarNota(8)">8</div>
-                    <div class="escala-num" onclick="selecionarNota(9)">9</div>
-                    <div class="escala-num" onclick="selecionarNota(10)">10</div>
-                </div>
-            </div>
-            
-            <div class="pergunta-box">
-                <label>Faça uma previsão para o ano que vem:</label>
-                <textarea id="perguntaPrevisao" placeholder="O que você acha que vai acontecer? Pode ser sobre você, sua família, o mundo..." rows="3"></textarea>
-            </div>
-            
-            <button class="btn-continuar" onclick="irParaAudio()">Continuar</button>
-            <button class="btn-voltar" onclick="voltarPara('telaPessoas')">Voltar</button>
-        </div>
-
-        <!-- PASSO 5: ÁUDIO -->
-        <div class="tela" id="telaAudio">
-            <div class="progress-bar">
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step active"></div>
-                <div class="progress-step"></div>
-            </div>
-            <img class="arte" src="img/a-paz.jpg" alt="" loading="lazy">
-            <div class="header-tela">
-                <p class="passo">Passo 5 de 6</p>
-                <h2>Grave a sua voz</h2>
-                <p>Daqui a um ano, ouvir a si mesmo emociona mais do que ler.</p>
-            </div>
-            
-            <div class="audio-section">
-                
-                <div class="audio-title">O que você quer dizer para você?</div>
-                <div class="audio-desc">E aí, futuro eu! O que você gostaria de dizer?<br>Conte seus sonhos, medos, esperanças...</div>
-                
-                <div class="tempo-gravacao" id="tempoGravacao">00:00</div>
-                <button class="btn-gravar" id="btnGravar" onclick="toggleGravacao()" aria-label="Gravar"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-                <div class="tempo-limite">Máximo: 60 segundos</div>
-                
-                <div class="audio-preview" id="audioPreview" style="display:none">
-                    <audio id="audioPlayer" controls></audio>
-                    <div class="audio-actions">
-                        <button class="btn-regravar" onclick="regravar()">Regravar</button>
-                        <button class="btn-confirmar-audio" onclick="confirmarAudio()">Usar este</button>
-                    </div>
-                </div>
-                
-                <div class="audio-confirmado" id="audioConfirmado" style="display:none">
-                    
-                    <div class="info">
-                        <strong>Áudio gravado com sucesso!</strong>
-                        <div class="duracao" id="duracaoAudio">00:00</div>
-                    </div>
-                    <button class="btn-regravar" onclick="regravar()">Gravar de novo</button>
-                </div>
-            </div>
-            
-            <button class="btn-continuar" onclick="irParaMensagem()">Continuar</button>
-            <button class="btn-pular" onclick="pularAudio()">Pular esta etapa</button>
-            <button class="btn-voltar" onclick="voltarPara('telaPerguntas')">Voltar</button>
-        </div>
-
-        <!-- PASSO 6: MENSAGEM FINAL -->
-        <div class="tela" id="telaMensagem">
-            <div class="progress-bar">
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step done"></div>
-                <div class="progress-step active"></div>
-            </div>
-            <img class="arte" src="img/a-casa.jpg" alt="" loading="lazy">
-            <div class="header-tela">
-                <p class="passo">Passo 6 de 6</p>
-                <h2>A sua carta</h2>
-                <p>Escreva como quem conversa com você mesmo daqui a um ano.</p>
-            </div>
-            
-            <div class="resumo-section">
-                <h4>Resumo da sua cápsula</h4>
-                <div class="resumo-item"><strong>Prioridades:</strong></div>
-                <div class="mini-tags" id="resumoDesejos"></div>
-                <div class="resumo-item" style="margin-top:14px"><strong>Dedicação:</strong> <span id="resumoPessoas">-</span></div>
-                <div class="resumo-item"><strong>Felicidade atual:</strong> <span id="resumoFelicidade">-</span>/10</div>
-                <div class="resumo-item"><strong>Áudio:</strong> <span id="resumoAudio">Não gravado</span></div>
-            </div>
-            
-            <div class="form-group">
-                <label>Sua mensagem para o futuro:</label>
-                <textarea id="mensagem" placeholder="Querido eu do futuro...
-
-O que você está sentindo agora? 
-O que espera para o próximo ano?
-O que te faz feliz hoje?
-Tem algum medo ou preocupação?
-
-Escreva tudo que quiser lembrar quando abrir esta cápsula..." maxlength="5000" rows="10" oninput="atualizarContador()"></textarea>
-                <div class="char-counter"><span id="charCounter">0</span> / 5000</div>
-            </div>
-            
-            <button class="btn-lacrar" id="btnLacrar" onclick="lacrarCapsula()">Lacrar minha cápsula</button>
-            <button class="btn-voltar" onclick="voltarPara('telaAudio')">Voltar</button>
-        </div>
-
-        <!-- TELA SUCESSO -->
-        <div class="tela tela-sucesso" id="telaSucesso">
-            <div class="sucesso-foto" id="sucessoFoto"></div>
-            <h2 class="sucesso-titulo">Cápsula lacrada</h2>
-            <p class="sucesso-msg" id="sucessoMsg">Sua cápsula está segura até a cerimônia!</p>
-            <div class="sucesso-data">Abre em <span id="sucessoData">--/--/----</span></div>
-            <div class="sucesso-dias" id="sucessoDias">-- dias restantes</div>
-            <div class="guarde-link">
-                <strong>Guarde o seu link</strong>
-                <p>É com ele que você abre a sua cápsula no dia. Mande para o seu próprio WhatsApp e não passe para ninguém.</p>
-                <div class="link-texto" id="linkTexto"></div>
-            </div>
-            <div class="sucesso-btns">
-                <button class="btn-zap" type="button" onclick="mandarParaMim()">Guardar no meu WhatsApp</button>
-                <button class="btn-copiar" type="button" onclick="copiarLink()">Copiar meu link</button>
-                <button class="btn-compartilhar" id="btnStories" type="button" onclick="abrirCompartilhar()">Imagem para os Stories</button>
-                <button class="btn-ver" onclick="verCapsula()">Ver minha cápsula</button>
-            </div>
-        </div>
-
-        <!-- TELA ERRO -->
-        <div class="tela tela-erro" id="telaErro">
-                        <h2 style="color:var(--natal-gold);margin-bottom:12px">Não achei este Natal</h2>
-            <p class="erro-msg" id="erroMsg">Evento não encontrado ou já encerrado.</p>
-        </div>
-    </div>
-
-    <!-- LOADING -->
-    <div class="loading-overlay" id="loading">
-        
-        <div class="loading-text">Lacrando sua cápsula...</div>
-    </div>
-
-    <div class="toast" id="toast"></div>
-
-    <script>
-        // ==========================================
-        // FIREBASE CONFIG
-        // ==========================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyB2cNiBL1SU_QfjH_S_QGv_KSiFoocfqd4",
-            authDomain: "capsuladotempo-f86bf.firebaseapp.com",
-            databaseURL: "https://capsuladotempo-f86bf-default-rtdb.firebaseio.com",
-            projectId: "capsuladotempo-f86bf",
-            storageBucket: "capsuladotempo-f86bf.firebasestorage.app",
-            messagingSenderId: "43014678980",
-            appId: "1:43014678980:web:0c84f48037ee6924afdc91"
-        };
-        
-        // banco.js só existe na versão de teste; no site de verdade vale o Firebase.
-        if (!window.bancoCapsula) firebase.initializeApp(firebaseConfig);
-        const database = window.bancoCapsula || firebase.database();
-
-        // ==========================================
-        // VARIÁVEIS GLOBAIS
-        // ==========================================
-        let eventoId = null;
-        let eventoData = null;
-        let capsulaId = null;
-        let fotoBase64 = null;
-        let linkCapsula = null;
-        let imagemCanvas = null;
-        let imagemBlob = null;
-        
-        let desejosSelecionados = [];
-        let pessoasSelecionadas = [];
-        let notaFelicidade = null;
-        
-        let cameraStream = null;
-        
-        let mediaRecorder = null;
-        let audioChunks = [];
-        let audioBase64 = null;
-        let audioConfirmadoFlag = false;
-        let tempoInicio = null;
-        let timerInterval = null;
-        let duracaoFinal = 0;
-
-        // ==========================================
-        // UTILS
-        // ==========================================
-        const gerarID = (prefix) => `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2,9)}`;
-        const formatarData = (d) => CapsulaTempo.formatarData(d);
-        
-        const mostrarToast = (msg, tipo='success') => {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.className = 'toast show' + (tipo === 'error' ? ' error' : '');
-            setTimeout(() => t.className = 'toast', 3000);
-        };
-
-        function criarConfetes() {
-            const c = document.getElementById('confetes');
-            c.innerHTML = '';
-            const cores = ['#c41e3a','#165b33','#ffd700','#fff','#ff6b6b','#4ecdc4'];
-            for(let i=0;i<100;i++) {
-                const cf = document.createElement('div');
-                cf.className = 'confete';
-                cf.style.left = Math.random()*100+'vw';
-                cf.style.background = cores[Math.floor(Math.random()*cores.length)];
-                cf.style.animationDelay = Math.random()*2+'s';
-                const sz = 5+Math.random()*10;
-                cf.style.width = sz+'px';
-                cf.style.height = sz+'px';
-                cf.style.borderRadius = Math.random()>0.5?'50%':'0';
-                c.appendChild(cf);
-            }
-        }
-
-        function mostrarTela(id) {
-            document.querySelectorAll('.tela').forEach(t => t.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            window.scrollTo(0, 0);
-        }
-
-        function voltarPara(id) { mostrarTela(id); }
-
-        // ==========================================
-        // CARREGAR EVENTO
-        // ==========================================
-        document.addEventListener('DOMContentLoaded', async () => {
-            
-            const params = new URLSearchParams(window.location.search);
-            eventoId = params.get('evento');
-            
-            if (!eventoId) {
-                mostrarTela('telaErro');
-                return;
-            }
-            
-            try {
-                const snap = await database.ref(`eventos/${eventoId}`).once('value');
-                eventoData = snap.val();
-                
-                if (!eventoData) {
-                    document.getElementById('erroMsg').textContent = 'Evento não encontrado. Confira o link do QR Code.';
-                    mostrarTela('telaErro');
-                    return;
-                }
-
-                if (eventoData.arquivado) {
-                    document.getElementById('erroMsg').textContent = `Este evento já foi lacrado. A abertura é em ${CapsulaTempo.formatarDataHora(eventoData.dataAbertura)} (horário de Brasília). Use o link pessoal da sua cápsula.`;
-                    mostrarTela('telaErro');
-                    return;
-                }
-                
-                document.getElementById('nomeEvento').textContent = eventoData.nome;
-                document.getElementById('dataEvento').textContent = CapsulaTempo.formatarDataHora(eventoData.dataAbertura);
-                
-            } catch (err) {
-                console.error(err);
-                document.getElementById('erroMsg').textContent = 'Sem conexão com o servidor. Verifique a internet e atualize a página.';
-                mostrarTela('telaErro');
-            }
-        });
-
-        function iniciar() { mostrarTela('telaCadastro'); }
-
-        // ==========================================
-        // CÂMERA E FOTO
-        // ==========================================
-        async function abrirCamera() {
-            try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
-                });
-                document.getElementById('cameraVideo').srcObject = cameraStream;
-                document.getElementById('cameraContainer').classList.add('active');
-                document.getElementById('fotoOpcoes').style.display = 'none';
-            } catch (err) {
-                mostrarToast('Não foi possível acessar a câmera.', 'error');
-            }
-        }
-        
-        function fecharCamera() {
-            if (cameraStream) {
-                cameraStream.getTracks().forEach(track => track.stop());
-                cameraStream = null;
-            }
-            document.getElementById('cameraContainer').classList.remove('active');
-            document.getElementById('fotoOpcoes').style.display = 'flex';
-        }
-        
-        function capturarFoto() {
-            const video = document.getElementById('cameraVideo');
-            const canvas = document.getElementById('fotoCanvas');
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.translate(canvas.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(video, 0, 0);
-            fotoBase64 = reduzirFoto(canvas);
-            mostrarPreviewFoto(fotoBase64);
-            fecharCamera();
-        }
-        
-        // A foto fica dentro da própria cápsula, sem depender da parte paga do Firebase.
-        function reduzirFoto(origem) {
-            const max = 640;
-            const escala = Math.min(1, max / Math.max(origem.width, origem.height));
-            const menor = document.createElement('canvas');
-            menor.width = Math.round(origem.width * escala);
-            menor.height = Math.round(origem.height * escala);
-            menor.getContext('2d').drawImage(origem, 0, 0, menor.width, menor.height);
-            return menor.toDataURL('image/jpeg', 0.78);
-        }
-
-        function abrirGaleria() { document.getElementById('fotoInput').click(); }
-        
-        function processarFotoGaleria(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.getElementById('fotoCanvas');
-                    const max = 800;
-                    let w = img.width, h = img.height;
-                    if (w > h) { if (w > max) { h *= max/w; w = max; } }
-                    else { if (h > max) { w *= max/h; h = max; } }
-                    canvas.width = w; canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    fotoBase64 = reduzirFoto(canvas);
-                    mostrarPreviewFoto(fotoBase64);
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-        
-        function mostrarPreviewFoto(src) {
-            const container = document.getElementById('fotoContainer');
-            container.classList.add('has-photo');
-            container.innerHTML = `<img class="foto-preview" src="${src}"><div style="position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,0.7);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer" onclick="removerFoto(event)">🔄</div>`;
-        }
-        
-        function removerFoto(event) {
-            event.stopPropagation();
-            fotoBase64 = null;
-            const container = document.getElementById('fotoContainer');
-            container.classList.remove('has-photo');
-            container.innerHTML = `<div class="foto-placeholder" onclick="abrirGaleria()"><p>Toque para adicionar foto</p></div>`;
-            document.getElementById('fotoInput').value = '';
-        }
-
-        function irParaDesejos() {
-            const nome = document.getElementById('nome').value.trim();
-            const sobrenome = document.getElementById('sobrenome').value.trim();
-            if (!nome || !sobrenome) { mostrarToast('Preencha nome e sobrenome', 'error'); return; }
-            mostrarTela('telaDesejos');
-        }
-
-        // ==========================================
-        // DESEJOS
-        // ==========================================
-        function toggleTag(el) {
-            if (el.classList.contains('selected')) {
-                el.classList.remove('selected');
-                desejosSelecionados = desejosSelecionados.filter(d => d !== el.textContent);
-            } else {
-                if (desejosSelecionados.length >= 10) { mostrarToast('Máximo 10!', 'error'); return; }
-                el.classList.add('selected');
-                desejosSelecionados.push(el.textContent);
-            }
-            document.getElementById('contadorDesejos').textContent = desejosSelecionados.length;
-        }
-
-        function irParaPessoas() {
-            if (desejosSelecionados.length === 0) { mostrarToast('Selecione pelo menos 1', 'error'); return; }
-            mostrarTela('telaPessoas');
-        }
-
-        // ==========================================
-        // PESSOAS
-        // ==========================================
-        function togglePessoa(el) {
-            const pessoa = el.dataset.pessoa;
-            if (el.classList.contains('selected')) {
-                el.classList.remove('selected');
-                pessoasSelecionadas = pessoasSelecionadas.filter(p => p !== pessoa);
-            } else {
-                el.classList.add('selected');
-                pessoasSelecionadas.push(pessoa);
-            }
-        }
-
-        function irParaPerguntas() { mostrarTela('telaPerguntas'); }
-
-        // ==========================================
-        // PERGUNTAS
-        // ==========================================
-        function selecionarNota(n) {
-            notaFelicidade = n;
-            document.querySelectorAll('.escala-num').forEach((el, i) => el.classList.toggle('selected', i+1 === n));
-        }
-
-        function irParaAudio() { mostrarTela('telaAudio'); }
-
-        // ==========================================
-        // ÁUDIO
-        // ==========================================
-        async function toggleGravacao() {
-            const btn = document.getElementById('btnGravar');
-            if (!mediaRecorder || mediaRecorder.state === 'inactive') {
-                try {
-                    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-                    let mimeType = 'audio/webm';
-                    if (MediaRecorder.isTypeSupported('audio/mp4')) mimeType = 'audio/mp4';
-                    mediaRecorder = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 48000 });
-                    audioChunks = [];
-                    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
-                    mediaRecorder.onstop = async () => {
-                        duracaoFinal = Math.floor((Date.now() - tempoInicio) / 1000);
-                        const audioBlob = new Blob(audioChunks, { type: mimeType });
-                        const reader = new FileReader();
-                        reader.onloadend = () => {
-                            audioBase64 = reader.result;
-                            document.getElementById('audioPlayer').src = URL.createObjectURL(audioBlob);
-                            document.getElementById('audioPreview').style.display = 'block';
-                            document.getElementById('btnGravar').style.display = 'none';
-                            document.getElementById('tempoGravacao').style.display = 'none';
-                        };
-                        reader.readAsDataURL(audioBlob);
-                        stream.getTracks().forEach(t => t.stop());
-                    };
-                    mediaRecorder.start(100);
-                    btn.classList.add('gravando');
-                    btn.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff"/></svg>';
-                    tempoInicio = Date.now();
-                    timerInterval = setInterval(atualizarTempo, 100);
-                    setTimeout(() => { if (mediaRecorder?.state === 'recording') pararGravacao(); }, 60000);
-                } catch (err) { mostrarToast('Erro no microfone', 'error'); }
-            } else { pararGravacao(); }
-        }
-
-        function pararGravacao() {
-            if (mediaRecorder?.state === 'recording') {
-                mediaRecorder.stop();
-                clearInterval(timerInterval);
-                document.getElementById('btnGravar').classList.remove('gravando');
-            }
-        }
-
-        function atualizarTempo() {
-            const elapsed = Math.floor((Date.now() - tempoInicio) / 1000);
-            document.getElementById('tempoGravacao').textContent = `${Math.floor(elapsed/60).toString().padStart(2,'0')}:${(elapsed%60).toString().padStart(2,'0')}`;
-        }
-
-        function regravar() {
-            audioBase64 = null; audioConfirmadoFlag = false; mediaRecorder = null;
-            document.getElementById('audioPreview').style.display = 'none';
-            document.getElementById('audioConfirmado').style.display = 'none';
-            document.getElementById('btnGravar').style.display = 'flex';
-            document.getElementById('btnGravar').innerHTML = '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
-            document.getElementById('tempoGravacao').style.display = 'block';
-            document.getElementById('tempoGravacao').textContent = '00:00';
-        }
-
-        function confirmarAudio() {
-            audioConfirmadoFlag = true;
-            document.getElementById('audioPreview').style.display = 'none';
-            document.getElementById('audioConfirmado').style.display = 'flex';
-            document.getElementById('duracaoAudio').textContent = `Duração: ${Math.floor(duracaoFinal/60).toString().padStart(2,'0')}:${(duracaoFinal%60).toString().padStart(2,'0')}`;
-            mostrarToast('✓ Áudio confirmado!');
-        }
-
-        function pularAudio() { audioBase64 = null; audioConfirmadoFlag = false; irParaMensagem(); }
-
-        function irParaMensagem() {
-            document.getElementById('resumoDesejos').innerHTML = desejosSelecionados.map(d => `<span class="mini-tag">${d}</span>`).join('');
-            document.getElementById('resumoPessoas').textContent = pessoasSelecionadas.length > 0 ? pessoasSelecionadas.join(', ') : '-';
-            document.getElementById('resumoFelicidade').textContent = notaFelicidade || '-';
-            document.getElementById('resumoAudio').textContent = audioConfirmadoFlag ? 'Gravado' : 'Sem áudio';
-            mostrarTela('telaMensagem');
-        }
-
-        function atualizarContador() {
-            document.getElementById('charCounter').textContent = document.getElementById('mensagem').value.length;
-        }
-
-        // ==========================================
-        // LACRAR CÁPSULA
-        // ==========================================
-        async function lacrarCapsula() {
-            const nome = document.getElementById('nome').value.trim();
-            const sobrenome = document.getElementById('sobrenome').value.trim();
-            const mensagem = document.getElementById('mensagem').value.trim();
-            const conquista = document.getElementById('perguntaConquista').value.trim();
-            const momento = document.getElementById('perguntaMomento').value.trim();
-            const palavra = document.getElementById('perguntaPalavra').value.trim();
-            const previsao = document.getElementById('perguntaPrevisao').value.trim();
-
-            document.getElementById('btnLacrar').disabled = true;
-            document.getElementById('loading').classList.add('active');
-
-            try {
-                capsulaId = gerarID('cap');
-                await database.ref(`capsulas/${capsulaId}`).set({
-                    eventoId, nome, sobrenome, foto: fotoBase64,
-                    desejos: desejosSelecionados, pessoas: pessoasSelecionadas,
-                    perguntas: { conquista, momento, palavra, previsao, felicidade: notaFelicidade },
-                    audioBase64: audioConfirmadoFlag ? audioBase64 : null,
-                    mensagemPessoal: mensagem,
-                    dataCriacao: new Date().toISOString(),
-                    dataAbertura: eventoData.dataAbertura,
-                    liberada: false, aberta: false
-                });
-
-                const base = new URL('.', window.location.href).href;
-                linkCapsula = `${base}capsula.html?id=${capsulaId}`;
-
-                document.getElementById('loading').classList.remove('active');
-                mostrarSucesso(fotoBase64, nome);
-                
-            } catch (err) {
-                console.error(err);
-                document.getElementById('loading').classList.remove('active');
-                mostrarToast('Erro ao salvar', 'error');
-                document.getElementById('btnLacrar').disabled = false;
-            }
-        }
-
-        function mostrarSucesso(fotoSrc, nome) {
-            const foto = document.getElementById('sucessoFoto');
-            if (fotoSrc) foto.innerHTML = `<img src="${fotoSrc}" style="width:100%;height:100%;object-fit:cover">`;
-            document.getElementById('sucessoMsg').textContent = `${nome}, sua cápsula está segura!`;
-            document.getElementById('sucessoData').textContent = CapsulaTempo.formatarDataHora(eventoData.dataAbertura);
-            const dias = Math.ceil((new Date(eventoData.dataAbertura) - new Date()) / (1000*60*60*24));
-            document.getElementById('sucessoDias').textContent = `${dias} dias restantes`;
-            document.getElementById('linkTexto').textContent = linkCapsula;
-            mostrarTela('telaSucesso');
-            criarConfetes();
-        }
-
-        // ==========================================
-        // COMPARTILHAR - GERAÇÃO DE IMAGEM
-        // ==========================================
-        // Imagem para os Stories: a lata fechada com o nome na etiqueta e a data
-        async function abrirCompartilhar() {
-            const botao = document.getElementById('btnStories');
-            botao.disabled = true; botao.textContent = 'Preparando a imagem...';
-            try {
-                const nome = document.getElementById('nome').value.trim().split(/\s+/)[0];
-                const lata = new Image(); lata.src = 'img/lata.jpg'; await lata.decode();
-                await Promise.all([document.fonts.load('100px "Young Serif"'), document.fonts.load('60px Kalam'), document.fonts.load('40px Figtree')]);
-                const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
-                const x = c.getContext('2d');
-                x.drawImage(lata, 0, 0, 1080, 1920);
-                const sombra = x.createLinearGradient(0, 0, 0, 720);
-                sombra.addColorStop(0, 'rgba(8,18,13,.85)'); sombra.addColorStop(1, 'rgba(8,18,13,0)');
-                x.fillStyle = sombra; x.fillRect(0, 0, 1080, 720);
-                x.textAlign = 'left'; x.fillStyle = '#f8f1e3'; x.font = '104px "Young Serif"';
-                x.fillText('Guardei uma parte', 80, 300, 920); x.fillText('de mim aqui.', 80, 415, 920);
-                x.font = '42px Figtree'; x.fillText('Abre em ' + formatarData(eventoData.dataAbertura), 80, 500, 920);
-                x.save(); x.translate(752, 1262); x.rotate(-0.1); x.textAlign = 'center'; x.fillStyle = '#3a2413';
-                let tam = 78; do { x.font = `${tam}px Kalam`; tam -= 4; } while (x.measureText(nome).width > 160 && tam > 26);
-                x.fillText(nome, 0, 0); x.restore();
-                const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.9));
-                const arquivo = new File([blob], 'capsula-do-tempo.jpg', { type: 'image/jpeg' });
-                if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
-                    await navigator.share({ files: [arquivo] }).catch(() => {});
-                } else {
-                    const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = arquivo.name; l.click();
-                    mostrarToast('Imagem salva. É só postar nos Stories.');
-                }
-            } catch (e) { console.error(e); mostrarToast('Não consegui criar a imagem. Tente de novo.', 'error'); }
-            botao.disabled = false; botao.textContent = 'Imagem para os Stories';
-        }
-
-        // ==========================================
-        // OUTRAS FUNÇÕES
-        // ==========================================
-        function copiarLink() {
-            if (!linkCapsula) {
-                mostrarToast('Link não disponível', 'error');
-                return;
-            }
-            navigator.clipboard.writeText(linkCapsula).then(() => {
-                mostrarToast('Link copiado.');
-            }).catch(() => {
-                const i = document.createElement('textarea');
-                i.value = linkCapsula;
-                document.body.appendChild(i);
-                i.select();
-                document.execCommand('copy');
-                document.body.removeChild(i);
-                mostrarToast('Link copiado.');
+    /* ---------- cada tipo de pergunta ---------- */
+    const TIPOS = {
+        nome() {
+            const campo = (k, t, d) => { const i = el('input', { type: 'text', id: k, maxlength: 30, placeholder: d, autocomplete: k === 'nome' ? 'given-name' : 'family-name' }); i.value = r[k] || ''; i.addEventListener('input', () => { r[k] = i.value; guardar(); }); return el('div', { classe: 'campo' }, el('label', { for: k }, t), i); };
+            return [campo('nome', 'Seu nome', 'Como você se chama?'), campo('sobrenome', 'Seu sobrenome', 'Opcional')];
+        },
+        foto() {
+            const por = async ([f]) => { if (!f) return; try { r.foto = await reduzir(f, 1080, 0.82); guardar(); pintar(); } catch (e) { avisar('Não consegui abrir essa foto. Tente outra.'); } };
+            return [r.foto ? el('figure', { classe: 'instantanea retrato' }, el('div', { classe: 'quadro' }, el('img', { src: r.foto, alt: 'Sua foto' })), el('figcaption', {}, `${(r.nome || 'Você').trim().split(/\s+/)[0]}, 2026`)) : null,
+                el('div', { classe: 'dupla' }, escolher('Tirar foto', por, { camera: true }), escolher('Da galeria', por, { classe: 'vazado' }))];
+        },
+        linha(q) {
+            const i = el('input', { type: 'text', maxlength: q.max, placeholder: q.dica, 'aria-label': q.titulo }); i.value = r[q.chave] || ''; i.addEventListener('input', () => { r[q.chave] = i.value; guardar(); marcar(); });
+            const f = q.ideias ? el('div', { classe: 'fichas' }) : null;
+            const marcar = () => f && [...f.children].forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === i.value)));
+            q.ideias?.forEach((t) => f.append(el('button', { type: 'button', aoTocar: () => { i.value = r[q.chave] = t; guardar(); marcar(); } }, t))); marcar();
+            return [i, f];
+        },
+        texto(q) { const a = el('textarea', { maxlength: q.max || 1200, placeholder: q.dica, 'aria-label': q.titulo, classe: q.tipo === 'carta' ? 'carta' : '' }); a.value = r[q.chave] || ''; a.addEventListener('input', () => { r[q.chave] = a.value; guardar(); }); return [a]; },
+        carta(q) { return TIPOS.texto(q); },
+        nota(q) { const g = el('div', { classe: 'notas', role: 'group', 'aria-label': q.titulo }); for (let n = 1; n <= 10; n++) g.append(el('button', { type: 'button', 'aria-pressed': String(r[q.chave] === n), aoTocar: () => { r[q.chave] = n; guardar(); [...g.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === n))); } }, String(n))); return [g]; },
+        varias(q) {
+            r[q.chave] ||= []; const g = el('div', { classe: 'fichas' });
+            q.opcoes.forEach((t) => g.append(el('button', { type: 'button', 'aria-pressed': String(r[q.chave].includes(t)), aoTocar: (e) => { const l = r[q.chave], tem = l.includes(t); if (!tem && l.length >= q.max) { avisar(`São no máximo ${q.max}. Tire um para pôr outro.`); return; } r[q.chave] = tem ? l.filter((v) => v !== t) : [...l, t]; e.currentTarget.setAttribute('aria-pressed', String(!tem)); guardar(); } }, t)));
+            return [g];
+        },
+        musica(q) { r.musica ||= {}; const c = (k, t) => { const i = el('input', { type: 'text', id: `m-${k}`, maxlength: 80 }); i.value = r.musica[k] || ''; i.addEventListener('input', () => { r.musica[k] = i.value; guardar(); }); return el('div', { classe: 'campo' }, el('label', { for: `m-${k}` }, t), i); }; return [c('nome', 'Nome da música'), c('artista', 'Quem canta')]; },
+        recado() {
+            r.recado ||= {}; const i = el('input', { type: 'text', id: 'para', maxlength: 40 }); i.value = r.recado.para || ''; i.addEventListener('input', () => { r.recado.para = i.value; guardar(); });
+            const a = el('textarea', { id: 'dizer', maxlength: 1200 }); a.value = r.recado.texto || ''; a.addEventListener('input', () => { r.recado.texto = a.value; guardar(); });
+            return [el('div', { classe: 'campo' }, el('label', { for: 'para' }, 'Para quem?'), i), el('div', { classe: 'campo' }, el('label', { for: 'dizer' }, 'O recado'), a)];
+        },
+        fotos() {
+            r.fotos ||= []; const falta = 5 - r.fotos.length;
+            const album = el('div', { classe: 'album' }, ...r.fotos.map((f, n) => { const l = el('input', { type: 'text', maxlength: 40, placeholder: 'Onde foi?', 'aria-label': `Legenda da foto ${n + 1}` }); l.value = f.legenda || ''; l.addEventListener('input', () => { f.legenda = l.value; guardar(); }); return el('figure', {}, el('img', { src: f.img, alt: `Foto ${n + 1}` }), l, el('button', { type: 'button', classe: 'tirar', 'aria-label': `Tirar a foto ${n + 1}`, aoTocar: () => { r.fotos.splice(n, 1); guardar(); pintar(); } }, '×')); }));
+            return [r.fotos.length ? album : null, falta ? escolher(r.fotos.length ? `Pôr mais ${falta === 1 ? 'uma' : `até ${falta}`}` : 'Escolher fotos', async (fs) => { let ruim = 0; for (const f of fs.slice(0, falta)) { try { r.fotos.push({ img: await reduzir(f, 900, 0.72), legenda: '' }); } catch (e) { ruim++; } } guardar(); pintar(); if (ruim) avisar('Uma das fotos não abriu. As outras entraram.'); else if (fs.length > falta) avisar('Cabem 5 fotos. Fiquei com as primeiras.'); }, { varias: true, classe: r.fotos.length ? 'vazado' : '' }) : null];
+        },
+        voz() {
+            const g = el('div', { classe: 'gravador' });
+            if (r.audio) { g.append(el('audio', { controls: '', src: r.audio }), botao('Gravar de novo', () => { r.audio = null; guardar(); pintar(); }, 'vazado')); return [g]; }
+            const mic = '<svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', quadrado = '<svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="#fff"/></svg>';
+            const b = el('button', { type: 'button', classe: 'bola', 'aria-label': 'Começar a gravar' }), tempo = el('b', {}, '0:00'), nota = el('p', { classe: 'sub' }, 'Toque para gravar'); b.innerHTML = mic;
+            b.addEventListener('click', async () => {
+                if (gravador) { gravador.stop(); return; }
+                let som; try { som = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { avisar('O celular não liberou o microfone. Permita nas configurações do navegador ou pule esta parte.'); return; }
+                const tipo = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)), partes = [], ini = Date.now();
+                gravador = new MediaRecorder(som, { ...(tipo && { mimeType: tipo }), audioBitsPerSecond: 48000 });
+                const conta = setInterval(() => { const s = Math.floor((Date.now() - ini) / 1000); tempo.textContent = `0:${String(Math.min(59, s)).padStart(2, '0')}`; if (s >= 60) gravador?.stop(); }, 200);
+                gravador.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); };
+                gravador.onstop = () => { clearInterval(conta); som.getTracks().forEach((t) => t.stop()); const blob = new Blob(partes, { type: gravador.mimeType || tipo || 'audio/mp4' }); gravador = null; const l = new FileReader(); l.onload = () => { r.audio = l.result; guardar(); if (PERGUNTAS[atual]?.tipo === 'voz') pintar(); }; l.readAsDataURL(blob); };
+                gravador.start(500); b.classList.add('on'); b.innerHTML = quadrado; b.setAttribute('aria-label', 'Parar a gravação'); nota.textContent = 'Gravando. Toque para parar.';
             });
+            g.append(b, tempo, nota); return [g];
+        },
+        conferir() {
+            const l = el('ul', { classe: 'conferir' }, ...PERGUNTAS.map((q, i) => NOMES[q.chave] ? el('li', {}, el('button', { type: 'button', aoTocar: () => ir(i) }, el('span', {}, NOMES[q.chave]), el('span', { classe: temResposta(q.chave) ? 'ok' : '' }, temResposta(q.chave) ? 'Guardado' : 'Em branco'))) : null).filter(Boolean));
+            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília.`), l];
         }
-        
-        function mandarParaMim() {
-            const quando = CapsulaTempo.formatarDataHora(eventoData.dataAbertura);
-            const texto = `Minha Cápsula do Tempo (${eventoData.nome}). Abre em ${quando}, horário de Brasília. Meu link: ${linkCapsula}`;
-            window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
-        }
+    };
+    const temResposta = (k) => { const v = r[k]; return k === 'musica' ? !!v?.nome?.trim() : k === 'recado' ? !!v?.texto?.trim() : Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? !!v.trim() : !!v; };
+    function avisar(t) { let a = document.querySelector('.erro'); if (!a) { a = el('p', { classe: 'erro', role: 'alert' }); $('cartao').append(a); } a.textContent = t; a.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 
-        function verCapsula() {
-            if (linkCapsula) window.location.href = linkCapsula;
-        }
-    </script>
+    /* ---------- navegação ---------- */
+    function ir(n) {
+        if (gravador) gravador.stop();
+        if (n > 0 && !(r.nome || '').trim()) { n = 0; }
+        atual = Math.max(-1, Math.min(PERGUNTAS.length - 1, n)); guardar(); pintar(); scrollTo(0, 0);
+        history.replaceState(null, '', location.pathname + location.search);
+    }
+    function pintar() {
+        if (atual < 0) { capa(); return; }
+        const q = PERGUNTAS[atual], ultima = q.tipo === 'conferir', bloco = PERGUNTAS.filter((p) => p.bloco === q.bloco);
+        $('topo').hidden = false; $('trilha').firstChild.style.width = `${(atual + 1) / PERGUNTAS.length * 100}%`;
+        $('bloco').textContent = q.bloco; $('conta').textContent = `${bloco.indexOf(q) + 1} de ${bloco.length}`;
+        $('cartao').replaceChildren(...[q.arte ? el('img', { classe: 'arte', src: `img/a-${q.arte}.jpg`, alt: '' }) : null, el('h2', {}, q.titulo), q.sub ? el('p', { classe: 'sub' }, q.sub) : null, ...TIPOS[q.tipo](q)].filter(Boolean));
+        const seguir = botao(ultima ? 'Lacrar minha cápsula' : 'Continuar', () => { if (ultima) { lacrar(seguir); return; } if (atual === 0 && !(r.nome || '').trim()) { avisar('Escreva o seu nome para continuar.'); $('nome').focus(); return; } ir(atual + 1); }, 'seguir');
+        $('passos').hidden = false; $('passos').replaceChildren(botao('Voltar', () => ir(atual - 1), 'vazado'), seguir);
+        if (!ultima && atual > 0) $('cartao').append(el('button', { type: 'button', classe: 'pular', aoTocar: () => ir(atual + 1) }, 'Pular esta'));
+    }
+    function capa() {
+        $('topo').hidden = true; $('passos').hidden = true; const continua = (r.nome || '').trim();
+        $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/larga.jpg', alt: '', style: 'height:clamp(170px,32dvh,300px)' }), el('p', { classe: 'sub' }, 'Edição 2026 para 2027'), el('h1', {}, continua ? `${continua.split(/\s+/)[0]}, vamos continuar?` : 'Sua cápsula do tempo'),
+            el('p', {}, `Responda hoje, lacre e só abra em ${T.formatarDataHora(evento.dataAbertura)}. É uma pergunta por tela, você pode pular qualquer uma, parar e voltar depois neste mesmo celular.`),
+            botao(continua ? 'Continuar de onde parei' : 'Começar', () => ir(continua ? Math.max(0, r.parada ?? 0) : 0), 'largo'), ...(continua ? [el('button', { type: 'button', classe: 'pular', aoTocar: async () => { r = {}; await rascunho('apagar'); pintar(); } }, 'Começar uma nova, para outra pessoa')] : []));
+    }
+
+    /* ---------- lacrar ---------- */
+    async function lacrar(b) {
+        b.disabled = true; b.textContent = 'Lacrando...';
+        const t = (k) => (r[k] || '').toString().trim() || null, id = `cap_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+        const chaves = ['palavra', 'momento', 'conquista', 'previsao', 'riso', 'aprendizado', 'premio', 'comida', 'lugar', 'promessa', 'natalOnde', 'atrasado'];
+        const perguntas = Object.fromEntries([...chaves.map((k) => [k, t(k)]), ['felicidade', r.felicidade || null]].filter(([, v]) => v != null));
+        const capsula = {
+            eventoId, versao: 2, edicao: '2026-2027', nome: r.nome.trim(), sobrenome: t('sobrenome') || '', foto: r.foto || null,
+            desejos: r.desejos || [], pessoas: r.pessoas || [], perguntas, audioBase64: r.audio || null, mensagemPessoal: t('mensagemPessoal') || '',
+            fotos: (r.fotos || []).map((f) => ({ img: f.img, legenda: (f.legenda || '').trim() })), musica: temResposta('musica') ? { nome: r.musica.nome.trim(), artista: (r.musica.artista || '').trim() } : null,
+            recado: temResposta('recado') ? { para: (r.recado.para || '').trim(), texto: r.recado.texto.trim() } : null,
+            textos: Object.fromEntries(PERGUNTAS.filter((q) => perguntas[q.chave] != null).map((q) => [q.chave, q.titulo])),
+            dataCriacao: new Date().toISOString(), dataAbertura: evento.dataAbertura, liberada: false, aberta: false
+        };
+        try {
+            await banco.ref(`capsulas/${id}`).set(capsula);
+            // só dá por lacrada depois de ler de volta
+            const volta = (await banco.ref(`capsulas/${id}/dataAbertura`).once('value')).val();
+            if (volta !== evento.dataAbertura) throw new Error('não conferiu');
+        } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Tentar de novo'; avisar('Não consegui guardar. Suas respostas continuam neste celular. Confira a internet e tente de novo.'); return; }
+        clearTimeout(espera); await rascunho('apagar'); pronto(id, capsula);
+    }
+    function pronto(id, c) {
+        const link = new URL(`capsula.html?id=${id}`, location.href).href, dias = Math.ceil((Date.parse(evento.dataAbertura) - Date.now()) / 864e5), nome = c.nome.split(/\s+/)[0];
+        atual = PERGUNTAS.length; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
+        const copiar = botao('Copiar o link', async () => { try { await navigator.clipboard.writeText(link); copiar.textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link); } }, 'vazado largo');
+        $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/lata.jpg', alt: 'A lata fechada com fita', style: 'height:clamp(200px,38dvh,340px);object-position:50% 62%' }), el('h1', {}, `Lacrada, ${nome}!`), el('p', {}, `Faltam ${dias} dias. Guarde este link: é por ele que você abre a sua em ${T.formatarDataHora(evento.dataAbertura)}.`),
+            botao('Mandar o link para mim no WhatsApp', () => open(`https://wa.me/?text=${encodeURIComponent(`Minha Cápsula do Tempo de 2026 para 2027. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília: ${link}`)}`, '_blank', 'noopener'), 'largo'), copiar, el('p', { classe: 'endereco' }, link),
+            botao('Imagem para os Stories', (e) => historia(e.currentTarget, nome), 'vazado largo'), botao('Fazer a de outra pessoa', () => { r = {}; ir(0); }, 'vazado largo'));
+    }
+    /** Imagem "lacrei a minha": sem respostas e sem o link da cápsula. */
+    async function historia(b, nome) {
+        const im = new Image(); im.src = 'img/lata.jpg'; await Promise.all([im.decode(), document.fonts.load("90px 'Young Serif'"), document.fonts.load('700 60px Kalam')]).catch(() => {});
+        const c = el('canvas', { width: 1080, height: 1920 }), x = c.getContext('2d'); x.drawImage(im, 0, 0, 1080, 1920);
+        const g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, 'rgba(8,20,15,.88)'); g.addColorStop(.34, 'rgba(8,20,15,0)'); g.addColorStop(.74, 'rgba(8,20,15,0)'); g.addColorStop(1, 'rgba(8,20,15,.92)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+        x.textAlign = 'center'; x.fillStyle = '#f8f1e3'; x.font = "92px 'Young Serif', Georgia, serif"; x.fillText('Lacrei a minha', 540, 260); x.fillText('cápsula do tempo', 540, 366);
+        x.save(); x.translate(740, 1246); x.rotate(-.26); x.fillStyle = '#3a2414'; let t = 74; do { x.font = `700 ${t}px Kalam, cursive`; t -= 4; } while (x.measureText(nome).width > 170 && t > 24); x.fillText(nome, 0, 16); x.restore();
+        x.fillStyle = '#f2bf62'; x.font = "76px 'Young Serif', Georgia, serif"; x.fillText('2026 para 2027', 540, 1660); x.fillStyle = '#f8f1e3'; x.font = '44px Figtree, sans-serif'; x.fillText('Só abro no Natal que vem', 540, 1734);
+        c.toBlob(async (f) => { if (!f) return; const a = new File([f], 'lacrei-minha-capsula.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [a] })) { try { await navigator.share({ files: [a] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const l = el('a', { href: URL.createObjectURL(f), download: a.name }); l.click(); }, 'image/jpeg', .92);
+    }
+
+    /* ---------- início ---------- */
+    const parar = (t, m) => { $('cartao').replaceChildren(el('h2', {}, t), el('p', {}, m)); };
+    (async () => {
+        if (window.bancoCapsula) $('passos').classList.add('teste');
+        if (!eventoId) { parar('Link incompleto', 'Este endereço não tem o código do Natal. Peça o link de novo a quem organizou.'); return; }
+        try { evento = (await banco.ref(`eventos/${eventoId}`).once('value')).val(); } catch (e) { console.error(e); parar('Sem conexão', 'Verifique a internet e atualize a página.'); return; }
+        if (!evento) { parar('Não achei este Natal', 'Confira o link com quem organizou.'); return; }
+        if (evento.arquivado || T.jaChegou(evento.dataAbertura)) { parar('Esta edição já foi lacrada', `A abertura é em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Use o link pessoal da sua cápsula.`); return; }
+        const g = await rascunho('ler'); if (g?.r) { r = g.r; r.parada = g.atual; }
+        pintar();
+    })();
+}
+</script>
 </body>
 </html>
