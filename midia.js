@@ -21,7 +21,7 @@ window.aplicarTema = (evento) => {
     window.TEMA = temaDe(evento);
     window.FESTIVO = TEMA !== 'noite';
     document.documentElement.classList.toggle('festa', FESTIVO);
-    document.documentElement.classList.toggle('turma', TEMA === 'turma');
+    document.documentElement.classList.toggle('grupo', TEMA === 'turma');
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', FESTIVO ? '#0b4a52' : '#0b1a14');
     if (FESTIVO) Object.assign(CAPSULA_MIDIA, TEMA === 'turma' ? CAPSULA_MIDIA_TURMA : CAPSULA_MIDIA_FESTA);
     return TEMA;

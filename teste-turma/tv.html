@@ -27,8 +27,8 @@ html, body { height: 100%; overflow: hidden; }
 @keyframes aproximar { from { transform: scale(1); } to { transform: scale(1.09); } }
 html.festa #f-lata { background-image: url(img/f-larga.jpg); }
 html.festa #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/f-festa.jpg); }
-html.turma #f-lata { background-image: url(img/t-larga.jpg); }
-html.turma #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/t-festa.jpg); }
+html.grupo #f-lata { background-image: url(img/t-larga.jpg); }
+html.grupo #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/t-festa.jpg); }
 html.festa #mural { background: radial-gradient(120% 100% at 50% 0, #14808a, #0b4a52 75%); }
 html.festa #varal .instantanea .quadro { background: linear-gradient(135deg, #ff8fb8, #ef5d3c); }
 html.festa #varal button:nth-child(3n+1) .instantanea .quadro { background: linear-gradient(135deg, #ffd23f, #ff9a2e); }
@@ -79,7 +79,7 @@ html.festa .tela { padding-top: 9vh; z-index: 2; }
 html.festa #destaque { z-index: 5; padding-top: 5vh; background: radial-gradient(circle at 50% 42%, rgba(255,170,60,.35), rgba(6,44,50,.95) 62%); }
 html.festa #barra { z-index: 8; }
 html.festa #mural, html.festa .painel-tv { background: linear-gradient(rgba(11,74,82,.80), rgba(7,46,52,.92)), url(img/f-festa.jpg) 50% 60%/cover; }
-html.turma #mural, html.turma .painel-tv { background: linear-gradient(rgba(11,74,82,.80), rgba(7,46,52,.92)), url(img/t-festa.jpg) 50% 60%/cover; }
+html.grupo #mural, html.grupo .painel-tv { background: linear-gradient(rgba(11,74,82,.80), rgba(7,46,52,.92)), url(img/t-festa.jpg) 50% 60%/cover; }
 html.festa #mural h2, html.festa .painel-tv h2, html.festa #destaque h2, html.festa #frase h2 { font-family: 'Titan One', sans-serif; line-height: 1.08; }
 html.festa #varal { perspective: 1400px; }
 html.festa #varal button { rotate: none; animation: vaivem 7s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -1.3s); }

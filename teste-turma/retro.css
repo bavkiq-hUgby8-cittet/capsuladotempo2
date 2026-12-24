@@ -121,8 +121,8 @@ html.festa .r h2 { font-family: 'Titan One', sans-serif; font-size: clamp(1.9rem
 .miudos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; font-size: .98rem; }
 
 /* ---------- Qualquer turma: as mesmas telas, sem Natal ---------- */
-html.turma .cara { background-image: url(img/t-lata.jpg); }
-@media (min-aspect-ratio: 1/1) { html.turma .fundo-fim { background: linear-gradient(transparent 12%, rgb(6,52,58) 46%), url(img/t-festa.jpg) 50% 0/100% auto no-repeat, rgb(6,52,58); } }
+html.grupo .cara { background-image: url(img/t-lata.jpg); }
+@media (min-aspect-ratio: 1/1) { html.grupo .fundo-fim { background: linear-gradient(transparent 12%, rgb(6,52,58) 46%), url(img/t-festa.jpg) 50% 0/100% auto no-repeat, rgb(6,52,58); } }
 
 /* Campos da cápsula nova (fotos, música, respostas e recado) dentro da retrospectiva */
 .r .album { width: 100%; }
