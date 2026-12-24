@@ -106,8 +106,23 @@
         };
     }
 
+    /**
+     * Horário combinado em 24/12/2026: as duas cápsulas de 2025 abrem em 24/12/2026 às 22h (Brasília).
+     * Vale no lugar da data gravada no banco, que segue como estava. O tema evita que o Acqua Bella,
+     * agora com abertura em 24/12, passe por cápsula de Natal.
+     */
+    const HORARIOS = {
+        evt_1766622258729_6n25ck4jk: { dataAbertura: '2026-12-25T01:00:00.000Z' }, // Natal 2025 Veloso
+        evt_1765586149779_o42hq67ae: { dataAbertura: '2026-12-25T01:00:00.000Z', tema: 'turma' } // Acqua Bella 2025
+    };
+    const temHorario = (eventoId) => Object.prototype.hasOwnProperty.call(HORARIOS, eventoId);
+    /** Cópia da cápsula ou do evento já com o horário combinado. Sem combinado, devolve o próprio. */
+    const comHorario = (registro, eventoId) => (registro && temHorario(eventoId) ? Object.assign({}, registro, HORARIOS[eventoId]) : registro);
+
     return {
         FUSO,
+        temHorario,
+        comHorario,
         escaparHtml,
         formatarData,
         formatarHora,

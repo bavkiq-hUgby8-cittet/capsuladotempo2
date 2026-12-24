@@ -8,14 +8,14 @@
 <title>Cápsulas na TV</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=30">
+<link rel="stylesheet" href="visual.css?v=32">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="comum.js?v=30"></script>
-<script src="site.js?v=30"></script>
-<script src="midia.js?v=30"></script>
-<script src="mural.js?v=30"></script>
+<script src="comum.js?v=32"></script>
+<script src="site.js?v=32"></script>
+<script src="midia.js?v=32"></script>
+<script src="mural.js?v=32"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 .fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
@@ -68,6 +68,10 @@ html.festa #destaque { background: rgba(6,44,50,.9); }
 #janela h2 { font-size: 2.4rem; }
 #qr { display: grid; place-items: center; margin: 22px 0; }
 #barra { position: fixed; z-index: 8; right: 14px; bottom: 14px; display: flex; gap: 8px; }
+#volta { order: 2; }
+#barra #volta { background: var(--papel); color: #1c2b20; font-weight: 700; }
+#barra button[hidden] { display: none; }
+@media (max-width: 700px) { #barra { left: 14px; justify-content: flex-end; flex-wrap: wrap; } html.acompanhar #cheia { display: none; } html.acompanhar #varal { padding-bottom: 104px !important; } html.acompanhar #barra #volta { flex: 1; min-height: 52px; } }
 #barra button { min-height: 44px; padding: 8px 16px; border-radius: 10px; background: rgba(8,18,13,.7); color: var(--suave); font-size: .95rem; }
 #aviso { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font-size: 1.3rem; background: var(--noite); z-index: 9; }
 /* Mural vivo (festa) */
@@ -130,7 +134,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
 <section class="tela painel-tv" id="numeros"><h2>A turma em números</h2><div id="fatos"></div></section>
 <section class="tela" id="destaque" aria-live="polite"></section>
 <dialog id="janela" aria-labelledby="qrNome"><h2 id="qrNome"></h2><p>Aponte a câmera do celular</p><div id="qr"></div><button class="botao largo" id="fechar" type="button">Fechar</button></dialog>
-<div id="barra"><button id="simular" type="button" hidden>Simular alguém abrindo</button><button id="cheia" type="button">Tela cheia</button></div>
+<div id="barra"><button id="volta" type="button" hidden>Voltar para a minha cápsula</button><button id="simular" type="button" hidden>Simular alguém abrindo</button><button id="cheia" type="button">Tela cheia</button></div>
 <div id="aviso">Carregando...</div>
 <script>
 {
@@ -149,6 +153,9 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
     const params = new URLSearchParams(location.search);
     const eventoId = params.get('evento') || window.CAPSULA_TESTE?.eventoAntigo || window.CAPSULA_EVENTO;
     // O telão é aberto a quem tiver o link. Os links pessoais (QR de cada um) só aparecem para quem entrou com a senha da lista.
+    // Quem vem da própria cápsula entra direto no mural, sem a abertura da sala, e tem o caminho de volta.
+    const acompanhar = params.has('acompanhar');
+    document.documentElement.classList.toggle('acompanhar', acompanhar);
     const dono = teste || sessionStorage.getItem('capsula_guardiao') === 'ok';
     const extenso = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte'];
     let evento, pessoas = [], muralAberto = false;
@@ -169,6 +176,8 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         try {
             evento = await ler(`eventos/${eventoId}`);
             if (!evento) { $('aviso').textContent = 'Evento não encontrado.'; return; }
+            evento = T.comHorario(evento, eventoId);
+            if (eventoId === 'evt_1765586149779_o42hq67ae') { location.replace('turmas/tv.html' + location.search); return; }
             const ids = Object.keys(await ler('capsulas', true) || {});
             const todas = await Promise.all(ids.map(async (id) => {
                 const base = `capsulas/${encodeURIComponent(id)}`;
@@ -182,9 +191,8 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         if (TEMA === 'festa') { Mural.vivo(); montarTurma(); }
         $('aviso').hidden = true;
         $('sub').textContent = `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} ${dizer('um pedaço daquele dia', 'segredo, promessa e aposta')}.`;
-        pintarInicio();
-        const r = setInterval(() => { if (pintarInicio()) clearInterval(r); }, 1000);
         montarVaral();
+        if (!pintarInicio()) { const r = setInterval(() => { if (pintarInicio()) clearInterval(r); }, 1000); }
         addEventListener('resize', medir);
         pessoas.forEach((p) => banco.ref(`capsulas/${p.id}/aberta`).on('value', (s) => {
             if (s.val() && !p.aberta) { p.aberta = true; if (muralAberto) { fila.push(p); proximo(); } }
@@ -193,6 +201,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
     function pintarInicio() {
         const chegou = T.jaChegou(evento.dataAbertura, agora());
         $('titulo').textContent = chegou ? dizer('Chegou a hora de abrir', 'Bora abrir as latas!') : 'Falta pouco para abrir';
+        if (chegou && acompanhar) { if (!muralAberto) entrarNoMural(); return true; }
         $('comecar').hidden = !chegou;
         $('relogio').hidden = chegou;
         if (!chegou) {
@@ -248,12 +257,15 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
             await espera(ms);
         }
         if (TEMA === 'festa') { ver('quem'); $('f-cidade').classList.remove('ver'); await espera(3500 + pessoas.length * 260); }
+        entrarNoMural();
+    }
+    function entrarNoMural() {
         ver('mural');
         $('f-cidade').classList.remove('ver');
         muralAberto = true;
         medir();
         pessoas.filter((p) => p.aberta).forEach((p) => revelar(p));
-        if (TEMA === 'festa') { naoDormir(); CapsulaSom.alternarFaixas(); programa = setTimeout(girarPrograma, 24000); }
+        if (TEMA === 'festa') { naoDormir(); if (!acompanhar) CapsulaSom.alternarFaixas(); programa = setTimeout(girarPrograma, 24000); }
     }
 
     /* Mural: cada foto só se revela quando a pessoa abre a cápsula no próprio celular */
@@ -297,7 +309,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         v.style.setProperty('--col', melhor[0]);
         v.style.setProperty('--lado', `${Math.floor(Math.min(melhor[1], innerHeight * .42))}px`);
     }
-    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('chamada').textContent = a === pessoas.length && a ? 'Todo mundo abriu a sua' : 'Pegue o seu celular e abra a sua'; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
+    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('chamada').textContent = a === pessoas.length && a ? 'Todo mundo abriu a sua' : acompanhar ? 'Quem já abriu' : 'Pegue o seu celular e abra a sua'; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
     async function comFoto(p, figura) {
         const url = p.foto ?? (p.foto = await deAberta(p, 'foto') || await ler(`capsulas/${encodeURIComponent(p.id)}/fotoLocal`).catch(() => null) || '');
         await new Promise((ok) => {
@@ -327,6 +339,10 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         proximo();
     }
 
+    try {
+        const v = JSON.parse(sessionStorage.getItem('capsula_volta'));
+        if (acompanhar && v?.url && new URL(v.url).origin === location.origin) { $('volta').hidden = false; $('volta').addEventListener('click', () => location.replace(v.url)); }
+    } catch (e) { /* aberto direto: não há para onde voltar */ }
     $('comecar').addEventListener('click', comecar);
     $('fechar').addEventListener('click', () => $('janela').close());
     $('cheia').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}));
