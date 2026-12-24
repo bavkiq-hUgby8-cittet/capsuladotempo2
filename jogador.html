@@ -14,10 +14,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="visual.css?v=32">
+<link rel="stylesheet" href="mais.css?v=33">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="comum.js?v=32"></script>
 <script src="site.js?v=32"></script>
+<script src="mais.js?v=33"></script>
 <script src="prazo.js?v=32"></script>
 <style>
 body { min-height: 100dvh; }
@@ -102,7 +104,7 @@ audio { width: 100%; }
      * da edição passada. O texto de cada pergunta vai junto na cápsula, para a abertura do ano que vem saber
      * o que foi perguntado, mesmo que a página mude até lá.
      */
-    const PERGUNTAS = [
+    let PERGUNTAS = [
         { bloco: 'Você', chave: 'nome', tipo: 'nome', titulo: 'Quem está fechando esta cápsula?' },
         { bloco: 'Você', chave: 'foto', tipo: 'foto', titulo: 'Uma foto sua de hoje', sub: 'Ela sai de dentro da lata no ano que vem.' },
         { bloco: 'O ano que passou', arte: 'virada', chave: 'palavra', tipo: 'linha', max: 25, titulo: 'Se 2026 coubesse numa palavra, qual seria?', dica: 'Uma palavra só', ideias: ['Gratidão', 'Coragem', 'Recomeço', 'Família', 'Fé', 'Correria'] },
@@ -129,6 +131,8 @@ audio { width: 100%; }
     ];
     const NOMES = { foto: 'Foto', palavra: 'A palavra do ano', felicidade: 'Felicidade hoje', momento: 'O dia para viver de novo', riso: 'O que fez rir', aprendizado: 'O que 2026 ensinou', musica: 'A música do ano', fotos: 'Fotos de 2026', premio: 'O troféu', comida: 'Gosto de casa', pessoas: 'Quem quero por perto', recado: 'Recado para alguém', desejos: 'O que eu quero', conquista: 'O que vou conquistar', lugar: 'Onde pôr os pés', promessa: 'A promessa', previsao: 'O palpite ousado', natalOnde: 'O Natal de 2027', atrasado: 'Quem vai atrasar', audio: 'Minha voz', mensagemPessoal: 'A carta' };
 
+    PERGUNTAS = Mais.juntar(PERGUNTAS, { A: '2026', B: '2027', turma: false }); Object.assign(NOMES, Mais.nomes);
+
     function el(tag, dados = {}, ...filhos) {
         const e = document.createElement(tag);
         for (const [k, v] of Object.entries(dados)) { if (k === 'aoTocar') e.addEventListener('click', v); else if (k === 'classe') e.className = v; else if (v !== false && v != null) e.setAttribute(k, v); }
@@ -141,7 +145,7 @@ audio { width: 100%; }
     async function rascunho(modo, valor) {
         try { const b = await caixa(); return await new Promise((ok, nao) => { const s = b.transaction('r', modo === 'ler' ? 'readonly' : 'readwrite').objectStore('r'), p = modo === 'ler' ? s.get(eventoId) : modo === 'apagar' ? s.delete(eventoId) : s.put(valor, eventoId); p.onsuccess = () => ok(p.result); p.onerror = () => nao(p.error); }); } catch (e) { return null; }
     }
-    let espera; const guardar = () => { clearTimeout(espera); espera = setTimeout(() => rascunho('gravar', { r, atual }), 350); };
+    let espera; const guardar = () => { clearTimeout(espera); espera = setTimeout(() => rascunho('gravar', { r, atual, chave: PERGUNTAS[atual] ? Mais.quem(PERGUNTAS[atual]) : null }), 350); };
 
     /* ---------- fotos: reduzidas no celular antes de guardar ---------- */
     async function reduzir(arquivo, lado, qualidade) {
@@ -208,65 +212,80 @@ audio { width: 100%; }
             g.append(b, tempo, nota); return [g];
         },
         conferir() {
-            const l = el('ul', { classe: 'conferir' }, ...PERGUNTAS.map((q, i) => NOMES[q.chave] ? el('li', {}, el('button', { type: 'button', aoTocar: () => ir(i) }, el('span', {}, NOMES[q.chave]), el('span', { classe: temResposta(q.chave) ? 'ok' : '' }, temResposta(q.chave) ? 'Guardado' : 'Em branco'))) : null).filter(Boolean));
-            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília.`), l];
+            const l = el('ul', { classe: 'conferir' }, ...PERGUNTAS.map((q, i) => NOMES[q.chave] && (vale(q) || temResposta(q.chave)) ? el('li', {}, el('button', { type: 'button', aoTocar: () => { revendo = true; ir(i); } }, el('span', {}, NOMES[q.chave]), el('span', { classe: temResposta(q.chave) ? 'ok' : '' }, temResposta(q.chave) ? 'Guardado' : 'Em branco'))) : null).filter(Boolean));
+            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Toque numa linha para completar ou trocar.`), l, ...(r.modo === 'rapida' ? [el('button', { type: 'button', classe: 'pular', aoTocar: () => { r.modo = 'completa'; guardar(); ir(atual); } }, 'Quero responder as outras também')] : [])];
         }
     };
-    const temResposta = (k) => { const v = r[k]; return k === 'musica' ? !!v?.nome?.trim() : k === 'recado' ? !!v?.texto?.trim() : Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? !!v.trim() : !!v; };
+    // vídeo, desenho, escolhas e preços moram em mais.js; r muda ao começar outra cápsula, por isso o get
+    Object.assign(TIPOS, Mais.telas({ get r() { return r; }, id: eventoId, guardar, pintar, avisar: (t) => avisar(t) }));
+    const temResposta = (k) => { const v = r[k]; return Mais.tem(k, v) ?? (k === 'musica' ? !!v?.nome?.trim() : k === 'recado' ? !!v?.texto?.trim() : Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? !!v.trim() : !!v); };
     function avisar(t) { let a = document.querySelector('.erro'); if (!a) { a = el('p', { classe: 'erro', role: 'alert' }); $('cartao').append(a); } a.textContent = t; a.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 
     /* ---------- navegação ---------- */
+    let revendo = false;
+    const vale = (q) => r.modo !== 'rapida' || Mais.RAPIDA.includes(Mais.quem(q));
+    /** Próxima pergunta que vale no modo escolhido. d = 1 avança, -1 volta. */
+    const vizinha = (d) => { let i = atual + d; while (PERGUNTAS[i] && !vale(PERGUNTAS[i])) i += d; return i; };
     function ir(n) {
         if (gravador) gravador.stop();
+        Mais.sair();
+        if (atual >= 0) r.parada = atual;
         if (n > 0 && !(r.nome || '').trim()) { n = 0; }
         atual = Math.max(-1, Math.min(PERGUNTAS.length - 1, n)); guardar(); pintar(); scrollTo(0, 0);
         history.replaceState(null, '', location.pathname + location.search);
     }
     function pintar() {
         if (atual < 0) { capa(); return; }
-        const q = PERGUNTAS[atual], ultima = q.tipo === 'conferir', bloco = PERGUNTAS.filter((p) => p.bloco === q.bloco);
-        $('topo').hidden = false; $('trilha').firstChild.style.width = `${(atual + 1) / PERGUNTAS.length * 100}%`;
+        const q = PERGUNTAS[atual], ultima = q.tipo === 'conferir', visiveis = PERGUNTAS.filter((p) => vale(p) || p === q), bloco = visiveis.filter((p) => p.bloco === q.bloco);
+        if (ultima) revendo = false;
+        $('topo').hidden = false; $('trilha').firstChild.style.width = `${(visiveis.indexOf(q) + 1) / visiveis.length * 100}%`;
         $('bloco').textContent = q.bloco; $('conta').textContent = `${bloco.indexOf(q) + 1} de ${bloco.length}`;
         $('cartao').replaceChildren(...[q.arte ? el('img', { classe: 'arte', src: `img/a-${q.arte}.jpg`, alt: '' }) : null, el('h2', {}, q.titulo), q.sub ? el('p', { classe: 'sub' }, q.sub) : null, ...TIPOS[q.tipo](q)].filter(Boolean));
-        const seguir = botao(ultima ? 'Lacrar minha cápsula' : 'Continuar', () => { if (ultima) { lacrar(seguir); return; } if (atual === 0 && !(r.nome || '').trim()) { avisar('Escreva o seu nome para continuar.'); $('nome').focus(); return; } ir(atual + 1); }, 'seguir');
-        $('passos').hidden = false; $('passos').replaceChildren(botao('Voltar', () => ir(atual - 1), 'vazado'), seguir);
-        if (!ultima && atual > 0) $('cartao').append(el('button', { type: 'button', classe: 'pular', aoTocar: () => ir(atual + 1) }, 'Pular esta'));
+        const seguir = botao(ultima ? 'Lacrar minha cápsula' : revendo ? 'Voltar para a revisão' : 'Continuar', () => { if (ultima) { lacrar(seguir); return; } if (atual === 0 && !(r.nome || '').trim()) { avisar('Escreva o seu nome para continuar.'); $('nome').focus(); return; } ir(revendo ? PERGUNTAS.length - 1 : vizinha(1)); }, 'seguir');
+        $('passos').hidden = false; $('passos').replaceChildren(botao('Voltar', () => { revendo = false; ir(vizinha(-1)); }, 'vazado'), seguir);
+        if (!ultima && atual > 0 && !revendo) $('cartao').append(el('button', { type: 'button', classe: 'pular', aoTocar: () => ir(vizinha(1)) }, 'Pular esta'));
     }
     function capa() {
         $('topo').hidden = true; $('passos').hidden = true; const continua = (r.nome || '').trim();
         $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/larga.jpg', alt: '', style: 'height:clamp(170px,32dvh,300px)' }), el('p', { classe: 'sub' }, 'Edição 2026 para 2027'), el('h1', {}, continua ? `${continua.split(/\s+/)[0]}, vamos continuar?` : 'Sua cápsula do tempo'),
-            el('p', {}, `Responda hoje, lacre e só abra em ${T.formatarDataHora(evento.dataAbertura)}. É uma pergunta por tela, você pode pular qualquer uma, parar e voltar depois neste mesmo celular.`),
-            botao(continua ? 'Continuar de onde parei' : 'Começar', () => ir(continua ? Math.max(0, r.parada ?? 0) : 0), 'largo'), ...(continua ? [el('button', { type: 'button', classe: 'pular', aoTocar: async () => { r = {}; await rascunho('apagar'); pintar(); } }, 'Começar uma nova, para outra pessoa')] : []));
+            el('p', {}, `Responda hoje, lacre e só abra em ${T.formatarDataHora(evento.dataAbertura)}. É uma pergunta por tela. Dá para pular, parar e voltar depois neste mesmo celular.`),
+            ...(continua ? [botao('Continuar de onde parei', () => ir(Math.max(0, r.parada ?? 0)), 'largo'), el('button', { type: 'button', classe: 'pular', aoTocar: async () => { r = {}; await Promise.all([rascunho('apagar'), Mais.apagar(eventoId)]); pintar(); } }, 'Começar uma nova, para outra pessoa')]
+                : [botao('Fazer a completa', () => { r.modo = 'completa'; ir(0); }, 'largo'), botao(`Rapidinha, só ${Mais.RAPIDA.length - 1} telas`, () => { r.modo = 'rapida'; ir(0); }, 'vazado largo')]));
     }
 
     /* ---------- lacrar ---------- */
-    async function lacrar(b) {
-        b.disabled = true; b.textContent = 'Lacrando...';
-        const t = (k) => (r[k] || '').toString().trim() || null, id = `cap_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
-        const chaves = ['palavra', 'momento', 'conquista', 'previsao', 'riso', 'aprendizado', 'premio', 'comida', 'lugar', 'promessa', 'natalOnde', 'atrasado'];
+    async function lacrar(b, semVideo = false) {
+        if (b.disabled) return;
+        document.querySelectorAll('.erro, #semVideo').forEach((n) => n.remove()); b.disabled = true; b.textContent = 'Lacrando...';
+        const t = (k) => (r[k] || '').toString().trim() || null, id = (r.id ||= `cap_${Date.now()}_${Mais.codigo().slice(0, 12)}`); clearTimeout(espera); await rascunho('gravar', { r, atual, chave: 'conferir' });
+        const chaves = ['palavra', 'momento', 'conquista', 'previsao', 'riso', 'aprendizado', 'premio', 'comida', 'lugar', 'promessa', 'natalOnde', 'atrasado', ...Mais.TEXTOS];
         const perguntas = Object.fromEntries([...chaves.map((k) => [k, t(k)]), ['felicidade', r.felicidade || null]].filter(([, v]) => v != null));
         const capsula = {
             eventoId, versao: 2, edicao: '2026-2027', nome: r.nome.trim(), sobrenome: t('sobrenome') || '', foto: r.foto || null,
             desejos: r.desejos || [], pessoas: r.pessoas || [], perguntas, audioBase64: r.audio || null, mensagemPessoal: t('mensagemPessoal') || '',
             fotos: (r.fotos || []).map((f) => ({ img: f.img, legenda: (f.legenda || '').trim() })), musica: temResposta('musica') ? { nome: r.musica.nome.trim(), artista: (r.musica.artista || '').trim() } : null,
             recado: temResposta('recado') ? { para: (r.recado.para || '').trim(), texto: r.recado.texto.trim() } : null,
+            ...Mais.campos(r),
             textos: Object.fromEntries(PERGUNTAS.filter((q) => perguntas[q.chave] != null).map((q) => [q.chave, q.titulo])),
             dataCriacao: new Date().toISOString(), dataAbertura: evento.dataAbertura, liberada: false, aberta: false
         };
         try {
-            await banco.ref(`capsulas/${id}`).set(capsula);
-            // só dá por lacrada depois de ler de volta
-            const volta = (await banco.ref(`capsulas/${id}/dataAbertura`).once('value')).val();
-            if (volta !== evento.dataAbertura) throw new Error('não conferiu');
-        } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Tentar de novo'; avisar('Não consegui guardar. Suas respostas continuam neste celular. Confira a internet e tente de novo.'); return; }
-        clearTimeout(espera); await rascunho('apagar'); pronto(id, capsula); pintarPrazo();
+            await Mais.lacrar({ banco, r, capsula, evento, chave: eventoId, semVideo, progresso: (p) => { b.textContent = p == null ? 'Lacrando...' : navigator.onLine === false ? 'Sem internet, esperando...' : `Enviando o vídeo: ${Math.round(p * 100)}%`; } });
+        } catch (e) {
+            console.error(e); await rascunho('gravar', { r, atual, chave: 'conferir' }); b.disabled = false; b.textContent = 'Tentar de novo';
+            avisar(e.video ? 'O vídeo não terminou de ir. Ele e as respostas continuam neste celular. Chegue perto de um Wi-Fi e tente de novo.' : 'Não consegui guardar. Suas respostas continuam neste celular. Confira a internet e tente de novo.');
+            if (e.video && !$('semVideo')) $('cartao').append(el('button', { type: 'button', id: 'semVideo', classe: 'pular', aoTocar: () => lacrar(b, true) }, 'Lacrar sem o vídeo'));
+            return;
+        }
+        clearTimeout(espera); await Promise.all([rascunho('apagar'), Mais.apagar(eventoId)]); pronto(id, capsula); pintarPrazo();
     }
     function pronto(id, c) {
         const link = new URL(`capsula.html?id=${id}`, location.href).href, dias = Math.ceil((Date.parse(evento.dataAbertura) - Date.now()) / 864e5), nome = c.nome.split(/\s+/)[0];
         atual = PERGUNTAS.length; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
         const copiar = botao('Copiar o link', async () => { try { await navigator.clipboard.writeText(link); copiar.textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link); } }, 'vazado largo');
-        $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/lata.jpg', alt: 'A lata fechada com fita', style: 'height:clamp(200px,38dvh,340px);object-position:50% 62%' }), el('h1', {}, `Lacrada, ${nome}!`), el('p', {}, `Faltam ${dias} dias. Guarde este link: é por ele que você abre a sua em ${T.formatarDataHora(evento.dataAbertura)}.`),
+        $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/lata.jpg', alt: 'A lata fechada com fita', style: 'height:clamp(200px,38dvh,340px);object-position:50% 62%' }), el('h1', {}, `Lacrada, ${nome}!`), el('p', {}, `${dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}. Guarde este link: é por ele que você abre a sua em ${T.formatarDataHora(evento.dataAbertura)}.`),
             botao('Mandar o link para mim no WhatsApp', () => open(`https://wa.me/?text=${encodeURIComponent(`Minha Cápsula do Tempo de 2026 para 2027. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília: ${link}`)}`, '_blank', 'noopener'), 'largo'), copiar, el('p', { classe: 'endereco' }, link),
+            ...(window.CAPSULA_TESTE ? [botao('Teste: ver como abre em 2027', () => { location.href = link + CAPSULA_TESTE.sufixo; }, 'claro largo')] : []),
             botao('Imagem para os Stories', (e) => historia(e.currentTarget, nome), 'vazado largo'), botao('Fazer a de outra pessoa', () => { r = {}; ir(0); }, 'vazado largo'));
     }
     /** Imagem "lacrei a minha": sem respostas e sem o link da cápsula. */
@@ -290,11 +309,11 @@ audio { width: 100%; }
     }
     const buscarPrazo = async () => { try { prazo = Prazo.de((await banco.ref('eventos').once('value')).val(), eventoId); pintarPrazo(); } catch (e) { /* sem internet: segue com o que já sabe */ } };
     /** O que a pessoa escreveu, em texto, para ela não perder nada se o guardião lacrar antes. */
-    const escrito = () => [evento.nome, ...PERGUNTAS.filter((q) => q.chave && !['foto', 'fotos', 'audio'].includes(q.chave) && temResposta(q.chave)).map((q) => { const v = r[q.chave]; return `${q.titulo}\n${q.chave === 'musica' ? [v.nome, v.artista].filter(Boolean).join(', ') : q.chave === 'recado' ? [v.para && `Para ${v.para}:`, v.texto].filter(Boolean).join(' ') : Array.isArray(v) ? v.join(', ') : v}`; })].join('\n\n');
+    const escrito = () => [evento.nome, ...PERGUNTAS.filter((q) => q.chave && !['foto', 'fotos', 'audio', 'desenho', 'video'].includes(q.chave) && temResposta(q.chave)).map((q) => { const v = r[q.chave]; return `${q.titulo}\n${q.chave === 'musica' ? [v.nome, v.artista].filter(Boolean).join(', ') : q.chave === 'recado' ? [v.para && `Para ${v.para}:`, v.texto].filter(Boolean).join(' ') : Array.isArray(v) ? v.filter(Boolean).join(', ') : v}`; })].join('\n\n');
     function fechou() {
-        fechado = true; if (gravador) gravador.stop(); clearTimeout(espera); rascunho('gravar', { r, atual }); $('prazo').hidden = true; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
+        fechado = true; if (gravador) gravador.stop(); Mais.sair(); clearTimeout(espera); rascunho('gravar', { r, atual, chave: PERGUNTAS[atual] ? Mais.quem(PERGUNTAS[atual]) : null }); $('prazo').hidden = true; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
         const c = botao('Copiar o que escrevi', async () => { try { await navigator.clipboard.writeText(escrito()); c.textContent = 'Copiado'; } catch (e) { prompt('Copie:', escrito()); } }, 'largo');
-        $('cartao').replaceChildren(el('h1', {}, 'O guardião lacrou a lata'), el('p', {}, `A sua ainda não tinha sido lacrada, então ela ficou de fora de ${evento.nome}.`), el('p', {}, 'Nada do que você fez se perdeu: textos, fotos e voz continuam guardados neste celular. Fale com quem organizou.'), c);
+        $('cartao').replaceChildren(el('h1', {}, 'O guardião lacrou a lata'), el('p', {}, `A sua ainda não tinha sido lacrada, então ela ficou de fora de ${evento.nome}.`), el('p', {}, 'Nada do que você fez se perdeu: textos, fotos, voz e vídeo continuam guardados neste celular. Fale com quem organizou.'), c);
     }
     const parar = (t, m) => { $('cartao').replaceChildren(el('h2', {}, t), el('p', {}, m)); };
     (async () => {
@@ -304,7 +323,7 @@ audio { width: 100%; }
         if (!evento) { parar('Não achei este Natal', 'Confira o link com quem organizou.'); return; }
         if (evento.arquivado && !T.jaChegou(evento.dataAbertura)) { const g = await rascunho('ler'); if ((g?.r?.nome || '').trim()) { r = g.r; atual = g.atual; fechou(); return; } }
         if (evento.arquivado || T.jaChegou(evento.dataAbertura)) { parar('Esta edição já foi lacrada', `A abertura é em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Use o link pessoal da sua cápsula.`); return; }
-        const g = await rascunho('ler'); if (g?.r) { r = g.r; r.parada = g.atual; }
+        const g = await rascunho('ler'); if (g?.r) { r = g.r; r.parada = Math.max(0, PERGUNTAS.findIndex((q) => Mais.quem(q) === (g.chave !== undefined ? g.chave : Mais.ANTIGAS[g.atual]))); }
         pintar();
         await buscarPrazo(); setInterval(pintarPrazo, 1000); setInterval(buscarPrazo, 30000);
         // Se o guardião lacrar no meio de um envio, espera o envio terminar: ou a cápsula entrou, ou a pessoa vê o aviso.

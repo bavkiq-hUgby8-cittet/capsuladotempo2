@@ -1,0 +1,34 @@
+/* Vídeo selfie, desenho, escolhas e preços: formulário e abertura. */
+.selfie { display: grid; gap: 14px; justify-items: center; }
+.selfie > .botao, .selfie > .dupla { width: 100%; }
+.selfie .meio { text-align: center; }
+.moldura { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 0 0 6px #fbf8f1, 0 18px 40px rgba(0,0,0,.45); }
+.moldura video { display: block; width: auto; max-width: 100%; min-width: 200px; min-height: 180px; max-height: min(50dvh, 560px); object-fit: contain; background: #000; }
+.filmando #passos, .filmando .pular:not(.selfie .pular) { display: none; } .filmando .moldura .espelho { max-height: min(54dvh, 600px); }
+.moldura .disparo { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; }
+.moldura .espelho { transform: scaleX(-1); }
+.moldura .contagem { position: absolute; inset: 0; display: grid; place-items: center; font: 400 7rem/1 var(--titulo); color: #fff; text-shadow: 0 4px 24px #000; background: rgba(0,0,0,.25); }
+.moldura .contagem[hidden] { display: none; }
+.moldura .falta { position: absolute; right: 12px; top: 12px; padding: 4px 12px; border-radius: 99px; background: rgba(0,0,0,.62); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.disparo { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--vela, #f2bf62) calc(var(--p, 0) * 360deg), rgba(0,0,0,.45) 0); }
+.disparo i { width: 62px; height: 62px; border-radius: 50%; background: #d5311f; box-shadow: 0 0 0 4px #fff; transition: border-radius .2s, transform .2s; }
+.disparo.on i { border-radius: 16px; transform: scale(.62); }
+.disparo:disabled { opacity: .5; }
+.selfie input[type=range] { width: 100%; height: 44px; accent-color: var(--vela, #f2bf62); }
+.andamento { width: 100%; max-width: 360px; height: 10px; border-radius: 5px; background: rgba(248,241,227,.2); overflow: hidden; }
+.andamento i { display: block; height: 100%; width: 0; background: var(--vela, #f2bf62); transition: width .15s linear; }
+.quadro-dedo { width: 100%; aspect-ratio: 3/2; border-radius: 6px; background: #fbf8f1; touch-action: none; cursor: crosshair; box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+.barra-dedo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .barra-dedo .botao { flex: 1; padding-inline: 12px; }
+.tintas { display: flex; gap: 8px; width: 100%; } .tintas button { width: 48px; height: 48px; border-radius: 50%; background: var(--k); box-shadow: inset 0 0 0 2px rgba(248,241,227,.5); } .tintas button[aria-pressed=true] { box-shadow: 0 0 0 4px var(--vela, #f2bf62); }
+.duelos { display: grid; gap: 10px; } .duelos [role=group] { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.duelos button { min-height: 58px; border-radius: 14px; padding: 8px 12px; background: var(--mata, #16332a); color: var(--claro, #f8f1e3); box-shadow: inset 0 0 0 2px rgba(248,241,227,.28); font-weight: 700; font-size: 1.05rem; }
+.duelos button[aria-pressed=true] { background: var(--vela, #f2bf62); color: #20160a; box-shadow: none; }
+.duelos.rever button.antes:not([aria-pressed=true]) { box-shadow: inset 0 0 0 3px var(--vela, #f2bf62); }
+.duelos small { display: block; min-height: 1.5em; font-size: .98rem; margin: 5px 0 2px; }
+.preco { grid-template-columns: auto 1fr; align-items: center; } .preco label { grid-column: 1 / -1; } .preco span { font-weight: 700; font-size: 1.2rem; }
+.preco-antigo { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(248,241,227,.25); font-size: 1.1rem; } .preco-antigo b { font: 400 1.7rem/1 var(--titulo); white-space: nowrap; }
+.preco-antigo + p { margin-top: 18px; }
+.instantanea.dedo { background: #fbf8f1; padding: 12px 12px 6px; width: min(88vw, 440px); margin: 10px auto 20px; rotate: -1.4deg; } .instantanea.dedo img { width: 100%; display: block; }
+.tocar-video { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 96px; height: 96px; border-radius: 50%; background: var(--fita, #a32c40); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 26px rgba(0,0,0,.5); } .tocar-video[hidden] { display: none; } .tocar-video svg { width: 44px; height: 44px; }
+.cap .moldura, .r .moldura { margin-bottom: 18px; } .cap .moldura ~ .sub, .cap .moldura ~ .botao { text-align: center; } .cap .moldura ~ .botao, .r .moldura ~ .botao { width: 100%; margin-top: 12px; }
+.sub + .duelos { margin-top: 14px; }
