@@ -234,6 +234,7 @@ html.festa #convite b, html.festa #convidar h2 { font-family: 'Titan One', sans-
     async function alvoDoConvite(denovo) {
         const eventos = Object.fromEntries(Object.entries(await ler('eventos') || {}).map(([k, e]) => [k, T.comHorario(e, k)]));
         const e = aceita(eventos[eventoId]) ? { ...eventos[eventoId], id: eventoId } : proximaEdicao(eventos, eventoId, agora());
+        if (e && e.id !== eventoId && !(e.dataAbertura > evento.dataAbertura)) return null; // grupo repetido com o mesmo nome não é a próxima edição
         return e ? { ...e, link: new URL(`fazer.html?evento=${encodeURIComponent(e.id)}`, location.href).href } : null;
     }
     let noConvite = '';
