@@ -134,7 +134,7 @@ html.convida:has(#janela[open]) #convite, html.convida:has(#destaque.ver) #convi
 #convite span { display: block; font-weight: 700; font-size: clamp(.86rem, 1.05vw, 1.4rem); line-height: 1.2; margin-top: .6vw; }
 #conviteQr img, #conviteQr canvas, #convidarQr img, #convidarQr canvas { width: 100%; height: auto; image-rendering: pixelated; }
 html.convida #mural { padding-right: calc(clamp(190px, 17vw, 400px) + 4.6vw); }
-#convidar { display: flex; align-items: center; justify-content: center; gap: 5vw; }
+#convidar { flex-direction: row; align-items: center; justify-content: center; gap: 5vw; }
 #convidarQr { flex: none; width: min(64vh, 40vw); padding: 3vh; border-radius: 3vh; background: #fff; }
 #convidar h2 { font-size: clamp(2rem, 5vw, 6rem); line-height: 1.05; text-align: left; max-width: 9em; margin-bottom: 3vh; }
 #convidar p { font-size: clamp(1.2rem, 2.2vw, 2.7rem); line-height: 1.35; max-width: 18em; }
@@ -229,11 +229,11 @@ html.festa #convite b, html.festa #convidar h2 { font-family: 'Titan One', sans-
             if (s.val() && !p.aberta) { p.aberta = true; if (muralAberto) { fila.push(p); proximo(); } }
         }));
     }
-    /* ---------- convite para quem ainda não fez: a próxima edição ou, sem ela, esta mesma enquanto recebe ---------- */
+    /* ---------- convite para quem ainda não fez: esta mesma, enquanto recebe, ou a próxima edição ---------- */
     const aceita = (e) => !!e && !e.arquivado && Date.parse(e.dataAbertura) > agora();
     async function alvoDoConvite(denovo) {
         const eventos = Object.fromEntries(Object.entries(await ler('eventos') || {}).map(([k, e]) => [k, T.comHorario(e, k)]));
-        const e = proximaEdicao(eventos, eventoId, agora()) || (aceita(eventos[eventoId]) ? { ...eventos[eventoId], id: eventoId } : null);
+        const e = aceita(eventos[eventoId]) ? { ...eventos[eventoId], id: eventoId } : proximaEdicao(eventos, eventoId, agora());
         return e ? { ...e, link: new URL(`fazer.html?evento=${encodeURIComponent(e.id)}`, location.href).href } : null;
     }
     let noConvite = '';
