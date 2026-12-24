@@ -9,14 +9,17 @@
     <title>Entregar as cápsulas</title>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="comum.js?v=30"></script>
-    <script src="site.js?v=30"></script>
-    <script src="midia.js?v=30"></script>
-    <link rel="stylesheet" href="visual.css?v=30">
+    <script src="comum.js?v=31"></script>
+    <script src="site.js?v=31"></script>
+    <script src="midia.js?v=31"></script>
+    <link rel="stylesheet" href="visual.css?v=31">
     <style>
         .telao { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; } .telao .botao { padding-inline: 10px; }
         .topo { min-height: 34vh; display: grid; align-items: end; padding: 24px 20px 18px; background: linear-gradient(rgba(8,18,13,.1), var(--noite) 96%), url(img/cartas.jpg) 50% 34%/cover; }
         html.festa .topo { background: linear-gradient(transparent 10%, var(--noite) 96%), url(img/f-festa.jpg) 50% 45%/cover; }
+        html.turma .topo { background: linear-gradient(transparent 10%, var(--noite) 96%), url(img/t-festa.jpg) 50% 45%/cover; }
+        .fazer { background: var(--mata); border-radius: 14px; padding: 16px; margin-bottom: 18px; } .fazer h2 { font-size: 1.3rem; margin-bottom: 4px; } .fazer p { color: var(--suave); margin-bottom: 12px; }
+        .nova { margin-top: 26px; }
         .topo > div, main { width: 100%; max-width: 680px; margin: 0 auto; }
         .topo h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); }
         main { padding: 14px 20px calc(60px + env(safe-area-inset-bottom)); }
@@ -61,7 +64,9 @@
         <select id="evento"></select>
         <p class="quando" id="quando"></p>
         <div class="telao"><a class="botao vazado" id="tv" href="tv.html">Abrir o telão</a><button class="botao vazado" id="tvLink" type="button">Copiar telão</button></div>
+        <section class="fazer" id="fazer" hidden><h2>Para quem ainda vai fazer</h2><p>Um link só, igual para a turma toda. Cada pessoa escreve a sua até a data de abrir.</p><div class="botoes" id="fazerBotoes"></div></section>
         <ul id="lista"></ul>
+        <a class="botao vazado largo nova" href="criar.html">Criar cápsula para outra turma</a>
     </section>
     <p class="aviso" id="aviso" role="status" hidden></p>
 </main>
@@ -107,19 +112,24 @@
             return;
         }
         const comGente = Object.entries(eventos)
-            .filter(([id]) => pessoas.some((p) => p.eventoId === id))
+            .filter(([id, e]) => pessoas.some((p) => p.eventoId === id) || aberto(e))
             .sort((a, b) => a[1].dataAbertura < b[1].dataAbertura ? -1 : 1);
         if (!comGente.length) { avisar('Nenhuma cápsula ainda.'); return; }
         $('evento').replaceChildren(...comGente.map(([id, e]) => new Option(e.nome, id)));
         // Começa no próximo a abrir (até dois dias depois da festa ele ainda é o da vez).
         const daVez = comGente.find(([, e]) => Date.parse(e.dataAbertura) > Date.now() - 1728e5) || comGente[comGente.length - 1];
-        $('evento').value = daVez[0];
+        const pedido = new URLSearchParams(location.search).get('evento');
+        $('evento').value = comGente.some(([id]) => id === pedido) ? pedido : daVez[0];
         $('aviso').hidden = true;
         $('painel').hidden = false;
         mostrar();
     }
 
-    const linkDe = (p) => new URL(`capsula.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+    /** Ainda recebe cápsulas novas. */
+    const aberto = (e) => !e.arquivado && Date.parse(e.dataAbertura) > Date.now();
+    // Na turma, os links passam por abrir.html e fazer.html: a prévia no WhatsApp sai sem Natal.
+    const linkDe = (p) => new URL(`${ehNatal(eventos[p.eventoId]) ? 'capsula' : 'abrir'}.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+    const linkFazer = (id) => new URL(`${ehNatal(eventos[id]) ? 'jogador' : 'fazer'}.html?evento=${encodeURIComponent(id)}`, location.href).href;
 
     function mostrar() {
         const evento = eventos[$('evento').value];
@@ -132,6 +142,14 @@
             'Pode mandar o link antes: ele mostra a contagem até a hora.';
         $('tv').href = `tv.html?evento=${encodeURIComponent($('evento').value)}${window.bancoCapsula ? CAPSULA_TESTE.sufixo : ''}`;
         $('lista').replaceChildren(...lista.map((p) => linhaDe(p, evento)));
+        $('fazer').hidden = !aberto(evento);
+        if (aberto(evento)) {
+            const link = linkFazer($('evento').value);
+            $('fazerBotoes').replaceChildren(
+                botao('WhatsApp', 'zap', 'Mandar no WhatsApp o link para fazer', () => window.open(`https://wa.me/?text=${encodeURIComponent(`Bora fazer a nossa Cápsula do Tempo (${evento.nome})! Você escreve agora e ela só abre em ${CapsulaTempo.formatarDataHora(evento.dataAbertura)}, horário de Brasília: ${link}`)}`, '_blank', 'noopener')),
+                botao('Copiar', 'outro', 'Copiar o link para fazer', async () => { try { await navigator.clipboard.writeText(link); recado('Link copiado'); } catch { prompt('Copie o link:', link); } }),
+                botao('QR', 'outro', 'Mostrar o QR Code para fazer', () => { $('qrNome').textContent = evento.nome; $('qr').replaceChildren(); new QRCode($('qr'), { text: link, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M }); $('janela').showModal(); }));
+        }
     }
 
     function linhaDe(p, evento) {

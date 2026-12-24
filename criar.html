@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="festa turma">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4a52">
+<meta name="robots" content="noindex">
+<title>Criar cápsula para uma turma</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=31">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="comum.js?v=31"></script>
+<script src="site.js?v=31"></script>
+<script src="midia.js?v=31"></script>
+<style>
+.topo { min-height: 36vh; display: grid; align-items: end; padding: 24px 20px 14px; background: linear-gradient(transparent 20%, var(--noite) 97%), url(img/t-larga.jpg) 78% 55%/cover; }
+.topo > div, main { width: 100%; max-width: 600px; margin: 0 auto; }
+.topo h1 { font-size: clamp(2rem, 8vw, 3.1rem); text-shadow: 0 2px 18px rgba(0,30,34,.7); }
+main { padding: 10px 20px calc(60px + env(safe-area-inset-bottom)); }
+form { display: grid; gap: 18px; }
+label, legend { display: block; font-weight: 700; margin-bottom: 6px; }
+input[type=text], input[type=password], input[type=date], input[type=time], select { width: 100%; min-height: 54px; border-radius: 14px; border: 2px solid rgba(255,250,240,.45); background: var(--mata); padding: 10px 16px; color-scheme: dark; }
+.dupla { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; }
+fieldset { border: 0; padding: 0; }
+.tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tipos label { position: relative; min-height: 54px; display: grid; place-items: center; text-align: center; margin: 0; padding: 8px 10px; border-radius: 14px; box-shadow: inset 0 0 0 2px rgba(255,250,240,.45); cursor: pointer; }
+.tipos input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.tipos label:has(:checked) { background: var(--vela); color: #2a2205; box-shadow: none; }
+.tipos label:focus-within { outline: 3px solid #fff; outline-offset: 3px; }
+.nota { color: var(--suave); } .nota.pequena { font-size: .98rem; margin-top: 6px; }
+.erro { color: #ffd0c8; font-weight: 700; }
+#pronto { display: grid; gap: 14px; }
+#pronto h2 { font-size: 1.9rem; }
+.endereco { overflow-wrap: anywhere; background: var(--mata); padding: 14px; border-radius: 12px; font-size: .98rem; }
+#qr { background: #fff; padding: 16px; border-radius: 14px; justify-self: center; }
+</style>
+</head>
+<body>
+<header class="topo"><div><h1>Uma lata nova para a turma</h1></div></header>
+<main>
+    <form id="porta" hidden>
+        <div><label for="senha">Senha do guardião</label><input id="senha" type="password" autocomplete="current-password"></div>
+        <button class="botao largo" type="submit">Entrar</button>
+    </form>
+    <form id="ficha" hidden>
+        <div><label for="nome">Nome da turma</label><input id="nome" type="text" maxlength="60" required placeholder="Ex.: Acqua Bella 2027"><p class="nota pequena">Aparece na capa de cada cápsula e no telão.</p></div>
+        <div class="dupla"><div><label for="dia">Dia de abrir</label><input id="dia" type="date" required></div><div><label for="hora">Hora</label><input id="hora" type="time" value="12:00" required></div></div>
+        <fieldset><legend>Visual</legend><div class="tipos"><label><input type="radio" name="tema" value="turma" checked>Qualquer turma</label><label><input type="radio" name="tema" value="natal">Natal em família</label></div></fieldset>
+        <div id="caixaAnterior" hidden><label for="anterior">É a continuação de alguma?</label><select id="anterior"></select><p class="nota pequena">Quem abrir a antiga recebe no fim o convite para esta.</p></div>
+        <p class="nota" id="resumo"></p>
+        <button class="botao largo" type="submit" id="criar">Criar a cápsula</button>
+    </form>
+    <section id="pronto" hidden>
+        <h2 id="prontoTitulo"></h2>
+        <p id="prontoTexto"></p>
+        <button class="botao largo" type="button" id="zap">Mandar para a turma no WhatsApp</button>
+        <button class="botao vazado largo" type="button" id="copiar">Copiar o link</button>
+        <p class="endereco" id="endereco"></p>
+        <div id="qr"></div>
+        <p class="nota">Conforme a turma for lacrando, os links de cada pessoa aparecem na lista.</p>
+        <a class="botao vazado largo" id="irLista">Abrir a lista da turma</a>
+        <a class="botao vazado largo" id="irTelao">Abrir o telão</a>
+    </section>
+    <p id="aviso" class="erro" role="alert"></p>
+</main>
+<script>
+    const BANCO = 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com';
+    const SENHA_HASH = '6c15e05d827338688001f2d44dd0284eacf55fe612251824b2dbdf1ade106928';
+    const $ = (id) => document.getElementById(id), T = CapsulaTempo, teste = window.bancoCapsula;
+    const avisar = (t) => { $('aviso').textContent = t; };
+    let link = '';
+
+    async function ler(caminho) {
+        if (teste) return (await teste.ref(caminho).once('value')).val();
+        const r = await fetch(`${BANCO}/${caminho}.json`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
+        return r.json();
+    }
+    async function gravar(caminho, valor) {
+        if (teste) return teste.ref(caminho).set(valor);
+        const r = await fetch(`${BANCO}/${caminho}.json`, { method: 'PUT', body: JSON.stringify(valor) });
+        if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
+    }
+    /** O horário de Brasília é UTC-3 o ano inteiro. */
+    const quando = () => { const q = Date.parse(`${$('dia').value}T${$('hora').value || '12:00'}:00-03:00`); return Number.isFinite(q) ? new Date(q).toISOString() : null; };
+    function resumo() {
+        const q = quando();
+        $('resumo').textContent = q && $('nome').value.trim() ? `${$('nome').value.trim()} abre em ${T.formatarDataHora(q)}, horário de Brasília. Confira bem: depois de criada, o nome e a data não mudam por aqui.` : '';
+    }
+    async function entrar() {
+        $('porta').hidden = true; $('ficha').hidden = false; avisar('');
+        $('dia').min = T.dataInputBrasilia(new Date(Date.now() + 864e5));
+        try {
+            const eventos = Object.entries(await ler('eventos') || {}).filter(([, e]) => !ehNatal(e) && e.arquivado).sort((a, b) => (a[1].nome || '').localeCompare(b[1].nome || '', 'pt-BR'));
+            if (eventos.length) { $('anterior').replaceChildren(new Option('Não, é uma turma nova', ''), ...eventos.map(([id, e]) => new Option(e.nome, id))); $('caixaAnterior').hidden = false; }
+        } catch (e) { console.error(e); }
+        $('nome').focus({ preventScroll: true });
+    }
+    $('ficha').addEventListener('input', resumo);
+    $('ficha').addEventListener('change', () => { $('caixaAnterior').hidden = !$('anterior').options.length || document.querySelector('[name=tema]:checked').value !== 'turma'; });
+    $('ficha').addEventListener('submit', async (e) => {
+        e.preventDefault(); avisar('');
+        const nome = $('nome').value.trim().replace(/\s+/g, ' '), dataAbertura = quando(), tema = document.querySelector('[name=tema]:checked').value;
+        if (!nome) { avisar('Escreva o nome da turma.'); $('nome').focus(); return; }
+        if (!dataAbertura || Date.parse(dataAbertura) < Date.now() + 36e5) { avisar('Escolha um dia e uma hora que ainda não passaram.'); $('dia').focus(); return; }
+        const b = $('criar'); b.disabled = true; b.textContent = 'Criando...';
+        const id = `evt_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
+        const evento = { nome, dataCriacao: new Date().toISOString(), dataAbertura, arquivado: false, tema };
+        if (tema === 'turma' && $('anterior').value) evento.anterior = $('anterior').value;
+        try {
+            await gravar(`eventos/${id}`, evento);
+            // só dá por criada depois de ler de volta
+            if ((await ler(`eventos/${id}/dataAbertura`)) !== dataAbertura) throw new Error('não conferiu');
+        } catch (err) { console.error(err); b.disabled = false; b.textContent = 'Tentar de novo'; avisar('Não consegui criar. Confira a internet e tente de novo.'); return; }
+        link = new URL(`${tema === 'turma' ? 'fazer' : 'jogador'}.html?evento=${id}`, location.href).href;
+        $('ficha').hidden = true; $('pronto').hidden = false; scrollTo(0, 0);
+        $('prontoTitulo').textContent = `${nome} está criada!`;
+        $('prontoTexto').textContent = `Mande este link para a turma. Cada pessoa faz a sua, e todas abrem em ${T.formatarDataHora(dataAbertura)}, horário de Brasília.`;
+        $('endereco').textContent = link;
+        new QRCode($('qr'), { text: link, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        $('zap').onclick = () => open(`https://wa.me/?text=${encodeURIComponent(`Bora fazer a nossa Cápsula do Tempo (${nome})! Você escreve agora e ela só abre em ${T.formatarDataHora(dataAbertura)}, horário de Brasília: ${link}`)}`, '_blank', 'noopener');
+        $('irLista').href = `entrega.html?evento=${id}`; $('irTelao').href = `tv.html?evento=${id}`;
+    });
+    $('copiar').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); $('copiar').textContent = 'Link copiado'; } catch { prompt('Copie o link:', link); } });
+    $('porta').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode($('senha').value.trim().toLowerCase())))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        $('senha').value = '';
+        if (hash !== SENHA_HASH) { avisar('Senha incorreta. Tente de novo.'); return; }
+        sessionStorage.setItem('capsula_guardiao', 'ok');
+        entrar();
+    });
+    if (teste || sessionStorage.getItem('capsula_guardiao') === 'ok') entrar(); else $('porta').hidden = false;
+</script>
+</body>
+</html>

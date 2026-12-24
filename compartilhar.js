@@ -90,9 +90,10 @@ window.Cartaz = (function () {
         const carta = (d.cap.mensagemPessoal || '').trim().replace(/\s+/g, ' ');
         if (quer('carta') && carta) { const curta = carta.length > 150 ? `${carta.slice(0, 150).replace(/\s\S*$/, '')}...` : carta;
             c.push([5, (t) => { fundo('#123c5a'); escreve('Um pedaço da minha carta', 330, 54, '#ffd23f', t * 2, { maxLinhas: 2 }); x.save(); x.globalAlpha = lim((t - .5) * 2); x.fillStyle = '#fff3d6'; x.fillRect(50, 450, 620, 520); x.restore(); escreve(curta, 710, 48, '#23305c', (t - .7) * 2, { max: 540, corpo: (n) => `${n}px Kalam, cursive`, entre: 1.3, maxLinhas: 7 }); }]); }
+        const fecho = fechoDe(d);
         c.push([3.6, (t) => {
             fundo('#06343a'); if (imgs.fogos) cobrir(imgs.fogos, 0, 0, L, A, 1.02 + t * .02, .5, .3); const g = x.createLinearGradient(0, 330, 0, 760); g.addColorStop(0, 'rgba(6,52,58,0)'); g.addColorStop(1, 'rgba(6,52,58,.97)'); x.fillStyle = g; x.fillRect(0, 330, L, A); confete(t, 1);
-            escreve('Agora é a vez da cápsula', 740, 52, '#fffaf0', t * 2); escreve('2026 para 2027', 840, 92, '#ffd23f', (t - .5) * 2, { max: 660 }); escreve('Escreva a sua neste Natal e abra no próximo.', 985, 44, '#fffaf0', (t - 1) * 2, { maxLinhas: 2 });
+            escreve(fecho[0], 740, 52, '#fffaf0', t * 2); escreve(fecho[1], 840, 92, '#ffd23f', (t - .5) * 2, { max: 660, maxLinhas: 2 }); escreve(TEMA === 'turma' ? fecho[2] : 'Escreva a sua neste Natal e abra no próximo.', 985, 44, '#fffaf0', (t - 1) * 2, { maxLinhas: 2 });
         }]);
         cenas = c; total = c.reduce((s, [n]) => s + n, 0);
     }
@@ -102,6 +103,12 @@ window.Cartaz = (function () {
         x.globalAlpha = 1; cenas[i][1](t);
         if (i && t < .16) { x.fillStyle = `rgba(255,250,240,${(.16 - t) * 4})`; x.fillRect(0, 0, L, A); }
     }
+    /** As três linhas do fim do filme. Na turma, o nome dela, ou a próxima cápsula se já existir. */
+    function fechoDe(d) {
+        if (TEMA !== 'turma') return ['Agora é a vez da cápsula', '2026 para 2027', 'Escreva a sua neste Natal'];
+        const p = window.CAPSULA_PROXIMA;
+        return p ? ['Agora é a vez da próxima', p.nome, `Abre em ${CapsulaTempo.formatarData(p.dataAbertura)}`] : ['Aberta com a turma', d.evento?.nome || 'Cápsula do Tempo', 'O que você guardaria na sua?'];
+    }
     const quer = (n) => !!janela.querySelector(`[name=${n}]`)?.checked;
     /** Refaz o filme com o que está marcado. Tenta o palco 3D; se o aparelho não der conta, usa o desenho em camadas. */
     function roteiro() {
@@ -109,7 +116,7 @@ window.Cartaz = (function () {
         motor = null;
         if (window.THREE && window.Palco3D && !Palco3D.falhou) {
             try {
-                motor = Palco3D.montar({ foto: quer('foto') ? retrato : arteDela, dela: dela && quer('foto'), nome: d.nome, ano: d.ano, palavra: quer('palavra') ? (p.palavra || '').trim() : '', desejos: quer('desejos') ? d.cap.desejos : null, pessoas: quer('pessoas') ? d.cap.pessoas : null,
+                motor = Palco3D.montar({ fecho: fechoDe(d), baloes: TEMA === 'turma', foto: quer('foto') ? retrato : arteDela, dela: dela && quer('foto'), nome: d.nome, ano: d.ano, palavra: quer('palavra') ? (p.palavra || '').trim() : '', desejos: quer('desejos') ? d.cap.desejos : null, pessoas: quer('pessoas') ? d.cap.pessoas : null,
                     carta: quer('carta') && carta ? (carta.length > 150 ? `${carta.slice(0, 150).replace(/\s\S*$/, '')}...` : carta) : '' });
                 total = motor.total; melhorFoto = motor.melhor;
                 motor.pintar(.01);
@@ -120,6 +127,7 @@ window.Cartaz = (function () {
         if (!motor) x = nova.getContext('2d');
         if (nova !== tela) { tela = nova; tela.setAttribute('role', 'img'); tela.setAttribute('aria-label', 'Prévia do seu vídeo'); janela.querySelector('.previa').replaceChildren(tela); }
     }
+    const imagemLata = () => (TEMA === 'turma' ? 'img/t-lata.jpg' : 'img/f-lata.jpg');
     let tela2d = null, dela = false, arteDela = null, ultimo = 0;
     function rodar(agora) {
         quadro = requestAnimationFrame(rodar);
@@ -214,18 +222,18 @@ window.Cartaz = (function () {
             <button class="botao largo principal fazendo" type="button" disabled><span>Preparando seu vídeo</span></button><p class="aviso" role="status"></p>
             <details><summary>Escolher o que aparece</summary><fieldset><legend class="so-leitor">O que aparece no vídeo</legend>${op.filter((o) => o[2]).map(([n, r, , m]) => `<label><input type="checkbox" name="${n}" ${m ? 'checked' : ''}> ${r}</label>`).join('')}</fieldset>
             <label class="linkado trocar"><span>Usar outra foto</span><input type="file" accept="image/*"></label></details>
-            <div class="miudos"><button class="linkado guardar" type="button">Salvar no celular</button><button class="linkado so-imagem" type="button">Só a imagem</button>${window.CAPSULA_CONVITE ? '<button class="linkado convite" type="button">Copiar convite de 2027</button>' : ''}</div>`;
+            <div class="miudos"><button class="linkado guardar" type="button">Salvar no celular</button><button class="linkado so-imagem" type="button">Só a imagem</button>${window.CAPSULA_CONVITE ? `<button class="linkado convite" type="button">${window.CAPSULA_PROXIMA ? 'Copiar convite' : 'Copiar convite de 2027'}</button>` : ''}</div>`;
         tela = null;
         const refazer = () => { repetiu = false; roteiro(); return gravar(false).catch((e) => { console.error(e); gravando = null; estado('refazer'); }); };
         janela.querySelectorAll('fieldset input').forEach((i) => i.addEventListener('change', refazer));
         janela.querySelector('.principal').addEventListener('click', () => pronto ? mandar(pronto) : refazer());
         janela.querySelector('.guardar').addEventListener('click', () => pronto ? salvar(pronto) : aviso('Só mais um pouquinho, o vídeo está ficando pronto.'));
         janela.querySelector('.so-imagem').addEventListener('click', async () => { if (gravando) { aviso('Espere o vídeo terminar e toque de novo.'); return; } const f = await congelar(); if (f) mandar(f); });
-        janela.querySelector('.convite')?.addEventListener('click', async (e) => { const l = new URL(CAPSULA_CONVITE, location.href).href, b = e.currentTarget; try { await navigator.clipboard.writeText(`Faça a sua cápsula do tempo de 2026 para 2027. Ela abre no Natal que vem: ${l}`); b.textContent = 'Convite copiado'; } catch (err) { prompt('Copie o convite:', l); } });
+        janela.querySelector('.convite')?.addEventListener('click', async (e) => { const l = new URL(CAPSULA_CONVITE, location.href).href, b = e.currentTarget; try { await navigator.clipboard.writeText(window.CAPSULA_PROXIMA ? `Faça a sua cápsula do tempo: ${CAPSULA_PROXIMA.nome}. Ela abre em ${CapsulaTempo.formatarData(CAPSULA_PROXIMA.dataAbertura)}: ${l}` : `Faça a sua cápsula do tempo de 2026 para 2027. Ela abre no Natal que vem: ${l}`); b.textContent = 'Convite copiado'; } catch (err) { prompt('Copie o convite:', l); } });
         janela.querySelector('input[type=file]').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; const im = await imagem(URL.createObjectURL(f)); if (!im) { aviso('Não consegui abrir essa foto.'); return; } retrato = im; dela = true; janela.querySelector('[name=foto]').checked = true; refazer(); aviso('A foto trocou só no vídeo. A cápsula não muda.'); });
         const esta = janela;
         (async () => {
-            const [lata, saude, amor, fogos, foto] = await Promise.all([...['img/f-lata.jpg', 'img/fa-saude.jpg', 'img/fa-amor.jpg', 'img/f-fogos.jpg'].map((u) => imagem(u)), buscarFoto(d.foto), trazer(), document.fonts?.load?.("40px 'Titan One'"), document.fonts?.load?.('700 40px Kalam'), document.fonts?.load?.('400 40px Kalam')]);
+            const [lata, saude, amor, fogos, foto] = await Promise.all([...[imagemLata(), 'img/fa-saude.jpg', 'img/fa-amor.jpg', 'img/f-fogos.jpg'].map((u) => imagem(u)), buscarFoto(d.foto), trazer(), document.fonts?.load?.("40px 'Titan One'"), document.fonts?.load?.('700 40px Kalam'), document.fonts?.load?.('400 40px Kalam')]);
             if (janela !== esta) return;
             imgs = { lata, saude, amor, fogos }; arteDela = await imagem(arteDe(d.cap.id || d.nome)); retrato = foto || arteDela; dela = !!foto && d.temFoto;
             if (!foto || !d.temFoto) aviso('Quer a sua foto no vídeo? Toque em Escolher o que aparece.');

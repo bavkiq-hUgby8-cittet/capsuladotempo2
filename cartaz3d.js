@@ -106,6 +106,9 @@ window.Palco3D = (function () {
     const estrela = () => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .13 : .29, a = i * Math.PI / 5 + Math.PI / 2; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return chapa(s, .06, .03); };
     function presente(c1, c2) { const g = new THREE.Group(), m = lustro(c1), f = lustro(c2); g.add(malha(new THREE.BoxGeometry(.5, .5, .5), m), malha(new THREE.BoxGeometry(.52, .52, .11), f), malha(new THREE.BoxGeometry(.11, .52, .52), f)); [-1, 1].forEach((s) => { const a = malha(new THREE.TorusGeometry(.1, .032, 10, 24), f, s * .1, .31, 0); a.rotation.z = s * .6; g.add(a); }); return g; }
 
+    /** Balão de festa: no lugar das bolas brilhantes quando a cápsula não é de Natal. */
+    function balao(cor, r) { const g = new THREE.Group(), m = lustro(cor), b = malha(new THREE.SphereGeometry(r, 40, 28), m); b.scale.set(1, 1.2, 1); const n = malha(new THREE.ConeGeometry(r * .17, r * .2, 16), m, 0, -r * 1.25, 0), f = malha(new THREE.CylinderGeometry(.008, .008, r * 2.2, 6), massa('#fff3d6'), 0, -r * 2.4, 0); g.add(b, n, f); return g; }
+
     /** Monta o filme. o = { foto, nome, ano, palavra, desejos, pessoas, carta }; o que vier vazio não aparece. */
     function montar(o) {
         preparar();
@@ -136,10 +139,11 @@ window.Palco3D = (function () {
         const N = 150, conf = new THREE.InstancedMesh(new THREE.BoxGeometry(.085, .05, .008), new THREE.MeshStandardMaterial({ roughness: .3, metalness: .1, side: THREE.DoubleSide }), N), cc = ['#ffd23f', '#ff5a3c', '#ff6fae', '#35dccb', '#fff6df', '#8be05e'];
         for (let i = 0; i < N; i++) conf.setColorAt(i, tinta(cc[i % 6])); conf.frustumCulled = false; cena.add(conf); const D = new THREE.Object3D();
         // objetos flutuando perto e longe da câmera
+        const bola = (cor, r, mt) => (o.baloes ? balao(cor, r) : malha(new THREE.SphereGeometry(r, 40, 28), lustro(cor, { metalness: mt })));
         const solto = [
-            [malha(new THREE.SphereGeometry(.3, 40, 28), lustro('#d5311f', { metalness: .55 })), -1.45, 1.9, .5], [malha(new THREE.SphereGeometry(.2, 32, 24), lustro('#ffcf3a', { metalness: .7 })), 1.45, 2.1, -.5],
+            [bola('#d5311f', .3, .55), -1.45, 1.9, .5], [bola('#ffcf3a', .2, .7), 1.45, 2.1, -.5],
             [malha(estrela(), lustro('#ffd23f', { metalness: .35 })), 1.5, -.9, .3], [presente('#e8407f', '#ffd23f'), -1.55, -1.5, -.3], [presente('#0f9f92', '#fff3d6'), 1.55, -2.2, .4], [malha(estrela(), lustro('#fff3d6')), -1.5, .3, -1.2],
-            [malha(new THREE.SphereGeometry(.42, 40, 28), lustro('#1fb5a6', { metalness: .5 })), -1.9, -2.6, 1.7], [malha(new THREE.SphereGeometry(.36, 40, 28), lustro('#ff6fae', { metalness: .5 })), 1.75, 2.5, 1.9]
+            [bola('#1fb5a6', .42, .5), -1.9, -2.6, 1.7], [bola('#ff6fae', .36, .5), 1.75, 2.5, 1.9]
         ].map(([m, x, y, z], i) => { m.d = { x, y, z, i }; cena.add(m); return m; });
 
         const lata = fazerLata(); cena.add(lata);
@@ -164,8 +168,9 @@ window.Palco3D = (function () {
             ls.forEach((v, i) => x.fillText(v, 512, 322 + (i - (ls.length - 1) / 2) * tam * 1.35));
             const g = new THREE.Group(); g.add(malha(chapa(retangulo(2.3, 1.44, .05), .03, .01), massa('#fff3d6'), 0, 0, -.04), malha(new THREE.PlaneGeometry(2.27, 1.42), new THREE.MeshBasicMaterial({ map: textura(c) }), 0, 0, .006)); texto(F.carta + .6, fimDe('carta') - .1, -1.05, g, .03);
         }
-        texto(F.convite + .3, total + 9, 2, letras('Agora é a vez da cápsula', { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 7 })); texto(F.convite + .7, total + 9, 1.42, letras('2026 para 2027', { cor: '#ffd23f', lado: '#02191c', larg: 2.44, alt: .56, linhas: 1, camadas: 12 }));
-        texto(F.convite + 1.3, total + 9, -1.95, letras('Escreva a sua neste Natal', { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 6 }));
+        const F3 = o.fecho || ['Agora é a vez da cápsula', '2026 para 2027', 'Escreva a sua neste Natal'];
+        texto(F.convite + .3, total + 9, 2, letras(F3[0], { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 7 })); texto(F.convite + .7, total + 9, 1.42, letras(F3[1], { cor: '#ffd23f', lado: '#02191c', larg: 2.44, alt: .56, linhas: 1, camadas: 12 }));
+        texto(F.convite + 1.3, total + 9, -1.95, letras(F3[2], { lado: '#02191c', larg: 2.26, alt: .32, linhas: 1, camadas: 6 }));
 
         // posições da moldura ao longo do filme: [tempo, x, y, z, giroX, giroY, giroZ, tamanho]
         const alto = [0, 1.32, 0, 0, 0, -.03, .62], chave = [[F.foto - .75, 0, -.5, -.2, -1.2, 0, 0, .12], [F.foto + .55, 0, .35, .5, .05, Math.PI * 4, .02, 1.04]];
@@ -186,7 +191,7 @@ window.Palco3D = (function () {
                 D.position.set(x, y, z); D.rotation.set(t * 3 + i, t * 2.1 + i * 2, i); D.updateMatrix(); conf.setMatrixAt(i, D.matrix);
             }
             conf.instanceMatrix.needsUpdate = true;
-            solto.forEach((m) => { const e = m.d, q = pulo((t - .15 - e.i * .09) * 1.6); m.position.set(e.x * (1 + (1 - q) * 1.6), e.y + Math.sin(t * .9 + e.i * 1.7) * .13, e.z); m.rotation.set(Math.sin(t * .7 + e.i) * .35, t * .55 + e.i, Math.sin(t * .5 + e.i * 2) * .3); m.scale.setScalar(Math.max(.001, q)); });
+            solto.forEach((m) => { const e = m.d, q = pulo((t - .15 - e.i * .09) * 1.6); m.position.set(e.x * (1 + (1 - q) * 1.6), e.y + Math.sin(t * .9 + e.i * 1.7) * .13, e.z); m.rotation.set(Math.sin(t * .7 + e.i) * (o.baloes ? .12 : .35), t * .55 + e.i, Math.sin(t * .5 + e.i * 2) * (o.baloes ? .16 : .3)); m.scale.setScalar(Math.max(.001, q)); });
 
             // lata: entra quicando, prende o riso, estoura; volta fechada no convite
             const volta = t >= F.convite - .05, tl = volta ? t - F.convite : t, entra = quica(tl / .85), saiu = !volta && t > F.foto + .1;

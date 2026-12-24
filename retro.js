@@ -67,7 +67,7 @@ window.Retro = (function () {
         if (cap.desejos?.length) nova(['#edc04b', '#23305c', '#d5311f'], 4, true, () => {
             const d = cap.desejos, passo = Math.min(.42, 2.8 / d.length);
             batidas(.9, passo, d.length);
-            return el('article', { classe: 'r' }, el('div', { classe: 'turma danca' }, el('img', { src: 'img/fa-saude.jpg', alt: '' })), el('h2', { classe: 'bate' }, 'Você pediu para o ano:'),
+            return el('article', { classe: 'r' }, el('div', { classe: 'turma danca' }, el('img', { src: 'img/fa-saude.jpg', alt: '' })), el('h2', { classe: 'bate' }, dizer('', 'Você pediu para o ano:', 'Você queria muito:')),
                 el('ul', { classe: `tijolos${d.length > 5 ? ' muitos' : ''}` }, ...d.map((v, i) => { const c = CORES[i % CORES.length]; return el('li', { classe: i % 2 ? 'dir' : 'esq', ...t(.9 + i * passo, `--b:${c[0]};--f:${c[1]};--g:${i % 2 ? 1.6 : -1.6}deg`) }, v); })));
         });
 
@@ -85,6 +85,19 @@ window.Retro = (function () {
             blocos.forEach((b, i) => { b.classList.add(i % 2 ? 'dir' : 'esq'); b.style.setProperty('--t', `${.6 + i * .6}s`); });
             return el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, 'E aí, acertou?'), el('p', { classe: 'fala sobe', ...t(.4) }, 'Toque e confesse.'), ...blocos);
         });
+
+        // Campos da cápsula nova. Cada resposta traz a própria pergunta, então perguntas novas aparecem sozinhas.
+        if (cap.fotos?.length) nova(['#0f8f84', '#fffaf0', '#ffd23f'], 3, true, () => {
+            batidas(.6, .35, cap.fotos.length);
+            return el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, `O seu ${x.ano} em fotos`), el('div', { classe: 'album' }, ...cap.fotos.map((f, i) => el('figure', { classe: 'instantanea', ...t(.6 + i * .35) }, el('div', { classe: 'quadro' }, el('img', { src: f.img, alt: f.legenda || `Foto ${i + 1}` })), el('figcaption', {}, f.legenda || '')))));
+        });
+        if (cap.musica?.nome) nova(['#e8407f', '#fffaf0', '#ffd23f'], 4, true, () => { batidas(.5, .4, 2); return el('article', { classe: 'r meio' }, el('div', { classe: 'vinil' }), el('p', { classe: 'fala sobe' }, 'A música que era a sua cara'), el('p', { classe: 'musica bate', ...t(.5) }, cap.musica.nome), cap.musica.artista ? el('p', { classe: 'fala sobe', ...t(1) }, cap.musica.artista) : ''); });
+        const ditas = ['palavra', 'felicidade', 'momento', 'conquista', 'previsao'], outras = Object.entries(cap.textos || {}).filter(([k]) => !ditas.includes(k) && p[k]);
+        for (let i = 0; i < outras.length; i += 3) nova([['#f0a92b', '#2b1207', '#fffaf0'], ['#3fa0b0', '#0a2f36', '#fffaf0'], ['#23305c', '#fffaf0', '#ffd23f']][i / 3 % 3], 3, false, () => {
+            const g = outras.slice(i, i + 3); batidas(.4, .45, g.length);
+            return el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, i ? 'E tem mais!' : 'Você também contou'), ...g.map(([k, q], n) => el('section', { classe: `aposta ${n % 2 ? 'dir' : 'esq'}`, ...t(.4 + n * .45) }, el('h3', {}, q), el('p', {}, String(p[k])))));
+        });
+        if (cap.recado?.texto) nova(['#c9341f', '#fffaf0', '#ffd23f'], 1, false, () => el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, cap.recado.para ? `Você deixou um recado para ${cap.recado.para}` : 'Você deixou um recado'), el('div', { classe: 'papel sobe', ...t(.7) }, cap.recado.texto), el('p', { classe: 'fala sobe', ...t(1.2) }, 'Que tal mostrar agora?')));
 
         if ((p.momento || '').trim()) nova(['#23305c', '#fffaf0', '#ffd23f'], 1, false, () =>
             el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, `Uma parte de ${x.ano} que você quis guardar`), el('div', { classe: 'papel sobe', ...t(.7) }, p.momento)));

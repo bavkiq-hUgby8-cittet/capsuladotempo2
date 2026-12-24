@@ -12,12 +12,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='9' width='26' height='19' rx='4' fill='%231c4a36'/><rect x='14' y='9' width='4' height='19' fill='%23a32c40'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=30">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=31">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-<script src="comum.js?v=30"></script>
-<script src="site.js?v=30"></script>
+<script src="comum.js?v=31"></script>
+<script src="site.js?v=31"></script>
+<script src="midia.js?v=31"></script>
 <style>
 body { min-height: 100dvh; }
 #pagina { max-width: 600px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 20px 0; }
@@ -98,32 +99,37 @@ audio { width: 100%; }
      * da edição passada. O texto de cada pergunta vai junto na cápsula, para a abertura do ano que vem saber
      * o que foi perguntado, mesmo que a página mude até lá.
      */
-    const PERGUNTAS = [
+    let PERGUNTAS = [], NOMES = {}, A = '', B = '';
+    /** Escolhe entre o texto do Natal em família e o de qualquer turma. */
+    const n = (natal, turma) => (TEMA === 'turma' ? turma : natal);
+    const montarPerguntas = () => { PERGUNTAS = [
         { bloco: 'Você', chave: 'nome', tipo: 'nome', titulo: 'Quem está fechando esta cápsula?' },
-        { bloco: 'Você', chave: 'foto', tipo: 'foto', titulo: 'Uma foto sua de hoje', sub: 'Ela sai de dentro da lata no ano que vem.' },
-        { bloco: 'O ano que passou', arte: 'virada', chave: 'palavra', tipo: 'linha', max: 25, titulo: 'Se 2026 coubesse numa palavra, qual seria?', dica: 'Uma palavra só', ideias: ['Gratidão', 'Coragem', 'Recomeço', 'Família', 'Fé', 'Correria'] },
-        { bloco: 'O ano que passou', chave: 'felicidade', tipo: 'nota', titulo: 'De 1 a 10, quanto você está feliz hoje?', sub: 'No ano que vem você compara.' },
-        { bloco: 'O ano que passou', chave: 'momento', tipo: 'texto', titulo: 'Qual dia de 2026 você viveria de novo?', dica: 'Conte o que aconteceu e quem estava lá' },
-        { bloco: 'O ano que passou', chave: 'riso', tipo: 'texto', titulo: 'O que mais fez você rir em 2026?', dica: 'Aquela história que a família repete' },
-        { bloco: 'O ano que passou', chave: 'aprendizado', tipo: 'texto', titulo: 'O que 2026 ensinou para você?', dica: 'Pode ser pequeno' },
-        { bloco: 'O ano que passou', chave: 'musica', tipo: 'musica', titulo: 'Qual música é a cara do seu ano?' },
-        { bloco: 'O ano que passou', chave: 'fotos', tipo: 'fotos', titulo: 'Até 5 fotos de momentos de 2026', sub: 'Uma viagem, uma festa, um dia comum. Elas voltam na abertura.' },
-        { bloco: 'A família', arte: 'amor', chave: 'premio', tipo: 'texto', titulo: 'Quem da família merece um troféu este ano?', dica: 'Diga quem, e o troféu de quê' },
-        { bloco: 'A família', chave: 'comida', tipo: 'linha', max: 60, titulo: 'Que comida tem gosto de casa?', dica: 'O prato, e quem faz' },
-        { bloco: 'A família', chave: 'pessoas', tipo: 'varias', max: 6, titulo: 'De quem você quer estar mais perto em 2027?', opcoes: ['Família', 'Parceiro(a)', 'Filhos', 'Pais', 'Amigos', 'Colegas', 'Eu mesmo'] },
-        { bloco: 'A família', chave: 'recado', tipo: 'recado', titulo: 'Deixe um recado para alguém da família', sub: 'Fica trancado na sua cápsula. Quem vai mostrar é você, na abertura.' },
-        { bloco: 'Sonhos', arte: 'saude', chave: 'desejos', tipo: 'varias', max: 10, titulo: 'O que você quer para 2027?', sub: 'Escolha até 10.', opcoes: ['Saúde', 'Família', 'Paz interior', 'Amor', 'Amizades', 'Viajar', 'Casa própria', 'Carro novo', 'Carreira', 'Estudos', 'Negócio próprio', 'Economizar', 'Quitar dívidas', 'Exercícios', 'Dormir melhor', 'Ler mais', 'Hobby novo', 'Menos stress', 'Mais tempo livre', 'Diversão'] },
-        { bloco: 'Sonhos', chave: 'conquista', tipo: 'texto', titulo: 'O que você vai conquistar até o próximo Natal?', dica: 'Ex.: falar inglês, aprender a dirigir' },
-        { bloco: 'Sonhos', chave: 'lugar', tipo: 'linha', max: 60, titulo: 'Onde você quer pôr os pés em 2027?', dica: 'Uma cidade, uma praia, a casa de alguém' },
-        { bloco: 'Sonhos', chave: 'promessa', tipo: 'texto', titulo: 'Uma promessa que a família pode cobrar', dica: 'Eu prometo que em 2027...' },
-        { bloco: 'Palpites', arte: 'natal', chave: 'previsao', tipo: 'texto', titulo: 'Seu palpite mais ousado para 2027', dica: 'Sobre você, a família ou o mundo' },
-        { bloco: 'Palpites', chave: 'natalOnde', tipo: 'linha', max: 60, titulo: 'Onde vai ser o Natal de 2027?', dica: 'Na casa de quem?' },
-        { bloco: 'Palpites', chave: 'atrasado', tipo: 'linha', max: 60, titulo: 'Quem vai chegar atrasado nele?', dica: 'Seja sincero' },
-        { bloco: 'Para fechar', arte: 'paz', chave: 'audio', tipo: 'voz', titulo: 'Grave a sua voz', sub: 'Até 1 minuto. No ano que vem você se ouve.' },
-        { bloco: 'Para fechar', chave: 'mensagemPessoal', tipo: 'carta', max: 5000, titulo: 'A carta para você em 2027', dica: 'Querido eu do futuro...' },
+        { bloco: 'Você', chave: 'foto', tipo: 'foto', titulo: 'Uma foto sua de hoje', sub: n('Ela sai de dentro da lata no ano que vem.', 'Ela sai de dentro da lata no dia da abertura.') },
+        { bloco: n('O ano que passou', 'Hoje'), arte: 'virada', chave: 'palavra', tipo: 'linha', max: 25, titulo: n(`Se ${A} coubesse numa palavra, qual seria?`, 'Se a sua vida hoje coubesse numa palavra, qual seria?'), dica: 'Uma palavra só', ideias: ['Gratidão', 'Coragem', 'Recomeço', 'Família', 'Fé', 'Correria'] },
+        { bloco: n('O ano que passou', 'Hoje'), chave: 'felicidade', tipo: 'nota', titulo: 'De 1 a 10, quanto você está feliz hoje?', sub: n('No ano que vem você compara.', 'No dia da abertura você compara.') },
+        { bloco: n('O ano que passou', 'Hoje'), chave: 'momento', tipo: 'texto', titulo: n(`Qual dia de ${A} você viveria de novo?`, 'Qual dia do último ano você viveria de novo?'), dica: 'Conte o que aconteceu e quem estava lá' },
+        { bloco: n('O ano que passou', 'Hoje'), chave: 'riso', tipo: 'texto', titulo: n(`O que mais fez você rir em ${A}?`, 'O que mais tem feito você rir?'), dica: n('Aquela história que a família repete', 'Aquela história que a turma repete') },
+        { bloco: n('O ano que passou', 'Hoje'), chave: 'aprendizado', tipo: 'texto', titulo: n(`O que ${A} ensinou para você?`, 'O que este último ano ensinou para você?'), dica: 'Pode ser pequeno' },
+        { bloco: n('O ano que passou', 'Hoje'), chave: 'musica', tipo: 'musica', titulo: n('Qual música é a cara do seu ano?', 'Qual música é a sua cara hoje?') },
+        { bloco: n('O ano que passou', 'Hoje'), chave: 'fotos', tipo: 'fotos', titulo: n(`Até 5 fotos de momentos de ${A}`, 'Até 5 fotos de momentos seus'), sub: 'Uma viagem, uma festa, um dia comum. Elas voltam na abertura.' },
+        { bloco: n('A família', 'A turma'), arte: 'amor', chave: 'premio', tipo: 'texto', titulo: n('Quem da família merece um troféu este ano?', 'Quem da turma merece um troféu?'), dica: 'Diga quem, e o troféu de quê' },
+        { bloco: n('A família', 'A turma'), chave: 'comida', tipo: 'linha', max: 60, titulo: n('Que comida tem gosto de casa?', 'O que não pode faltar quando a turma se junta?'), dica: n('O prato, e quem faz', 'Comida, bebida ou pessoa') },
+        { bloco: n('A família', 'A turma'), chave: 'pessoas', tipo: 'varias', max: 6, titulo: n(`De quem você quer estar mais perto em ${B}?`, 'De quem você quer estar mais perto daqui para a frente?'), opcoes: ['Família', 'Parceiro(a)', 'Filhos', 'Pais', 'Amigos', 'Colegas', 'Eu mesmo'] },
+        { bloco: n('A família', 'A turma'), chave: 'recado', tipo: 'recado', titulo: n('Deixe um recado para alguém da família', 'Deixe um recado para alguém da turma'), sub: 'Fica trancado na sua cápsula. Quem vai mostrar é você, na abertura.' },
+        { bloco: 'Sonhos', arte: 'saude', chave: 'desejos', tipo: 'varias', max: 10, titulo: n(`O que você quer para ${B}?`, 'O que você quer que aconteça até a abertura?'), sub: 'Escolha até 10.', opcoes: ['Saúde', 'Família', 'Paz interior', 'Amor', 'Amizades', 'Viajar', 'Casa própria', 'Carro novo', 'Carreira', 'Estudos', 'Negócio próprio', 'Economizar', 'Quitar dívidas', 'Exercícios', 'Dormir melhor', 'Ler mais', 'Hobby novo', 'Menos stress', 'Mais tempo livre', 'Diversão'] },
+        { bloco: 'Sonhos', chave: 'conquista', tipo: 'texto', titulo: n('O que você vai conquistar até o próximo Natal?', 'O que você vai conquistar até lá?'), dica: 'Ex.: falar inglês, aprender a dirigir' },
+        { bloco: 'Sonhos', chave: 'lugar', tipo: 'linha', max: 60, titulo: n(`Onde você quer pôr os pés em ${B}?`, 'Onde você quer pôr os pés até lá?'), dica: 'Uma cidade, uma praia, a casa de alguém' },
+        { bloco: 'Sonhos', chave: 'promessa', tipo: 'texto', titulo: n('Uma promessa que a família pode cobrar', 'Uma promessa que a turma pode cobrar'), dica: n(`Eu prometo que em ${B}...`, 'Eu prometo que...') },
+        { bloco: 'Palpites', arte: 'natal', chave: 'previsao', tipo: 'texto', titulo: n(`Seu palpite mais ousado para ${B}`, 'Seu palpite mais ousado para o dia da abertura'), dica: n('Sobre você, a família ou o mundo', 'Sobre você, a turma ou o mundo') },
+        { bloco: 'Palpites', chave: 'natalOnde', tipo: 'linha', max: 60, titulo: n(`Onde vai ser o Natal de ${B}?`, 'Onde a turma vai se juntar para abrir?'), dica: 'Na casa de quem?' },
+        { bloco: 'Palpites', chave: 'atrasado', tipo: 'linha', max: 60, titulo: n('Quem vai chegar atrasado nele?', 'Quem vai chegar atrasado nesse dia?'), dica: 'Seja sincero' },
+        { bloco: 'Para fechar', arte: 'paz', chave: 'audio', tipo: 'voz', titulo: 'Grave a sua voz', sub: n('Até 1 minuto. No ano que vem você se ouve.', 'Até 1 minuto. No dia da abertura você se ouve.') },
+        { bloco: 'Para fechar', chave: 'mensagemPessoal', tipo: 'carta', max: 5000, titulo: n(`A carta para você em ${B}`, 'A carta para você do futuro'), dica: 'Querido eu do futuro...' },
         { bloco: 'Para fechar', tipo: 'conferir', titulo: 'Tudo certo para lacrar?' }
     ];
-    const NOMES = { foto: 'Foto', palavra: 'A palavra do ano', felicidade: 'Felicidade hoje', momento: 'O dia para viver de novo', riso: 'O que fez rir', aprendizado: 'O que 2026 ensinou', musica: 'A música do ano', fotos: 'Fotos de 2026', premio: 'O troféu', comida: 'Gosto de casa', pessoas: 'Quem quero por perto', recado: 'Recado para alguém', desejos: 'O que eu quero', conquista: 'O que vou conquistar', lugar: 'Onde pôr os pés', promessa: 'A promessa', previsao: 'O palpite ousado', natalOnde: 'O Natal de 2027', atrasado: 'Quem vai atrasar', audio: 'Minha voz', mensagemPessoal: 'A carta' };
+    NOMES = { foto: 'Foto', palavra: n('A palavra do ano', 'A minha palavra'), felicidade: 'Felicidade hoje', momento: 'O dia para viver de novo', riso: 'O que fez rir', aprendizado: n(`O que ${A} ensinou`, 'O que aprendi'), musica: n('A música do ano', 'A minha música'), fotos: n(`Fotos de ${A}`, 'As fotos'), premio: 'O troféu', comida: n('Gosto de casa', 'O que não pode faltar'), pessoas: 'Quem quero por perto', recado: 'Recado para alguém', desejos: 'O que eu quero', conquista: 'O que vou conquistar', lugar: 'Onde pôr os pés', promessa: 'A promessa', previsao: 'O palpite ousado', natalOnde: n(`O Natal de ${B}`, 'Onde vai ser'), atrasado: 'Quem vai atrasar', audio: 'Minha voz', mensagemPessoal: 'A carta' }; };
+    const anoDe = (q) => new Intl.DateTimeFormat('pt-BR', { timeZone: T.FUSO, year: 'numeric' }).format(new Date(q));
+    const dataCurta = () => T.formatarData(evento.dataAbertura);
 
     function el(tag, dados = {}, ...filhos) {
         const e = document.createElement(tag);
@@ -157,7 +163,7 @@ audio { width: 100%; }
         },
         foto() {
             const por = async ([f]) => { if (!f) return; try { r.foto = await reduzir(f, 1080, 0.82); guardar(); pintar(); } catch (e) { avisar('Não consegui abrir essa foto. Tente outra.'); } };
-            return [r.foto ? el('figure', { classe: 'instantanea retrato' }, el('div', { classe: 'quadro' }, el('img', { src: r.foto, alt: 'Sua foto' })), el('figcaption', {}, `${(r.nome || 'Você').trim().split(/\s+/)[0]}, 2026`)) : null,
+            return [r.foto ? el('figure', { classe: 'instantanea retrato' }, el('div', { classe: 'quadro' }, el('img', { src: r.foto, alt: 'Sua foto' })), el('figcaption', {}, `${(r.nome || 'Você').trim().split(/\s+/)[0]}, ${anoDe(Date.now())}`)) : null,
                 el('div', { classe: 'dupla' }, escolher('Tirar foto', por, { camera: true }), escolher('Da galeria', por, { classe: 'vazado' }))];
         },
         linha(q) {
@@ -223,14 +229,14 @@ audio { width: 100%; }
         const q = PERGUNTAS[atual], ultima = q.tipo === 'conferir', bloco = PERGUNTAS.filter((p) => p.bloco === q.bloco);
         $('topo').hidden = false; $('trilha').firstChild.style.width = `${(atual + 1) / PERGUNTAS.length * 100}%`;
         $('bloco').textContent = q.bloco; $('conta').textContent = `${bloco.indexOf(q) + 1} de ${bloco.length}`;
-        $('cartao').replaceChildren(...[q.arte ? el('img', { classe: 'arte', src: `img/a-${q.arte}.jpg`, alt: '' }) : null, el('h2', {}, q.titulo), q.sub ? el('p', { classe: 'sub' }, q.sub) : null, ...TIPOS[q.tipo](q)].filter(Boolean));
+        $('cartao').replaceChildren(...[q.arte ? el('img', { classe: 'arte', src: imagem(q.arte), alt: '' }) : null, el('h2', {}, q.titulo), q.sub ? el('p', { classe: 'sub' }, q.sub) : null, ...TIPOS[q.tipo](q)].filter(Boolean));
         const seguir = botao(ultima ? 'Lacrar minha cápsula' : 'Continuar', () => { if (ultima) { lacrar(seguir); return; } if (atual === 0 && !(r.nome || '').trim()) { avisar('Escreva o seu nome para continuar.'); $('nome').focus(); return; } ir(atual + 1); }, 'seguir');
         $('passos').hidden = false; $('passos').replaceChildren(botao('Voltar', () => ir(atual - 1), 'vazado'), seguir);
         if (!ultima && atual > 0) $('cartao').append(el('button', { type: 'button', classe: 'pular', aoTocar: () => ir(atual + 1) }, 'Pular esta'));
     }
     function capa() {
         $('topo').hidden = true; $('passos').hidden = true; const continua = (r.nome || '').trim();
-        $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/larga.jpg', alt: '', style: 'height:clamp(170px,32dvh,300px)' }), el('p', { classe: 'sub' }, 'Edição 2026 para 2027'), el('h1', {}, continua ? `${continua.split(/\s+/)[0]}, vamos continuar?` : 'Sua cápsula do tempo'),
+        $('cartao').replaceChildren(el('img', { classe: 'arte', src: imagem('larga'), alt: '', style: `height:clamp(170px,32dvh,300px)${TEMA === 'turma' ? ';object-position:82% 60%' : ''}` }), el('p', { classe: 'sub' }, n(`Edição ${A} para ${B}`, evento.nome)), el('h1', {}, continua ? `${continua.split(/\s+/)[0]}, vamos continuar?` : 'Sua cápsula do tempo'),
             el('p', {}, `Responda hoje, lacre e só abra em ${T.formatarDataHora(evento.dataAbertura)}. É uma pergunta por tela, você pode pular qualquer uma, parar e voltar depois neste mesmo celular.`),
             botao(continua ? 'Continuar de onde parei' : 'Começar', () => ir(continua ? Math.max(0, r.parada ?? 0) : 0), 'largo'), ...(continua ? [el('button', { type: 'button', classe: 'pular', aoTocar: async () => { r = {}; await rascunho('apagar'); pintar(); } }, 'Começar uma nova, para outra pessoa')] : []));
     }
@@ -242,7 +248,7 @@ audio { width: 100%; }
         const chaves = ['palavra', 'momento', 'conquista', 'previsao', 'riso', 'aprendizado', 'premio', 'comida', 'lugar', 'promessa', 'natalOnde', 'atrasado'];
         const perguntas = Object.fromEntries([...chaves.map((k) => [k, t(k)]), ['felicidade', r.felicidade || null]].filter(([, v]) => v != null));
         const capsula = {
-            eventoId, versao: 2, edicao: '2026-2027', nome: r.nome.trim(), sobrenome: t('sobrenome') || '', foto: r.foto || null,
+            eventoId, versao: 2, edicao: `${A}-${B}`, nome: r.nome.trim(), sobrenome: t('sobrenome') || '', foto: r.foto || null,
             desejos: r.desejos || [], pessoas: r.pessoas || [], perguntas, audioBase64: r.audio || null, mensagemPessoal: t('mensagemPessoal') || '',
             fotos: (r.fotos || []).map((f) => ({ img: f.img, legenda: (f.legenda || '').trim() })), musica: temResposta('musica') ? { nome: r.musica.nome.trim(), artista: (r.musica.artista || '').trim() } : null,
             recado: temResposta('recado') ? { para: (r.recado.para || '').trim(), texto: r.recado.texto.trim() } : null,
@@ -258,21 +264,21 @@ audio { width: 100%; }
         clearTimeout(espera); await rascunho('apagar'); pronto(id, capsula);
     }
     function pronto(id, c) {
-        const link = new URL(`capsula.html?id=${id}`, location.href).href, dias = Math.ceil((Date.parse(evento.dataAbertura) - Date.now()) / 864e5), nome = c.nome.split(/\s+/)[0];
+        const link = new URL(`${n('capsula', 'abrir')}.html?id=${id}`, location.href).href, dias = Math.ceil((Date.parse(evento.dataAbertura) - Date.now()) / 864e5), nome = c.nome.split(/\s+/)[0];
         atual = PERGUNTAS.length; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
         const copiar = botao('Copiar o link', async () => { try { await navigator.clipboard.writeText(link); copiar.textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link); } }, 'vazado largo');
-        $('cartao').replaceChildren(el('img', { classe: 'arte', src: 'img/lata.jpg', alt: 'A lata fechada com fita', style: 'height:clamp(200px,38dvh,340px);object-position:50% 62%' }), el('h1', {}, `Lacrada, ${nome}!`), el('p', {}, `Faltam ${dias} dias. Guarde este link: é por ele que você abre a sua em ${T.formatarDataHora(evento.dataAbertura)}.`),
-            botao('Mandar o link para mim no WhatsApp', () => open(`https://wa.me/?text=${encodeURIComponent(`Minha Cápsula do Tempo de 2026 para 2027. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília: ${link}`)}`, '_blank', 'noopener'), 'largo'), copiar, el('p', { classe: 'endereco' }, link),
+        $('cartao').replaceChildren(el('img', { classe: 'arte', src: imagem('lata'), alt: 'A lata fechada com fita', style: 'height:clamp(200px,38dvh,340px);object-position:50% 62%' }), el('h1', {}, `Lacrada, ${nome}!`), el('p', {}, `${dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}. Guarde este link: é por ele que você abre a sua em ${T.formatarDataHora(evento.dataAbertura)}.`),
+            botao('Mandar o link para mim no WhatsApp', () => open(`https://wa.me/?text=${encodeURIComponent(`${n(`Minha Cápsula do Tempo de ${A} para ${B}`, `Minha Cápsula do Tempo (${evento.nome})`)}. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília: ${link}`)}`, '_blank', 'noopener'), 'largo'), copiar, el('p', { classe: 'endereco' }, link),
             botao('Imagem para os Stories', (e) => historia(e.currentTarget, nome), 'vazado largo'), botao('Fazer a de outra pessoa', () => { r = {}; ir(0); }, 'vazado largo'));
     }
     /** Imagem "lacrei a minha": sem respostas e sem o link da cápsula. */
     async function historia(b, nome) {
-        const im = new Image(); im.src = 'img/lata.jpg'; await Promise.all([im.decode(), document.fonts.load("90px 'Young Serif'"), document.fonts.load('700 60px Kalam')]).catch(() => {});
+        const im = new Image(); im.src = imagem('lata'); await Promise.all([im.decode(), document.fonts.load("90px 'Young Serif'"), document.fonts.load('700 60px Kalam')]).catch(() => {});
         const c = el('canvas', { width: 1080, height: 1920 }), x = c.getContext('2d'); x.drawImage(im, 0, 0, 1080, 1920);
         const g = x.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, 'rgba(8,20,15,.88)'); g.addColorStop(.34, 'rgba(8,20,15,0)'); g.addColorStop(.74, 'rgba(8,20,15,0)'); g.addColorStop(1, 'rgba(8,20,15,.92)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
         x.textAlign = 'center'; x.fillStyle = '#f8f1e3'; x.font = "92px 'Young Serif', Georgia, serif"; x.fillText('Lacrei a minha', 540, 260); x.fillText('cápsula do tempo', 540, 366);
         x.save(); x.translate(740, 1246); x.rotate(-.26); x.fillStyle = '#3a2414'; let t = 74; do { x.font = `700 ${t}px Kalam, cursive`; t -= 4; } while (x.measureText(nome).width > 170 && t > 24); x.fillText(nome, 0, 16); x.restore();
-        x.fillStyle = '#f2bf62'; x.font = "76px 'Young Serif', Georgia, serif"; x.fillText('2026 para 2027', 540, 1660); x.fillStyle = '#f8f1e3'; x.font = '44px Figtree, sans-serif'; x.fillText('Só abro no Natal que vem', 540, 1734);
+        x.fillStyle = '#f2bf62'; x.font = "76px 'Young Serif', Georgia, serif"; { const f = n(`${A} para ${B}`, evento.nome); let k = 76; do { x.font = `${k}px 'Young Serif', Georgia, serif`; k -= 4; } while (x.measureText(f).width > 960 && k > 30); x.fillText(f, 540, 1660); } x.fillStyle = '#f8f1e3'; x.font = '44px Figtree, sans-serif'; x.fillText(n('Só abro no Natal que vem', `Só abro em ${dataCurta()}`), 540, 1734);
         c.toBlob(async (f) => { if (!f) return; const a = new File([f], 'lacrei-minha-capsula.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [a] })) { try { await navigator.share({ files: [a] }); return; } catch (e) { if (e.name === 'AbortError') return; } } const l = el('a', { href: URL.createObjectURL(f), download: a.name }); l.click(); }, 'image/jpeg', .92);
     }
 
@@ -280,10 +286,12 @@ audio { width: 100%; }
     const parar = (t, m) => { $('cartao').replaceChildren(el('h2', {}, t), el('p', {}, m)); };
     (async () => {
         if (window.bancoCapsula) $('passos').classList.add('teste');
-        if (!eventoId) { parar('Link incompleto', 'Este endereço não tem o código do Natal. Peça o link de novo a quem organizou.'); return; }
+        if (!eventoId) { parar('Link incompleto', 'Este endereço não tem o código da cápsula. Peça o link de novo a quem organizou.'); return; }
         try { evento = (await banco.ref(`eventos/${eventoId}`).once('value')).val(); } catch (e) { console.error(e); parar('Sem conexão', 'Verifique a internet e atualize a página.'); return; }
-        if (!evento) { parar('Não achei este Natal', 'Confira o link com quem organizou.'); return; }
+        if (!evento) { parar('Não achei esta cápsula', 'Confira o link com quem organizou.'); return; }
         if (evento.arquivado || T.jaChegou(evento.dataAbertura)) { parar('Esta edição já foi lacrada', `A abertura é em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Use o link pessoal da sua cápsula.`); return; }
+        aplicarTema(evento); A = anoDe(TEMA === 'turma' ? Date.now() : evento.dataCriacao || Date.now()); B = anoDe(evento.dataAbertura); montarPerguntas();
+        if (TEMA === 'turma') document.title = `Cápsula do Tempo: ${evento.nome}`;
         const g = await rascunho('ler'); if (g?.r) { r = g.r; r.parada = g.atual; }
         pintar();
     })();

@@ -28,9 +28,13 @@ window.Mural = (function () {
         x.strokeStyle = 'rgba(10,30,34,.8)'; x.lineWidth = 3; x.beginPath();
         const arco = (q) => A * .012 + Math.sin((q * 5 % 1) * Math.PI) * A * .05;
         for (let i = 0; i <= 100; i++) x.lineTo(i / 100 * L, arco(i / 100)); x.stroke();
-        for (let i = 0; i < 30; i++) { const q = (i + .5) / 30, aceso = (Math.sin(s * 2.4 + i * 1.9) + 1) / 2, y = arco(q) + 9; x.globalAlpha = .18 + aceso * .3; x.fillStyle = CORES[i % 6]; x.beginPath(); x.arc(q * L, y, 20, 0, 7); x.fill(); x.globalAlpha = .5 + aceso * .5; x.beginPath(); x.ellipse(q * L, y, 6, 9, 0, 0, 7); x.fill(); }
+        if (TEMA === 'turma') for (let i = 0; i < 40; i++) { // bandeirinhas no lugar das lâmpadas
+            const q = (i + .5) / 40, y = arco(q), l = L / 40 * .36, h = A * .045, b = Math.sin(s * 1.6 + i * .8) * l * .22; x.globalAlpha = .96; x.fillStyle = CORES[i % 6]; x.beginPath(); x.moveTo(q * L - l, y); x.lineTo(q * L + l, y); x.lineTo(q * L + l + b, y + h); x.lineTo(q * L + b, y + h * .68); x.lineTo(q * L - l + b, y + h); x.closePath(); x.fill();
+        } else for (let i = 0; i < 30; i++) { const q = (i + .5) / 30, aceso = (Math.sin(s * 2.4 + i * 1.9) + 1) / 2, y = arco(q) + 9; x.globalAlpha = .18 + aceso * .3; x.fillStyle = CORES[i % 6]; x.beginPath(); x.arc(q * L, y, 20, 0, 7); x.fill(); x.globalAlpha = .5 + aceso * .5; x.beginPath(); x.ellipse(q * L, y, 6, 9, 0, 0, 7); x.fill(); }
         x.fillStyle = '#fff';
-        for (const f of neve) { f.y += f.v * dt; f.g += dt; if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); } x.globalAlpha = .2 + f.r / 9; x.beginPath(); x.arc((f.x + Math.sin(f.g * .7) * .008) * L, f.y * A, f.r, 0, 7); x.fill(); }
+        if (TEMA === 'turma') { // papel picado no lugar da neve
+            for (const f of neve) { f.y += f.v * dt * 1.3; f.g += dt; if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); } x.save(); x.globalAlpha = .85; x.fillStyle = CORES[Math.floor(f.r * 90) % 6]; x.translate((f.x + Math.sin(f.g * .7) * .012) * L, f.y * A); x.rotate(f.g * 1.3); x.scale(1, Math.cos(f.g * 2.1)); x.fillRect(-f.r * 1.7, -f.r, f.r * 3.4, f.r * 2); x.restore(); }
+        } else for (const f of neve) { f.y += f.v * dt; f.g += dt; if (f.y > 1.03) { f.y = -.03; f.x = Math.random(); } x.globalAlpha = .2 + f.r / 9; x.beginPath(); x.arc((f.x + Math.sin(f.g * .7) * .008) * L, f.y * A, f.r, 0, 7); x.fill(); }
         // fogos: de vez em quando sozinhos, em rajada quando alguém abre
         if (agora > proximoFogo) { soltar(agora < festaAte ? 3 : 1); proximoFogo = agora + (agora < festaAte ? 650 : 6500 + Math.random() * 6000); }
         fogos = fogos.filter((f) => f.t < 1.9);

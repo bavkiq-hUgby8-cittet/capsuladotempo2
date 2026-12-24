@@ -119,3 +119,15 @@ html.festa .r h2 { font-family: 'Titan One', sans-serif; font-size: clamp(1.9rem
 .trocar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .trocar:focus-within { outline: 3px solid #ffd23f; border-radius: 10px; }
 .miudos { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 10px; font-size: .98rem; }
+
+/* ---------- Qualquer turma: as mesmas telas, sem Natal ---------- */
+html.turma .cara { background-image: url(img/t-lata.jpg); }
+@media (min-aspect-ratio: 1/1) { html.turma .fundo-fim { background: linear-gradient(transparent 12%, rgb(6,52,58) 46%), url(img/t-festa.jpg) 50% 0/100% auto no-repeat, rgb(6,52,58); } }
+
+/* Campos da cápsula nova (fotos, música, respostas e recado) dentro da retrospectiva */
+.r .album { width: 100%; }
+.r .album .instantanea { animation: bate .5s cubic-bezier(.2,1.6,.4,1) both; animation-delay: var(--t, 0s); }
+.vinil { align-self: center; width: min(58vw, 30dvh, 280px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #ffd23f 0 5%, #d5311f 5.4% 33%, #17181c 33.6%), repeating-radial-gradient(circle, #17181c 0 3px, #2c2e35 3px 4px); background-blend-mode: normal; position: relative; animation: gira 5s linear infinite; box-shadow: 0 14px 34px rgba(0,0,0,.35); }
+.vinil::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 8%, rgba(255,255,255,.22) 12%, transparent 17% 58%, rgba(255,255,255,.16) 62%, transparent 67%); }
+@keyframes gira { to { transform: rotate(360deg); } }
+.r .musica { font: 400 clamp(1.9rem, 9vw, 3.4rem)/1.08 'Titan One', sans-serif; color: var(--c3); overflow-wrap: anywhere; text-wrap: balance; }
