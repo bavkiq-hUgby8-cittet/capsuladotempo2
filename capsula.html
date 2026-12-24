@@ -412,7 +412,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         const bloco = el('section', { classe: 'bloco' }, ...resposta.childNodes);
         const convite = window.CAPSULA_CONVITE ? el('section', { classe: 'bloco convite' }, el('h3', {}, 'E a próxima lata?'), el('p', {}, window.CAPSULA_PROXIMA ? `A turma já tem a próxima: ${CAPSULA_PROXIMA.nome}. Escreva hoje, ela abre em ${T.formatarData(CAPSULA_PROXIMA.dataAbertura)}.` : 'Escreva hoje a cápsula 2026 para 2027. Ela abre no Natal que vem.'),
             el('a', { classe: 'botao largo', href: CAPSULA_CONVITE }, window.CAPSULA_PROXIMA ? 'Fazer a minha' : 'Fazer a minha de 2027')) : null;
-        art.append(el('h2', { classe: 'bate' }, `${primeiro()}, que ano!`), el('p', { classe: 'fala' }, 'Seu vídeo está saindo do forno. Mostre para a turma.'), partilha, ...(convite ? [convite] : []), bloco);
+        art.append(el('h2', { classe: 'bate' }, dizer('', `${primeiro()}, que ano!`, `${primeiro()}, que viagem!`)), el('p', { classe: 'fala' }, 'Seu vídeo está saindo do forno. Mostre para a turma.'), partilha, ...(convite ? [convite] : []), bloco);
         return art;
     }
 

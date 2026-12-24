@@ -46,7 +46,7 @@ window.Retro = (function () {
             const util = Math.min(innerWidth, 600) - 56, tam = Math.min(150, util / largura * 100);
             const fundo = el('div', { classe: 'letreiro', 'aria-hidden': 'true' }, ...Array.from({ length: 7 }, () => el('p', {}, `${w}  `.repeat(Math.max(8, Math.ceil(120 / w.length))))));
             batidas(1, .35, 3);
-            return el('div', { style: 'display:contents' }, fundo, el('article', { classe: 'r' }, el('p', { classe: 'fala sobe' }, `Se ${x.ano} coubesse numa palavra, a sua era`),
+            return el('div', { style: 'display:contents' }, fundo, el('article', { classe: 'r' }, el('p', { classe: 'fala sobe' }, dizer('', `Se ${x.ano} coubesse numa palavra, a sua era`, 'A sua palavra naquele dia era')),
                 el('p', { classe: `grita bate${curto ? ' inteira' : ''}`, style: `--t:1s;font-size:${curto ? `${tam.toFixed(0)}px` : 'clamp(1.8rem, 9vw, 3.4rem)'}` }, w),
                 el('p', { classe: 'fala sobe', ...t(1.9) }, 'Ainda combina com você?')));
         });
@@ -89,7 +89,7 @@ window.Retro = (function () {
         // Campos da cápsula nova. Cada resposta traz a própria pergunta, então perguntas novas aparecem sozinhas.
         if (cap.fotos?.length) nova(['#0f8f84', '#fffaf0', '#ffd23f'], 3, true, () => {
             batidas(.6, .35, cap.fotos.length);
-            return el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, `O seu ${x.ano} em fotos`), el('div', { classe: 'album' }, ...cap.fotos.map((f, i) => el('figure', { classe: 'instantanea', ...t(.6 + i * .35) }, el('div', { classe: 'quadro' }, el('img', { src: f.img, alt: f.legenda || `Foto ${i + 1}` })), el('figcaption', {}, f.legenda || '')))));
+            return el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, dizer('', `O seu ${x.ano} em fotos`, 'Os seus momentos em fotos')), el('div', { classe: 'album' }, ...cap.fotos.map((f, i) => el('figure', { classe: 'instantanea', ...t(.6 + i * .35) }, el('div', { classe: 'quadro' }, el('img', { src: f.img, alt: f.legenda || `Foto ${i + 1}` })), el('figcaption', {}, f.legenda || '')))));
         });
         if (cap.musica?.nome) nova(['#e8407f', '#fffaf0', '#ffd23f'], 4, true, () => { batidas(.5, .4, 2); return el('article', { classe: 'r meio' }, el('div', { classe: 'vinil' }), el('p', { classe: 'fala sobe' }, 'A música que era a sua cara'), el('p', { classe: 'musica bate', ...t(.5) }, cap.musica.nome), cap.musica.artista ? el('p', { classe: 'fala sobe', ...t(1) }, cap.musica.artista) : ''); });
         const ditas = ['palavra', 'felicidade', 'momento', 'conquista', 'previsao'], outras = Object.entries(cap.textos || {}).filter(([k]) => !ditas.includes(k) && p[k]);
@@ -100,7 +100,7 @@ window.Retro = (function () {
         if (cap.recado?.texto) nova(['#c9341f', '#fffaf0', '#ffd23f'], 1, false, () => el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, cap.recado.para ? `Você deixou um recado para ${cap.recado.para}` : 'Você deixou um recado'), el('div', { classe: 'papel sobe', ...t(.7) }, cap.recado.texto), el('p', { classe: 'fala sobe', ...t(1.2) }, 'Que tal mostrar agora?')));
 
         if ((p.momento || '').trim()) nova(['#23305c', '#fffaf0', '#ffd23f'], 1, false, () =>
-            el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, `Uma parte de ${x.ano} que você quis guardar`), el('div', { classe: 'papel sobe', ...t(.7) }, p.momento)));
+            el('article', { classe: 'r' }, el('h2', { classe: 'bate' }, dizer('', `Uma parte de ${x.ano} que você quis guardar`, 'Um momento que você quis guardar')), el('div', { classe: 'papel sobe', ...t(.7) }, p.momento)));
 
         if (x.audio.length) nova(['#0b4a52', '#fffaf0', '#ffd23f'], 0, false, () => {
             const a = x.voz(x.audio); a.className = 'r meio';
