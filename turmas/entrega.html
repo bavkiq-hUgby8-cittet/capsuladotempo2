@@ -9,10 +9,10 @@
     <title>Entregar as cápsulas</title>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="comum.js?v=31"></script>
-    <script src="site.js?v=31"></script>
-    <script src="midia.js?v=31"></script>
-    <link rel="stylesheet" href="visual.css?v=31">
+    <script src="comum.js?v=32"></script>
+    <script src="site.js?v=32"></script>
+    <script src="midia.js?v=32"></script>
+    <link rel="stylesheet" href="visual.css?v=32">
     <style>
         .telao { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; } .telao .botao { box-sizing: border-box; width: 100%; height: 54px; padding: 0 10px; margin: 0 !important; align-self: center; }
         .topo { min-height: 34vh; display: grid; align-items: end; padding: 24px 20px 18px; background: linear-gradient(rgba(8,18,13,.1), var(--noite) 96%), url(img/cartas.jpg) 50% 34%/cover; }
@@ -98,7 +98,7 @@
     async function carregar() {
         avisar('Carregando...');
         try {
-            eventos = await ler('eventos') || {};
+            eventos = Object.fromEntries(Object.entries(await ler('eventos') || {}).map(([id, e]) => [id, CapsulaTempo.comHorario(e, id)]));
             const ids = Object.keys(await ler('capsulas', true) || {});
             pessoas = await Promise.all(ids.map(async (id) => {
                 const base = `capsulas/${encodeURIComponent(id)}`;

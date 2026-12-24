@@ -14,16 +14,16 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='9' width='26' height='19' rx='4' fill='%231c4a36'/><rect x='14' y='9' width='4' height='19' fill='%23a32c40'/><rect x='2' y='7' width='28' height='6' rx='2' fill='%23c8a679'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@300;400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="visual.css?v=31">
-<link rel="stylesheet" href="retro.css?v=31">
+<link rel="stylesheet" href="visual.css?v=32">
+<link rel="stylesheet" href="retro.css?v=32">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-<script src="comum.js?v=31"></script>
-<script src="site.js?v=31"></script>
-<script src="midia.js?v=31"></script>
-<script src="retro.js?v=31"></script>
-<script src="cartaz3d.js?v=31"></script>
-<script src="compartilhar.js?v=31"></script>
+<script src="comum.js?v=32"></script>
+<script src="site.js?v=32"></script>
+<script src="midia.js?v=32"></script>
+<script src="retro.js?v=32"></script>
+<script src="cartaz3d.js?v=32"></script>
+<script src="compartilhar.js?v=32"></script>
 <style>
 html, body { height: 100%; overflow: hidden; }
 #fundo { position: fixed; inset: -40px; background: var(--noite) center/cover; filter: blur(30px) brightness(.45); }
@@ -63,6 +63,8 @@ html, body { height: 100%; overflow: hidden; }
 #conta b { display: block; font: 400 2.3rem/1 var(--titulo); color: var(--vela); }
 #conta span { font-size: .9rem; color: var(--suave); }
 #quando { margin-top: 12px; }
+#telao { display: inline-block; margin-top: 10px; padding: 12px 18px; min-height: 48px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+#capa.sair #telao { pointer-events: none; }
 
 /* Capítulos */
 #livro { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 1s; background: var(--noite); display: flex; flex-direction: column; }
@@ -146,6 +148,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
             <div id="conta" hidden></div>
             <button class="botao largo" id="abrir" type="button" hidden>Abrir minha cápsula</button>
             <p id="quando"></p>
+            <a id="telao" href="tv.html" hidden>Ver no telão quem já abriu</a>
         </div>
     </section>
     <section id="livro" aria-live="polite">
@@ -199,11 +202,40 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         $('lata').src = imagem('lata'); $('latinha').src = imagem('aberta');
         $('fundo').style.backgroundImage = `url(${imagem('lata')})`;
         if (foto) $('noQuadro').style.backgroundImage = `url("${foto.replace(/"/g, '%22')}")`;
+        if (cap.eventoId && !window.CAPSULA_TESTE?.prova) { $('telao').href = enderecoTelao(); $('telao').addEventListener('click', marcarVolta); $('telao').hidden = false; }
         pintarCapa();
         relogio = setInterval(pintarCapa, 1000);
     }
+    /* ---------- telão do grupo: ir e voltar sem perder o lugar ---------- */
+    const enderecoTelao = () => `tv.html?evento=${encodeURIComponent(cap.eventoId)}&acompanhar=1`;
+    /** Guarda só neste aparelho onde a pessoa estava. O link dela não vai no endereço do telão. */
+    function marcarVolta() {
+        const lendo = $('livro').classList.contains('ver');
+        try { sessionStorage.setItem('capsula_volta', JSON.stringify({ id, url: location.href, tela: lendo ? atual : null, texto: document.getElementById('reflexao')?.value || '' })); } catch (e) { /* sem guardar, volta para o começo */ }
+    }
+    const blocoTelao = () => el('section', { classe: 'bloco convite telao' }, el('h3', {}, 'E os outros?'), el('p', {}, 'Acompanhe no telão quem do grupo já abriu.'),
+        el('a', { classe: 'botao vazado largo', href: enderecoTelao(), aoTocar: marcarVolta }, 'Ver o telão'));
+    /** Voltou do telão: continua na mesma tela, sem repetir a abertura. */
+    function retomar() {
+        let v = null;
+        try { v = JSON.parse(sessionStorage.getItem('capsula_volta')); sessionStorage.removeItem('capsula_volta'); } catch (e) { return; }
+        if (!v || v.id !== id || !Number.isInteger(v.tela) || !podeAbrir()) return;
+        cap.aberta = true;
+        clearInterval(relogio);
+        $('capa').classList.add('sair');
+        $('som').hidden = false;
+        montarCapitulos();
+        $('cena').classList.add('aberta', 'entrar');
+        ir(v.tela);
+        $('livro').classList.add('ver');
+        const campo = document.getElementById('reflexao');
+        if (campo && v.texto) campo.value = v.texto;
+        addEventListener('pointerdown', () => CapsulaSom.tocar(), { once: true });
+    }
+    /** Com horário combinado, ninguém entra antes dele, nem quem já tinha aberto. */
+    const podeAbrir = () => T.jaChegou(cap.dataAbertura, agora()) || (cap.aberta && !T.temHorario(cap.eventoId));
     function pintarCapa() {
-        const pronta = cap.aberta || T.jaChegou(cap.dataAbertura, agora());
+        const pronta = podeAbrir();
         $('conta').hidden = pronta;
         $('abrir').hidden = !pronta;
         if (pronta) {
@@ -225,7 +257,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
 
     /* ---------- abertura ---------- */
     async function abrir() {
-        if (!cap.aberta && !T.jaChegou(cap.dataAbertura, agora())) return;
+        if (!podeAbrir()) return;
         $('abrir').disabled = true;
         $('capa').classList.add('sair');
         $('som').hidden = false;
@@ -399,6 +431,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         }
         caixa.append(el('button', { classe: 'botao claro largo', type: 'button', aoTocar: (e) => historia(e.currentTarget) }, 'Imagem para os Stories'),
             el('button', { classe: 'botao vazado largo', type: 'button', aoTocar: () => ir(0) }, 'Ver tudo de novo'));
+        if (!FESTIVO && cap.eventoId && !window.CAPSULA_TESTE?.prova) caixa.append(el('a', { classe: 'botao vazado largo', href: enderecoTelao(), aoTocar: marcarVolta }, 'Ver no telão quem já abriu'));
         art.append(caixa);
         return art;
     }
@@ -412,7 +445,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         const bloco = el('section', { classe: 'bloco' }, ...resposta.childNodes);
         const convite = window.CAPSULA_CONVITE ? el('section', { classe: 'bloco convite' }, el('h3', {}, 'E a próxima lata?'), el('p', {}, window.CAPSULA_PROXIMA ? `A turma já tem a próxima: ${CAPSULA_PROXIMA.nome}. Escreva hoje, ela abre em ${T.formatarData(CAPSULA_PROXIMA.dataAbertura)}.` : 'Escreva hoje a cápsula 2026 para 2027. Ela abre no Natal que vem.'),
             el('a', { classe: 'botao largo', href: CAPSULA_CONVITE }, window.CAPSULA_PROXIMA ? 'Fazer a minha' : 'Fazer a minha de 2027')) : null;
-        art.append(el('h2', { classe: 'bate' }, dizer('', `${primeiro()}, que ano!`, `${primeiro()}, que viagem!`)), el('p', { classe: 'fala' }, 'Seu vídeo está saindo do forno. Mostre para a turma.'), partilha, ...(convite ? [convite] : []), bloco);
+        art.append(el('h2', { classe: 'bate' }, dizer('', `${primeiro()}, que ano!`, `${primeiro()}, que viagem!`)), el('p', { classe: 'fala' }, 'Seu vídeo está saindo do forno. Mostre para a turma.'), partilha, ...(convite ? [convite] : []), ...(cap.eventoId && !window.CAPSULA_TESTE?.prova ? [blocoTelao()] : []), bloco);
         return art;
     }
 
@@ -459,6 +492,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
             cap = (await banco.ref(`capsulas/${id}`).once('value')).val();
             if (!cap) { erro('Cápsula não encontrada', 'Confira o link. Nada foi apagado.'); return; }
             evento = (cap.eventoId && (await banco.ref(`eventos/${cap.eventoId}`).once('value')).val()) || { nome: 'Cápsula do Tempo' };
+            cap = T.comHorario(cap, cap.eventoId); evento = T.comHorario(evento, cap.eventoId);
         } catch (e) { console.error(e); erro('Sem conexão', 'Verifique a internet e atualize a página. Sua cápsula continua guardada.'); return; }
         if (ehNatal(evento.dataAbertura ? evento : cap)) { location.replace('../capsula.html' + location.search); return; } // as do Natal vivem na raiz
         aplicarTema(evento.dataAbertura ? evento : cap);
@@ -473,6 +507,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         temFoto = !!(cap.foto || cap.fotoLocal);
         foto = cap.foto || cap.fotoLocal || arteDe(id);
         capa();
+        retomar();
     })();
 }
 </script>
