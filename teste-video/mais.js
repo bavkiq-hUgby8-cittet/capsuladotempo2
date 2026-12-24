@@ -71,7 +71,7 @@ window.Mais = (function () {
     /* ---------- gravação ---------- */
     let camera = null, largar = null;
     /** Desliga a câmera e o que estiver em andamento. Chamado ao mudar de pergunta. */
-    function sair() { largar?.(); largar = null; camera?.getTracks().forEach((t) => t.stop()); camera = null; }
+    function sair() { largar?.(); largar = null; camera?.getTracks().forEach((t) => t.stop()); camera = null; document.body.classList.remove('filmando'); }
     const gravadorDe = (fluxo) => {
         const tipo = TIPOS_VIDEO.find((t) => MediaRecorder.isTypeSupported?.(t));
         return new MediaRecorder(fluxo, { ...(tipo && { mimeType: tipo }), videoBitsPerSecond: 2.4e6, audioBitsPerSecond: 96e3 });
@@ -165,7 +165,9 @@ window.Mais = (function () {
                     const conta = el('b', { classe: 'contagem', hidden: '' }), falta = el('span', { classe: 'falta' }, `${LIMITE} s`);
                     const b = el('button', { type: 'button', classe: 'disparo', 'aria-label': 'Começar a gravar' }, el('i'));
                     const nota = el('p', { classe: 'sub meio' }, 'Toque no botão vermelho e olhe para a câmera.');
-                    mostrar(el('div', { classe: 'moldura' }, v, conta, falta), b, nota);
+                    document.body.classList.add('filmando'); // sem Continuar nem Pular na tela: um toque errado jogaria o vídeo fora
+                    const chega = el('button', { type: 'button', classe: 'pular', aoTocar: inicio }, 'Desligar a câmera');
+                    mostrar(el('div', { classe: 'moldura' }, v, conta, falta, b), nota, chega);
                     let g = null, contando = false;
                     b.addEventListener('click', async () => {
                         if (g) { if (Date.now() - g.ini > 1000) g.stop(); return; }
@@ -180,7 +182,7 @@ window.Mais = (function () {
                         este.onstop = () => { clearInterval(relogio); const dura = (Date.now() - este.ini) / 1000; largar = null; if (fora) return; sair(); mostrar(el('p', { classe: 'sub meio' }, 'Guardando o seu vídeo...')); aceitar(juntarPartes(partes, este), dura, capa); };
                         este.onerror = () => { fora = true; falhou('A gravação parou no meio. Tente de novo.'); };
                         largar = () => { fora = true; clearInterval(relogio); try { este.stop(); } catch (e) { /* já parou */ } };
-                        este.start(1000); b.classList.add('on'); b.setAttribute('aria-label', 'Parar a gravação'); nota.textContent = 'Gravando. Toque para parar antes.';
+                        este.start(1000); b.classList.add('on'); b.setAttribute('aria-label', 'Parar a gravação'); nota.textContent = 'Gravando. Toque no botão para parar antes.'; chega.textContent = 'Cancelar';
                         relogio = setInterval(() => {
                             const s = (Date.now() - este.ini) / 1000; falta.textContent = `${Math.max(0, Math.ceil(LIMITE - s))} s`; b.style.setProperty('--p', Math.min(1, s / LIMITE));
                             if (!capa && s > 1) capa = retratoDe(v);
