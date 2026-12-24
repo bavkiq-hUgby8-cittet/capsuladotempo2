@@ -14,12 +14,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="visual.css?v=32">
-<link rel="stylesheet" href="mais.css?v=1">
+<link rel="stylesheet" href="mais.css?v=33">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="comum.js?v=32"></script>
 <script src="site.js?v=32"></script>
-<script src="mais.js?v=1"></script>
+<script src="mais.js?v=33"></script>
 <script src="prazo.js?v=32"></script>
 <style>
 body { min-height: 100dvh; }
@@ -309,7 +309,7 @@ audio { width: 100%; }
     }
     const buscarPrazo = async () => { try { prazo = Prazo.de((await banco.ref('eventos').once('value')).val(), eventoId); pintarPrazo(); } catch (e) { /* sem internet: segue com o que já sabe */ } };
     /** O que a pessoa escreveu, em texto, para ela não perder nada se o guardião lacrar antes. */
-    const escrito = () => [evento.nome, ...PERGUNTAS.filter((q) => q.chave && !['foto', 'fotos', 'audio'].includes(q.chave) && temResposta(q.chave)).map((q) => { const v = r[q.chave]; return `${q.titulo}\n${q.chave === 'musica' ? [v.nome, v.artista].filter(Boolean).join(', ') : q.chave === 'recado' ? [v.para && `Para ${v.para}:`, v.texto].filter(Boolean).join(' ') : Array.isArray(v) ? v.join(', ') : v}`; })].join('\n\n');
+    const escrito = () => [evento.nome, ...PERGUNTAS.filter((q) => q.chave && !['foto', 'fotos', 'audio', 'desenho', 'video'].includes(q.chave) && temResposta(q.chave)).map((q) => { const v = r[q.chave]; return `${q.titulo}\n${q.chave === 'musica' ? [v.nome, v.artista].filter(Boolean).join(', ') : q.chave === 'recado' ? [v.para && `Para ${v.para}:`, v.texto].filter(Boolean).join(' ') : Array.isArray(v) ? v.filter(Boolean).join(', ') : v}`; })].join('\n\n');
     function fechou() {
         fechado = true; if (gravador) gravador.stop(); Mais.sair(); clearTimeout(espera); rascunho('gravar', { r, atual, chave: PERGUNTAS[atual] ? Mais.quem(PERGUNTAS[atual]) : null }); $('prazo').hidden = true; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
         const c = botao('Copiar o que escrevi', async () => { try { await navigator.clipboard.writeText(escrito()); c.textContent = 'Copiado'; } catch (e) { prompt('Copie:', escrito()); } }, 'largo');
