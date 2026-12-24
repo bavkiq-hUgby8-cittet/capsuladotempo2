@@ -16,10 +16,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@300;400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="visual.css?v=30">
 <link rel="stylesheet" href="retro.css?v=30">
+<link rel="stylesheet" href="mais.css?v=1">
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="comum.js?v=30"></script>
 <script src="site.js?v=30"></script>
+<script src="mais.js?v=1"></script>
 <script src="midia.js?v=30"></script>
 <script src="retro.js?v=30"></script>
 <script src="cartaz3d.js?v=30"></script>
@@ -222,10 +224,19 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         $('quando').textContent = `Abre em ${T.formatarDataHora(cap.dataAbertura)}, horário de Brasília. Guarde este link.`;
     }
 
+    /** Nas cápsulas novas, tudo o que a pessoa escreveu fica num cofre que o banco só libera na hora. */
+    async function abrirCofre() {
+        if (!cap.cofre || cap.cofreAberto) return;
+        cap = await Mais.abrirCofre(banco, id, cap);
+        temFoto = !!(cap.foto || cap.fotoLocal); if (temFoto) foto = cap.foto || cap.fotoLocal;
+        $('noQuadro').style.backgroundImage = `url("${foto.replace(/"/g, '%22')}")`;
+    }
+
     /* ---------- abertura ---------- */
     async function abrir() {
         if (!cap.aberta && !T.jaChegou(cap.dataAbertura, agora())) return;
         $('abrir').disabled = true;
+        try { await abrirCofre(); } catch (e) { console.error(e); $('abrir').disabled = false; $('quando').textContent = 'Quase lá. Espere alguns segundos e toque de novo.'; return; }
         $('capa').classList.add('sair');
         $('som').hidden = false;
         CapsulaSom.tocar();
@@ -276,6 +287,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
             $('livro').classList.add('retro');
             caps = Retro.cenas({ el, cap, primeiro, ano: ano(cap.dataCriacao), dia: diaPorExtenso(cap.dataCriacao), foto, temFoto, polaroide, audio, agora: agora(),
                 apostas: (a) => [...capituloApostas(a).querySelectorAll('.aposta')], voz: capituloVoz, carta: capituloCarta, fim: fimDaFesta });
+            Mais.encaixar(caps, { cap, ano: ano(cap.dataCriacao), primeiro: primeiro(), festivo: true });
             $('marcas').replaceChildren(...caps.map(() => el('i')));
             return;
         }
@@ -298,6 +310,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
         if (cap.recado?.texto) caps.push(() => el('article', { classe: 'cap' }, arte('amor'), el('h2', {}, cap.recado.para ? `Você deixou um recado para ${cap.recado.para}` : 'Você deixou um recado'), el('div', { classe: 'papel' }, cap.recado.texto), el('p', { classe: 'sub' }, 'Que tal mostrar agora?')));
         if ((cap.mensagemPessoal || '').trim()) caps.push(capituloCarta);
         caps.push(capituloFim);
+        Mais.encaixar(caps, { cap, ano: ano(cap.dataCriacao), primeiro: primeiro(), festivo: false });
         $('marcas').replaceChildren(...caps.map(() => el('i')));
     }
     function ir(n) {
