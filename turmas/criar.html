@@ -20,7 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="comum.js?v=32"></script>
 <script src="site.js?v=32"></script>
-<script src="midia.js?v=32"></script>
+<script src="midia.js?v=33"></script>
 <style>
 .topo { min-height: 36vh; display: grid; align-items: end; padding: 24px 20px 14px; background: linear-gradient(transparent 20%, var(--noite) 97%), url(img/t-larga.jpg) 78% 55%/cover; }
 .topo > div, main { width: 100%; max-width: 600px; margin: 0 auto; }
@@ -100,7 +100,7 @@ fieldset { border: 0; padding: 0; }
         $('porta').hidden = true; $('ficha').hidden = false; avisar('');
         $('dia').min = T.dataInputBrasilia(new Date(Date.now() + 864e5));
         try {
-            const eventos = Object.entries(await ler('eventos') || {}).filter(([, e]) => !ehNatal(e) && e.arquivado).sort((a, b) => (a[1].nome || '').localeCompare(b[1].nome || '', 'pt-BR'));
+            const eventos = Object.entries(await ler('eventos') || {}).filter(([, e]) => !e.prazoDe && !ehNatal(e) && e.arquivado).sort((a, b) => (a[1].nome || '').localeCompare(b[1].nome || '', 'pt-BR'));
             if (eventos.length) { $('anterior').replaceChildren(new Option('Não, é uma turma nova', ''), ...eventos.map(([id, e]) => new Option(e.nome, id))); $('caixaAnterior').hidden = false; }
         } catch (e) { console.error(e); }
         $('nome').focus({ preventScroll: true });

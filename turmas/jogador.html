@@ -19,7 +19,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="comum.js?v=32"></script>
 <script src="site.js?v=32"></script>
-<script src="midia.js?v=32"></script>
+<script src="midia.js?v=33"></script>
+<script src="prazo.js?v=32"></script>
 <style>
 body { min-height: 100dvh; }
 #pagina { max-width: 600px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; padding: calc(14px + env(safe-area-inset-top)) 20px 0; }
@@ -72,10 +73,13 @@ audio { width: 100%; }
 .conferir span:last-child { flex: none; color: var(--suave); } .conferir .ok { color: var(--vela) !important; font-weight: 700; }
 .endereco { overflow-wrap: anywhere; background: var(--mata); padding: 14px; border-radius: 12px; font-size: .98rem; }
 .erro { color: #ffb4a8; font-weight: 600; }
+#prazo { position: sticky; top: 0; z-index: 6; margin: calc(-14px - env(safe-area-inset-top)) -20px 14px; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; background: var(--vela); color: #2a2205; font-weight: 700; text-align: center; line-height: 1.3; font-variant-numeric: tabular-nums; }
+#prazo.corre { background: #fff; color: #a3200c; }
 </style>
 </head>
 <body>
 <div id="pagina">
+    <p id="prazo" role="timer" hidden></p>
     <header id="topo" hidden><div id="trilha"><i></i></div><p><span id="bloco"></span><span id="conta"></span></p></header>
     <main id="cartao" aria-live="polite"><p>Carregando...</p></main>
     <nav id="passos" hidden></nav>
@@ -237,7 +241,7 @@ audio { width: 100%; }
     }
     function capa() {
         $('topo').hidden = true; $('passos').hidden = true; const continua = (r.nome || '').trim();
-        $('cartao').replaceChildren(el('img', { classe: 'arte', src: imagem('larga'), alt: '', style: `height:clamp(170px,32dvh,300px)${TEMA === 'turma' ? ';object-position:82% 60%' : ''}` }), el('p', { classe: 'sub' }, n(`Edição ${A} para ${B}`, evento.nome)), el('h1', {}, continua ? `${continua.split(/\s+/)[0]}, vamos continuar?` : 'Sua cápsula do tempo'),
+        $('cartao').replaceChildren(el('img', { classe: 'arte', src: imagem('larga'), alt: '', style: `height:clamp(170px,32dvh,300px)${TEMA === 'turma' ? ';object-position:82% 60%' : ''}` }), el('p', { classe: 'sub' }, evento.nome), el('h1', {}, continua ? `${continua.split(/\s+/)[0]}, vamos continuar?` : 'Sua cápsula do tempo'),
             el('p', {}, `Responda hoje, lacre e só abra em ${T.formatarDataHora(evento.dataAbertura)}. É uma pergunta por tela, você pode pular qualquer uma, parar e voltar depois neste mesmo celular.`),
             botao(continua ? 'Continuar de onde parei' : 'Começar', () => ir(continua ? Math.max(0, r.parada ?? 0) : 0), 'largo'), ...(continua ? [el('button', { type: 'button', classe: 'pular', aoTocar: async () => { r = {}; await rascunho('apagar'); pintar(); } }, 'Começar uma nova, para outra pessoa')] : []));
     }
@@ -262,10 +266,10 @@ audio { width: 100%; }
             const volta = (await banco.ref(`capsulas/${id}/dataAbertura`).once('value')).val();
             if (volta !== evento.dataAbertura) throw new Error('não conferiu');
         } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Tentar de novo'; avisar('Não consegui guardar. Suas respostas continuam neste celular. Confira a internet e tente de novo.'); return; }
-        clearTimeout(espera); await rascunho('apagar'); pronto(id, capsula);
+        clearTimeout(espera); await rascunho('apagar'); pronto(id, capsula); pintarPrazo();
     }
     function pronto(id, c) {
-        const link = new URL(`${n('capsula', 'abrir')}.html?id=${id}`, location.href).href, dias = Math.ceil((Date.parse(evento.dataAbertura) - Date.now()) / 864e5), nome = c.nome.split(/\s+/)[0];
+        const link = new URL(`abrir.html?id=${id}`, location.href).href, dias = Math.ceil((Date.parse(evento.dataAbertura) - Date.now()) / 864e5), nome = c.nome.split(/\s+/)[0];
         atual = PERGUNTAS.length; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
         const copiar = botao('Copiar o link', async () => { try { await navigator.clipboard.writeText(link); copiar.textContent = 'Link copiado'; } catch (e) { prompt('Copie o link:', link); } }, 'vazado largo');
         $('cartao').replaceChildren(el('img', { classe: 'arte', src: imagem('lata'), alt: 'A lata fechada com fita', style: 'height:clamp(200px,38dvh,340px);object-position:50% 62%' }), el('h1', {}, `Lacrada, ${nome}!`), el('p', {}, `${dias === 1 ? 'Falta 1 dia' : `Faltam ${dias} dias`}. Guarde este link: é por ele que você abre a sua em ${T.formatarDataHora(evento.dataAbertura)}.`),
@@ -284,18 +288,37 @@ audio { width: 100%; }
     }
 
     /* ---------- início ---------- */
+    /* ---------- contagem do guardião: avisa, não fecha. Só o lacre do guardião fecha. ---------- */
+    let prazo = null, fechado = false;
+    function pintarPrazo() {
+        const p = $('prazo'); p.hidden = !prazo || fechado || atual >= PERGUNTAS.length; if (p.hidden) return;
+        const falta = prazo - Date.now(), t = falta <= 0 ? 'O guardião vai lacrar a qualquer momento. Termine e lacre a sua.' : `O guardião vai lacrar em ${Prazo.curto(prazo, Date.now())}`;
+        if (p.textContent !== t) p.textContent = t; p.classList.toggle('corre', falta < 18e5);
+    }
+    const buscarPrazo = async () => { try { prazo = Prazo.de((await banco.ref('eventos').once('value')).val(), eventoId); pintarPrazo(); } catch (e) { /* sem internet: segue com o que já sabe */ } };
+    /** O que a pessoa escreveu, em texto, para ela não perder nada se o guardião lacrar antes. */
+    const escrito = () => [evento.nome, ...PERGUNTAS.filter((q) => q.chave && !['foto', 'fotos', 'audio'].includes(q.chave) && temResposta(q.chave)).map((q) => { const v = r[q.chave]; return `${q.titulo}\n${q.chave === 'musica' ? [v.nome, v.artista].filter(Boolean).join(', ') : q.chave === 'recado' ? [v.para && `Para ${v.para}:`, v.texto].filter(Boolean).join(' ') : Array.isArray(v) ? v.join(', ') : v}`; })].join('\n\n');
+    function fechou() {
+        fechado = true; if (gravador) gravador.stop(); clearTimeout(espera); rascunho('gravar', { r, atual }); $('prazo').hidden = true; $('topo').hidden = true; $('passos').hidden = true; scrollTo(0, 0);
+        const c = botao('Copiar o que escrevi', async () => { try { await navigator.clipboard.writeText(escrito()); c.textContent = 'Copiado'; } catch (e) { prompt('Copie:', escrito()); } }, 'largo');
+        $('cartao').replaceChildren(el('h1', {}, 'O guardião lacrou a lata'), el('p', {}, `A sua ainda não tinha sido lacrada, então ela ficou de fora de ${evento.nome}.`), el('p', {}, 'Nada do que você fez se perdeu: textos, fotos e voz continuam guardados neste celular. Fale com quem organizou.'), c);
+    }
     const parar = (t, m) => { $('cartao').replaceChildren(el('h2', {}, t), el('p', {}, m)); };
     (async () => {
         if (window.bancoCapsula) $('passos').classList.add('teste');
         if (!eventoId) { parar('Link incompleto', 'Este endereço não tem o código da cápsula. Peça o link de novo a quem organizou.'); return; }
         try { evento = (await banco.ref(`eventos/${eventoId}`).once('value')).val(); } catch (e) { console.error(e); parar('Sem conexão', 'Verifique a internet e atualize a página.'); return; }
-        if (evento && ehNatal(evento)) { location.replace('../jogador.html' + location.search); return; }
+        if (evento && ehNatal(evento) && !evento.tema) { location.replace('../jogador.html' + location.search); return; }
         if (!evento) { parar('Não achei esta cápsula', 'Confira o link com quem organizou.'); return; }
+        if (evento.arquivado && !T.jaChegou(evento.dataAbertura)) { const g = await rascunho('ler'); if ((g?.r?.nome || '').trim()) { r = g.r; aplicarTema(evento); A = anoDe(TEMA === 'turma' ? Date.now() : evento.dataCriacao || Date.now()); B = anoDe(evento.dataAbertura); montarPerguntas(); atual = g.atual; fechou(); return; } }
         if (evento.arquivado || T.jaChegou(evento.dataAbertura)) { parar('Esta edição já foi lacrada', `A abertura é em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Use o link pessoal da sua cápsula.`); return; }
         aplicarTema(evento); A = anoDe(TEMA === 'turma' ? Date.now() : evento.dataCriacao || Date.now()); B = anoDe(evento.dataAbertura); montarPerguntas();
         if (TEMA === 'turma') document.title = `Cápsula do Tempo: ${evento.nome}`;
         const g = await rascunho('ler'); if (g?.r) { r = g.r; r.parada = g.atual; }
         pintar();
+        await buscarPrazo(); setInterval(pintarPrazo, 1000); setInterval(buscarPrazo, 30000);
+        // Se o guardião lacrar no meio de um envio, espera o envio terminar: ou a cápsula entrou, ou a pessoa vê o aviso.
+        banco.ref(`eventos/${eventoId}/arquivado`).on('value', (s) => { if (s.val() !== true) return; const olhar = () => { if (fechado || atual >= PERGUNTAS.length) return; if (document.querySelector('#passos .seguir')?.disabled) { setTimeout(olhar, 1500); return; } fechou(); }; olhar(); });
     })();
 }
 </script>

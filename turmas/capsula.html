@@ -20,7 +20,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="comum.js?v=32"></script>
 <script src="site.js?v=32"></script>
-<script src="midia.js?v=32"></script>
+<script src="midia.js?v=33"></script>
 <script src="retro.js?v=32"></script>
 <script src="cartaz3d.js?v=32"></script>
 <script src="compartilhar.js?v=32"></script>
@@ -494,7 +494,7 @@ textarea { width: 100%; min-height: 120px; border-radius: 12px; border: 2px soli
             evento = (cap.eventoId && (await banco.ref(`eventos/${cap.eventoId}`).once('value')).val()) || { nome: 'Cápsula do Tempo' };
             cap = T.comHorario(cap, cap.eventoId); evento = T.comHorario(evento, cap.eventoId);
         } catch (e) { console.error(e); erro('Sem conexão', 'Verifique a internet e atualize a página. Sua cápsula continua guardada.'); return; }
-        if (ehNatal(evento.dataAbertura ? evento : cap)) { location.replace('../capsula.html' + location.search); return; } // as do Natal vivem na raiz
+        if (ehNatal(evento.dataAbertura ? evento : cap) && !evento.tema) { location.replace('../capsula.html' + location.search); return; } // as do Natal vivem na raiz
         aplicarTema(evento.dataAbertura ? evento : cap);
         if (TEMA === 'turma') {
             // O convite da família não vale aqui: só aparece se esta mesma turma já tiver a próxima cápsula.
