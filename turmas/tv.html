@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Acompanhe as aberturas das cápsulas ao vivo</title>
 <meta property="og:title" content="Acompanhe as aberturas das cápsulas ao vivo">
-<meta property="og:description" content="Aqui aparece quem já abriu a sua. As do Acqua Bella abrem em 24/12/2026, a partir das 22h.">
+<meta property="og:description" content="Aqui aparece quem já abriu a sua. Toque para acompanhar com a turma.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://bavkiq-hugby8-cittet.github.io/capsuladotempo2/turmas/img/telao-previa.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -125,6 +125,19 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
 .tela.ver #turma span { animation: brotar .6s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(.3s + var(--n) * .16s); }
 @media (max-width: 700px) { #fatos { flex-direction: column; } #fatos div { max-width: none; width: 100%; flex: none; } }
 @media (max-width: 700px) { #inicio { max-width: none; justify-content: flex-end; padding-bottom: 14vh; background: linear-gradient(transparent, rgba(8,18,13,.9) 60%); } #mural header { display: block; } #varal { overflow: hidden auto; align-content: start; padding: 4px 0; } }
+/* Convite no telão: quem ainda não fez aponta a câmera e faz a próxima. Aberto a todos, sem senha. */
+#convite { position: fixed; z-index: 4; right: 2.4vw; top: 10vh; width: clamp(190px, 17vw, 400px); padding: 1vw 1vw 1.1vw; border-radius: 1.2vw; background: #fff; color: #12291f; text-align: center; text-decoration: none; box-shadow: 0 1.4vh 3.4vh rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity 1s; }
+html.convida:not([data-tela]) #convite, html.convida[data-tela=inicio] #convite, html.convida[data-tela=mural] #convite { opacity: 1; pointer-events: auto; }
+#convite b { display: block; font: 400 clamp(1.05rem, 1.65vw, 2.3rem)/1.08 var(--titulo); margin-bottom: .7vw; }
+#convite span { display: block; font-weight: 700; font-size: clamp(.86rem, 1.05vw, 1.4rem); line-height: 1.2; margin-top: .6vw; }
+#conviteQr img, #conviteQr canvas, #convidarQr img, #convidarQr canvas { width: 100%; height: auto; image-rendering: pixelated; }
+html.convida #mural { padding-right: calc(clamp(190px, 17vw, 400px) + 4.6vw); }
+#convidar { display: flex; align-items: center; justify-content: center; gap: 5vw; }
+#convidarQr { flex: none; width: min(64vh, 40vw); padding: 3vh; border-radius: 3vh; background: #fff; }
+#convidar h2 { font-size: clamp(2rem, 5vw, 6rem); line-height: 1.05; text-align: left; max-width: 9em; margin-bottom: 3vh; }
+#convidar p { font-size: clamp(1.2rem, 2.2vw, 2.7rem); line-height: 1.35; max-width: 18em; }
+html.festa #convite b, html.festa #convidar h2 { font-family: 'Titan One', sans-serif; } html.festa #convite b { color: #b3240f; } html.festa #convidar h2 { color: #ffd23f; }
+@media (max-width: 700px) { #convite { left: 14px; right: 14px; top: 12px; width: auto; padding: 12px 16px; border-radius: 14px; } #convite b { margin: 0; font-size: 1.12rem; } #convite span, #conviteQr { display: none; } html.convida #mural { padding-right: 5vw; padding-top: 84px; } }
 </style>
 </head>
 <body>
@@ -144,6 +157,8 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
 <section class="tela painel-tv" id="quem"><h2 id="quemTitulo"></h2><div id="turma"></div></section>
 <section class="tela painel-tv" id="palavras"><h2 id="maisGuardou">O que a família mais guardou</h2><div id="nuvem"></div></section>
 <section class="tela painel-tv" id="numeros"><h2>A turma em números</h2><div id="fatos"></div></section>
+<section class="tela painel-tv" id="convidar"><div id="convidarQr"></div><div><h2 id="convidarTitulo"></h2><p>Aponte a câmera do celular e responda por lá, no seu tempo. <span id="convidarQuando"></span></p></div></section>
+<a id="convite" target="_blank" rel="noopener"><b id="conviteTitulo"></b><div id="conviteQr"></div><span>Aponte a câmera do celular</span></a>
 <section class="tela" id="destaque" aria-live="polite"></section>
 <dialog id="janela" aria-labelledby="qrNome"><h2 id="qrNome"></h2><p>Aponte a câmera do celular</p><div id="qr"></div><button class="botao largo" id="fechar" type="button">Fechar</button></dialog>
 <div id="barra"><button id="volta" type="button" hidden>Voltar para a minha cápsula</button><button id="simular" type="button" hidden>Simular alguém abrindo</button><button id="cheia" type="button">Tela cheia</button></div>
@@ -174,7 +189,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
     const fila = [];
     let mostrando = false;
 
-    const ver = (id) => document.querySelectorAll('.tela').forEach((t) => { if (t.id !== 'destaque') t.classList.toggle('ver', t.id === id); });
+    const ver = (id) => { document.documentElement.dataset.tela = id; document.querySelectorAll('.tela').forEach((t) => { if (t.id !== 'destaque') t.classList.toggle('ver', t.id === id); }); };
     const linkDe = (p) => new URL(`capsula.html?id=${encodeURIComponent(p.id)}${teste ? CAPSULA_TESTE.sufixo : ''}`, location.href).href;
 
     // Lê só nome, situação e foto. As cartas, os áudios e as respostas nunca vêm para a TV.
@@ -203,13 +218,37 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         if (TEMA === 'turma') $('maisGuardou').textContent = 'O que a turma mais guardou';
         if (FESTIVO) { Mural.vivo(); montarTurma(); }
         $('aviso').hidden = true;
-        $('sub').textContent = `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} ${dizer('um pedaço daquele dia', 'segredo, promessa e aposta')}.`;
+        $('sub').textContent = !pessoas.length ? `${evento.nome}. Seja a primeira pessoa a guardar a sua.` : `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} ${dizer('um pedaço daquele dia', 'segredo, promessa e aposta')}.`;
         montarVaral();
         if (!pintarInicio()) { const r = setInterval(() => { if (pintarInicio()) clearInterval(r); }, 1000); }
         addEventListener('resize', medir);
+        convidar(); setInterval(() => convidar(true), 60000);
         pessoas.forEach((p) => banco.ref(`capsulas/${p.id}/aberta`).on('value', (s) => {
             if (s.val() && !p.aberta) { p.aberta = true; if (muralAberto) { fila.push(p); proximo(); } }
         }));
+    }
+    /* ---------- convite para quem ainda não fez: a próxima edição ou, sem ela, esta mesma enquanto recebe ---------- */
+    const aceita = (e) => !!e && !e.arquivado && Date.parse(e.dataAbertura) > agora();
+    async function alvoDoConvite(denovo) {
+        const eventos = Object.fromEntries(Object.entries(await ler('eventos') || {}).map(([k, e]) => [k, T.comHorario(e, k)]));
+        const e = proximaEdicao(eventos, eventoId, agora()) || (aceita(eventos[eventoId]) ? { ...eventos[eventoId], id: eventoId } : null);
+        return e ? { ...e, link: new URL(`fazer.html?evento=${encodeURIComponent(e.id)}`, location.href).href } : null;
+    }
+    let noConvite = '';
+    async function convidar(denovo) {
+        let alvo; try { alvo = await alvoDoConvite(denovo); } catch (e) { console.error(e); return; }
+        if ((alvo?.link || '') === noConvite) return;
+        noConvite = alvo?.link || '';
+        document.documentElement.classList.toggle('convida', !!alvo);
+        if (alvo) {
+            const ano = new Intl.DateTimeFormat('pt-BR', { timeZone: T.FUSO, year: 'numeric' }).format(new Date(alvo.dataAbertura));
+            $('conviteTitulo').textContent = `Faça a sua cápsula para ${ano}`;
+            $('convidarTitulo').textContent = `Faça a sua cápsula para ${ano}`;
+            $('convidarQuando').textContent = `Ela só abre em ${T.formatarDataHora(alvo.dataAbertura)}.`;
+            $('convite').href = alvo.link;
+            for (const q of ['conviteQr', 'convidarQr']) { $(q).replaceChildren(); new QRCode($(q), { text: alvo.link, width: 1024, height: 1024, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L }); $(q).removeAttribute('title'); }
+        }
+        medir();
     }
     function pintarInicio() {
         const chegou = T.jaChegou(evento.dataAbertura, agora());
@@ -237,8 +276,8 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
     function girarPrograma() {
         clearTimeout(programa);
         if (mostrando || fila.length) { programa = setTimeout(girarPrograma, 3000); return; }
-        const roda = ['mural', 'palavras', 'mural', 'numeros', 'mural', 'quem'], tela = roda[passoPrograma++ % roda.length];
-        if (tela === 'palavras' && !Mural.pintarNuvem($('nuvem'), abertas()) || tela === 'numeros' && !Mural.pintarDestaques($('fatos'), abertas(), anoDaCapsula())) { girarPrograma(); return; }
+        const roda = ['mural', 'palavras', 'mural', 'convidar', 'mural', 'numeros', 'mural', 'quem'], tela = roda[passoPrograma++ % roda.length];
+        if (tela === 'convidar' && (!noConvite || innerWidth <= 700) || tela === 'palavras' && !Mural.pintarNuvem($('nuvem'), abertas()) || tela === 'numeros' && !Mural.pintarDestaques($('fatos'), abertas(), anoDaCapsula())) { girarPrograma(); return; }
         ver(tela); if (tela === 'mural') medir();
         programa = setTimeout(girarPrograma, tela === 'mural' ? 24000 : 13000);
     }

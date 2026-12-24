@@ -114,7 +114,7 @@ fieldset { border: 0; padding: 0; }
         if (!dataAbertura || Date.parse(dataAbertura) < Date.now() + 36e5) { avisar('Escolha um dia e uma hora que ainda não passaram.'); $('dia').focus(); return; }
         const b = $('criar'); b.disabled = true; b.textContent = 'Criando...';
         const id = `evt_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
-        const evento = { nome, dataCriacao: new Date().toISOString(), dataAbertura, arquivado: false, tema };
+        const evento = { nome, dataCriacao: new Date().toISOString(), dataAbertura, abreEm: Date.parse(dataAbertura), arquivado: false, tema };
         if (tema === 'turma' && $('anterior').value) evento.anterior = $('anterior').value;
         try {
             await gravar(`eventos/${id}`, evento);
