@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="festa grupo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b4a52">
+<title>Painel das cápsulas</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=33">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="comum.js?v=33"></script>
+<script src="banco.js?v=33"></script>
+<script src="midia.js?v=33"></script>
+<script src="prazo.js?v=33"></script>
+<style>
+.topo { min-height: 25vh; display: grid; align-items: end; padding: 24px 20px 14px; background: linear-gradient(transparent 5%, var(--noite) 96%), url(img/t-festa.jpg) 50% 42%/cover; }
+.topo > div, main { width: 100%; max-width: 680px; margin: 0 auto; }
+.topo h1 { font-size: clamp(2rem, 8vw, 3rem); }
+main { padding: 14px 20px calc(80px + env(safe-area-inset-bottom)); }
+main h2 { font-size: 1.75rem; } main h3 { font: 700 1.14rem/1.3 var(--texto); margin: 28px 0 10px; }
+label, legend { display: block; font-weight: 700; margin-bottom: 6px; }
+input[type=text], input[type=password], input[type=date], input[type=time], select { width: 100%; min-height: 54px; border-radius: 14px; border: 2px solid rgba(255,250,240,.45); background: var(--mata); padding: 10px 16px; color-scheme: dark; }
+form { display: grid; gap: 18px; } fieldset { border: 0; padding: 0; }
+.suave { color: var(--suave); }
+.voltar { min-height: 44px; margin: 0 0 6px -4px; padding: 4px; color: var(--suave); text-decoration: underline; text-underline-offset: 4px; }
+.grupos { display: grid; gap: 12px; padding: 0; list-style: none; margin: 14px 0 22px; }
+.grupos button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; text-align: left; background: var(--mata); border-radius: 18px; padding: 16px 18px; }
+.grupos button:hover { background: var(--lata); }
+.grupos b { font-size: 1.2rem; line-height: 1.25; overflow-wrap: anywhere; } .grupos .n { font-size: 1.5rem; font-weight: 700; color: var(--vela); grid-row: span 2; align-self: center; text-align: center; line-height: 1.05; } .grupos .n small { display: block; font-size: .8rem; font-weight: 600; color: var(--suave); }
+.grupos .e { color: var(--suave); font-size: 1rem; } .grupos .e.corre { color: var(--vela); font-weight: 700; }
+.dupla { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; } .meio { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.visuais { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.visuais label { position: relative; margin: 0; border-radius: 16px; overflow: hidden; background: var(--mata); box-shadow: inset 0 0 0 2px rgba(255,250,240,.35); cursor: pointer; }
+.visuais img { width: 100%; height: 112px; object-fit: cover; object-position: 82% 60%; } .visuais span { display: block; padding: 10px 12px 12px; font-weight: 700; } .visuais small { display: block; font-weight: 400; color: var(--suave); }
+.visuais input { position: absolute; opacity: 0; } .visuais label:has(:checked) { box-shadow: inset 0 0 0 4px var(--vela); background: var(--lata); } .visuais label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.conta { background: var(--mata); border-radius: 18px; padding: 18px; margin-top: 16px; }
+.conta .num { font: 700 clamp(2.6rem, 13vw, 4rem)/1 var(--texto); font-variant-numeric: tabular-nums; color: var(--vela); margin: 4px 0 6px; }
+.conta .botoes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; } .conta .botoes3 .botao { padding: 10px 4px; min-height: 50px; }
+.conta .linha { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 14px; } .conta select { width: auto; }
+.pilha { display: grid; gap: 10px; }
+.pessoas { list-style: none; padding: 0; } .pessoas li { border-top: 1px solid rgba(255,250,240,.2); padding: 6px 0; }
+.pessoas summary { min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; list-style: none; font-weight: 600; font-size: 1.1rem; } .pessoas summary::-webkit-details-marker { display: none; } .pessoas summary span:last-child { color: var(--suave); font-weight: 400; font-size: .98rem; }
+.tres { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; padding: 6px 0 12px; } .tres .botao { min-height: 48px; padding: 8px 6px; }
+.lacre { margin-top: 34px; padding-top: 22px; border-top: 2px dashed rgba(255,250,240,.35); }
+.lacre .botao { margin-top: 12px; background: #fffaf0; color: #a3200c; } .lacre .botao:hover { background: #fff; }
+.erro { color: #ffd0c8; font-weight: 700; margin-top: 14px; }
+dialog { margin: auto; border: 0; border-radius: 22px; padding: 26px 22px; text-align: center; width: min(92vw, 430px); max-height: 92dvh; overflow: auto; background: #fff; color: #12291f; } dialog::backdrop { background: rgba(4,30,34,.86); }
+dialog h2 { font-size: 1.6rem; margin-bottom: 8px; overflow-wrap: anywhere; } dialog .pilha { margin-top: 18px; } dialog .botao.vazado { background: #eef3f0; color: #12291f; box-shadow: none; } dialog .botao.vazado:hover { background: #dfe8e3; }
+#qr { display: grid; place-items: center; margin: 16px auto 4px; width: min(100%, 300px); } #qr img, #qr canvas { width: 100%; height: auto; image-rendering: pixelated; }
+#recado { position: fixed; z-index: 70; left: 50%; bottom: 44px; transform: translateX(-50%); background: #fff; color: #12291f; border-radius: 14px; padding: 12px 18px; font-weight: 700; width: max-content; max-width: 92vw; }
+</style>
+</head>
+<body>
+<header class="topo"><div><h1 id="titulo">Suas cápsulas</h1></div></header>
+<main id="tela" aria-live="polite"></main>
+<dialog id="janela" aria-labelledby="jTitulo"><h2 id="jTitulo"></h2><p id="jTexto"></p><div id="qr"></div><div class="pilha" id="jBotoes"></div></dialog>
+<p id="recado" role="status" hidden></p>
+<script>
+{
+    const BANCO = 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com';
+    const SENHA_HASH = '6c15e05d827338688001f2d44dd0284eacf55fe612251824b2dbdf1ade106928';
+    const $ = (id) => document.getElementById(id), T = CapsulaTempo, teste = window.bancoCapsula, agora = () => Date.now();
+    let eventos = {}, gente = {}, relogio = 0, ronda = 0;
+
+    async function ler(caminho, chaves) {
+        if (teste) return (await teste.ref(caminho).once('value')).val();
+        const r = await fetch(`${BANCO}/${caminho}.json${chaves ? '?shallow=true' : ''}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
+        return r.json();
+    }
+    async function gravar(caminho, valor) {
+        if (teste) return teste.ref(caminho).set(valor);
+        const r = await fetch(`${BANCO}/${caminho}.json`, { method: 'PUT', body: JSON.stringify(valor) });
+        if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
+    }
+    function el(tag, dados = {}, ...filhos) {
+        const e = document.createElement(tag);
+        for (const [k, v] of Object.entries(dados)) { if (k === 'aoTocar') e.addEventListener('click', v); else if (k === 'classe') e.className = v; else if (v !== false && v != null) e.setAttribute(k, v); }
+        e.append(...filhos.flat().filter((f) => f != null && f !== false)); return e;
+    }
+    const botao = (t, fn, classe = '') => el('button', { type: 'button', classe: `botao ${classe}`, aoTocar: fn }, t);
+    const recado = (t) => { $('recado').textContent = t; $('recado').hidden = false; clearTimeout(recado.t); recado.t = setTimeout(() => { $('recado').hidden = true; }, 2800); };
+    const copiar = async (t, dito) => { try { await navigator.clipboard.writeText(t); recado(dito); } catch (e) { prompt('Copie:', t); } };
+    const zap = (t) => open(`https://wa.me/?text=${encodeURIComponent(t)}`, '_blank', 'noopener');
+    const erro = (t) => { let p = document.querySelector('.erro'); if (!p) { p = el('p', { classe: 'erro', role: 'alert' }); $('tela').append(p); } p.textContent = t; p.scrollIntoView({ block: 'nearest' }); };
+    const ano = (e) => new Intl.DateTimeFormat('pt-BR', { timeZone: T.FUSO, year: 'numeric' }).format(new Date(e.dataAbertura));
+    const passou = (e) => T.jaChegou(e.dataAbertura, agora());
+    const recebe = (e) => !e.arquivado && !passou(e);
+    const pessoasDe = (id) => Object.values(gente).filter((p) => p.eventoId === id).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    const fizeram = (n) => (n === 0 ? 'Ninguém fez ainda' : n === 1 ? '1 pessoa já fez' : `${n} pessoas já fizeram`);
+    const linkConvite = (id) => new URL(`${eventos[id].tema === 'natal' ? 'convite-natal' : 'convite'}.html?evento=${encodeURIComponent(id)}`, location.href).href;
+    const linkTelao = (id) => new URL(`tv.html?evento=${encodeURIComponent(id)}`, location.href).href;
+    const linkPessoa = (p) => new URL(`abrir.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+    function chamada(id) {
+        const e = eventos[id], p = Prazo.de(eventos, id), corre = p && p > agora();
+        return `Faça a sua cápsula do tempo para ${ano(e)}! ${corre ? `O guardião vai lacrar a cápsula (${e.nome}) em ${Prazo.curto(p, agora())}, em ${Prazo.quando(p)}.` : p ? `O guardião vai lacrar a cápsula (${e.nome}) a qualquer momento.` : `É a cápsula ${e.nome}.`} Você responde agora no celular e ela só abre em ${T.formatarDataHora(e.dataAbertura)}, horário de Brasília: ${linkConvite(id)}`;
+    }
+
+    /** Lê os grupos e, de cada cápsula, só o nome e a situação. Cartas, fotos e áudios não são baixados. */
+    async function carregar() {
+        eventos = Object.fromEntries(Object.entries(await ler('eventos') || {}).map(([id, e]) => [id, T.comHorario(e, id)]));
+        const ids = Object.keys(await ler('capsulas', true) || {});
+        await Promise.all(ids.map(async (id) => {
+            const b = `capsulas/${encodeURIComponent(id)}`;
+            if (gente[id]) { gente[id].aberta = gente[id].aberta || !!await ler(`${b}/aberta`); return; }
+            const [eventoId, nome, sobrenome, aberta] = await Promise.all(['eventoId', 'nome', 'sobrenome', 'aberta'].map((k) => ler(`${b}/${k}`)));
+            gente[id] = { id, eventoId, nome: `${nome || ''} ${sobrenome || ''}`.trim() || 'Sem nome', aberta: !!aberta };
+        }));
+    }
+
+    /* ---------- lista de grupos ---------- */
+    function estado(id) {
+        const e = eventos[id], p = Prazo.de(eventos, id);
+        if (passou(e)) return ['Já pode abrir', ''];
+        if (e.arquivado) return [`Lacrada. Abre em ${T.formatarDataHora(e.dataAbertura)}`, ''];
+        if (p && p > agora()) return [`Faltam ${Prazo.curto(p, agora())} para lacrar`, 'corre'];
+        if (p) return ['O prazo acabou. Falta você lacrar', 'corre'];
+        return ['Recebendo cápsulas', ''];
+    }
+    function telaLista() {
+        $('titulo').textContent = 'Suas cápsulas';
+        const ids = Object.keys(Prazo.grupos(eventos)).sort((a, b) => recebe(eventos[b]) - recebe(eventos[a]) || (eventos[a].dataCriacao < eventos[b].dataCriacao ? 1 : -1));
+        $('tela').replaceChildren(
+            botao('Criar um grupo', () => { location.hash = 'novo'; }, 'largo'),
+            ids.length ? el('ul', { classe: 'grupos' }, ids.map((id) => { const [t, c] = estado(id), n = pessoasDe(id).length; return el('li', {}, el('button', { type: 'button', aoTocar: () => { location.hash = `grupo/${id}`; } }, el('b', {}, eventos[id].nome), el('span', { classe: 'n' }, String(n), el('small', {}, n === 1 ? 'fez' : 'fizeram')), el('span', { classe: `e ${c}`, 'data-estado': id }, t))); }))
+                : el('p', { classe: 'suave', style: 'margin-top:18px' }, 'Nenhum grupo ainda. Crie o primeiro: pode ser uma família, um condomínio, um time.'));
+    }
+
+    /* ---------- criar ---------- */
+    function telaNovo() {
+        $('titulo').textContent = 'Um grupo novo';
+        const nome = el('input', { type: 'text', id: 'nome', maxlength: 60, placeholder: 'Ex.: Família Silva 2026', autocomplete: 'off' });
+        const dia = el('input', { type: 'date', id: 'dia', min: T.dataInputBrasilia(new Date(agora() + 864e5)) }), hora = el('input', { type: 'time', id: 'hora', value: '22:00' });
+        dia.value = `${new Date().getFullYear() + 1}-12-24`;
+        const visual = (v, t, s, img, m) => el('label', {}, el('input', { type: 'radio', name: 'tema', value: v, checked: m }), el('img', { src: img, alt: '' }), el('span', {}, t, el('small', {}, s)));
+        const resumo = el('p', { classe: 'suave' }), b = el('button', { type: 'submit', classe: 'botao largo' }, 'Criar o grupo');
+        const quando = () => { const q = Date.parse(`${dia.value}T${hora.value || '12:00'}:00-03:00`); return Number.isFinite(q) ? new Date(q).toISOString() : null; };
+        const f = el('form', {}, el('div', {}, el('label', { for: 'nome' }, 'Nome do grupo'), nome), el('div', { classe: 'dupla' }, el('div', {}, el('label', { for: 'dia' }, 'Dia de abrir'), dia), el('div', {}, el('label', { for: 'hora' }, 'Hora'), hora)),
+            el('fieldset', {}, el('legend', {}, 'Visual'), el('div', { classe: 'visuais' }, visual('turma', 'Festa', 'Serve para qualquer data', 'img/t-larga.jpg', ''), visual('natal', 'Natal', 'Para abrir em 24 ou 25/12', 'img/larga.jpg'))), resumo, b);
+        const tema = () => f.querySelector('[name=tema]:checked').value;
+        const atualizar = () => { const q = quando(); resumo.textContent = q && nome.value.trim() ? `Abre em ${T.formatarDataHora(q)}, horário de Brasília. Confira bem: depois de criado, nome, data e visual não mudam.` : ''; };
+        f.addEventListener('input', atualizar);
+        f.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const n = nome.value.trim().replace(/\s+/g, ' '), q = quando();
+            if (!n) { erro('Escreva o nome do grupo.'); nome.focus(); return; }
+            if (!q || Date.parse(q) < agora() + 36e5) { erro('Escolha um dia e uma hora que ainda não passaram.'); dia.focus(); return; }
+            if (tema() === 'natal' && !/-12-2[45]$/.test(dia.value)) { erro('O visual de Natal fala em "Natal que vem". Escolha 24 ou 25 de dezembro, ou use o visual Festa.'); return; }
+            if (Object.values(Prazo.grupos(eventos)).some((e) => recebe(e) && e.nome.toLowerCase() === n.toLowerCase())) { erro('Já existe um grupo aberto com esse nome. Volte à lista e use o que está lá, ou mude o nome.'); return; }
+            b.disabled = true; b.textContent = 'Criando...';
+            const id = `evt_${agora()}_${Math.random().toString(36).slice(2, 11)}`;
+            try {
+                await gravar(`eventos/${id}`, { nome: n, dataCriacao: new Date(agora()).toISOString(), dataAbertura: q, abreEm: Date.parse(q), arquivado: false, tema: tema() });
+                if (await ler(`eventos/${id}/dataAbertura`) !== q) throw new Error('não conferiu');
+                eventos[id] = await ler(`eventos/${id}`);
+            } catch (e) { console.error(e); b.disabled = false; b.textContent = 'Tentar de novo'; erro('Não consegui criar. Confira a internet e tente de novo.'); return; }
+            location.hash = `grupo/${id}`; recado('Grupo criado');
+        });
+        $('tela').replaceChildren(el('button', { type: 'button', classe: 'voltar', aoTocar: () => { location.hash = ''; } }, 'Todos os grupos'), f);
+    }
+
+    /* ---------- um grupo ---------- */
+    async function porPrazo(id, ms, dito) {
+        const [k, v] = Prazo.registro(id, eventos[id].nome, ms, agora());
+        try { await gravar(`eventos/${k}`, v); if (await ler(`eventos/${k}/prazoDe`) !== id) throw new Error('não conferiu'); eventos[k] = v; rota(); recado(dito); }
+        catch (e) { console.error(e); erro('Não consegui gravar a contagem. Confira a internet e tente de novo.'); }
+    }
+    function blocoContagem(id) {
+        const p = Prazo.de(eventos, id);
+        if (!p) {
+            const horas = el('select', { 'aria-label': 'Quantas horas' }, [1, 2, 3, 6, 12, 24, 48].map((h) => new Option(`${h} ${h === 1 ? 'hora' : 'horas'}`, h, h === 12, h === 12)));
+            return el('section', { classe: 'conta' }, el('p', {}, 'Quando quiser, ligue a contagem. Ela aparece no convite, no formulário e no telão. Quem lacra é você: no fim do prazo nada fecha sozinho.'), el('div', { classe: 'linha' }, botao('Começar a contagem', () => porPrazo(id, agora() + horas.value * Prazo.H, 'Contagem ligada')), horas));
+        }
+        const acabou = p <= agora();
+        return el('section', { classe: 'conta' }, el('p', { id: 'cTexto' }, acabou ? 'O prazo acabou. O grupo continua recebendo até você lacrar.' : 'Falta para lacrar'), el('p', { classe: 'num', id: 'cNum', hidden: acabou ? '' : null }), el('p', { classe: 'suave' }, `Prazo: ${Prazo.quando(p)}`),
+            el('div', { classe: 'botoes3' }, [1, 3, 12].map((h) => botao(`+ ${h}h`, () => porPrazo(id, Math.max(p, agora()) + h * Prazo.H, `Prazo esticado em ${h} ${h === 1 ? 'hora' : 'horas'}`), 'vazado'))));
+    }
+    function janela(titulo, texto, botoes, qr) {
+        $('jTitulo').textContent = titulo; $('jTexto').textContent = texto || ''; $('qr').replaceChildren(); $('qr').hidden = !qr;
+        if (qr) { new QRCode($('qr'), { text: qr, width: 1024, height: 1024, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.L }); $('qr').removeAttribute('title'); }
+        $('jBotoes').replaceChildren(...botoes, botao(qr ? 'Fechar' : 'Ainda não', () => $('janela').close(), qr ? 'largo' : 'vazado largo'));
+        if (!$('janela').open) $('janela').showModal();
+    }
+    async function pedirLacre(id) {
+        try { await carregar(); } catch (e) { erro('Sem conexão. Confira a internet e tente de novo.'); return; }
+        const e = eventos[id], l = pessoasDe(id), p = Prazo.de(eventos, id);
+        if (!l.length) { erro('Ninguém fez a cápsula ainda. Não há o que lacrar.'); return; }
+        const b = botao(l.length === 1 ? 'Sim, lacrar com 1 pessoa' : `Sim, lacrar com ${l.length} pessoas`, async () => {
+            b.disabled = true; b.textContent = 'Lacrando...';
+            try { await gravar(`eventos/${id}/arquivado`, true); if (await ler(`eventos/${id}/arquivado`) !== true) throw new Error('não conferiu'); eventos[id].arquivado = true; }
+            catch (err) { console.error(err); b.disabled = false; b.textContent = 'Tentar de novo'; return; }
+            $('janela').close(); rota(); festejar(); recado('Lacrada!');
+        }, 'largo');
+        janela(`Lacrar ${e.nome}?`, `${fizeram(l.length)}: ${l.slice(0, 12).map((x) => x.nome.split(' ')[0]).join(', ')}${l.length > 12 ? ` e mais ${l.length - 12}` : ''}. ${p && p > agora() ? `A contagem ainda tem ${Prazo.curto(p, agora())}. ` : ''}Depois disso ninguém mais entra, quem estiver escrevendo fica de fora, e não dá para desfazer.`, [b]);
+    }
+    function telaGrupo(id) {
+        const e = eventos[id]; if (!e || e.prazoDe) { location.hash = ''; return; }
+        const l = pessoasDe(id), link = linkConvite(id), abertos = new Set([...document.querySelectorAll('.pessoas details[open]')].map((d) => d.dataset.id));
+        $('titulo').textContent = e.nome;
+        const pessoa = (p) => el('li', {}, el('details', { 'data-id': p.id, open: abertos.has(p.id) ? '' : null }, el('summary', {}, el('span', {}, p.nome), el('span', {}, p.aberta ? 'Já abriu' : 'Fechada')), el('div', { classe: 'tres' },
+            botao('WhatsApp', () => zap(`Oi, ${p.nome.split(' ')[0]}! Este é o link da sua Cápsula do Tempo (${e.nome}). ${passou(e) ? 'Já pode abrir!' : `Ela abre em ${T.formatarDataHora(e.dataAbertura)}, horário de Brasília.`} É só sua, não passe adiante: ${linkPessoa(p)}`)),
+            botao('Copiar', () => copiar(linkPessoa(p), `Link de ${p.nome.split(' ')[0]} copiado`), 'vazado'), botao('QR', () => janela(p.nome, 'Aponte a câmera do celular', [], linkPessoa(p)), 'vazado'))));
+        $('tela').replaceChildren(...[
+            el('button', { type: 'button', classe: 'voltar', aoTocar: () => { location.hash = ''; } }, 'Todos os grupos'),
+            el('p', {}, passou(e) ? `Pode abrir desde ${T.formatarDataHora(e.dataAbertura)}.` : `${e.arquivado ? 'Lacrada. ' : ''}Abre em ${T.formatarDataHora(e.dataAbertura)}, horário de Brasília.`),
+            recebe(e) && blocoContagem(id),
+            recebe(e) && [el('h3', {}, 'Chamar as pessoas'), el('div', { classe: 'pilha' }, botao('Mandar o convite no WhatsApp', () => zap(chamada(id)), 'largo'), el('div', { classe: 'meio' }, botao('Copiar convite', () => copiar(chamada(id), 'Convite copiado, com o link'), 'vazado'), botao('Ver o QR', () => janela(e.nome, 'Aponte a câmera do celular', [], link), 'vazado')))],
+            el('h3', {}, 'Telão'), el('div', { classe: 'meio' }, el('a', { classe: 'botao vazado', href: linkTelao(id), target: '_blank', rel: 'noopener' }, 'Abrir o telão'), botao('Copiar link', () => copiar(linkTelao(id), 'Link do telão copiado'), 'vazado')),
+            el('h3', {}, fizeram(l.length)), l.length ? el('ul', { classe: 'pessoas' }, l.map(pessoa)) : el('p', { classe: 'suave' }, 'Os nomes aparecem aqui conforme cada um lacra a sua.'),
+            recebe(e) && el('section', { classe: 'lacre' }, el('h2', {}, 'Lacrar o grupo'), el('p', { classe: 'suave' }, 'Fecha a lata de todos. Depois disso ninguém mais entra.'), botao('Lacrar', () => pedirLacre(id), 'largo'))].flat().filter(Boolean));
+        pulsar();
+    }
+
+    /* ---------- relógio e rotas ---------- */
+    const grupoAtual = () => location.hash.startsWith('#grupo/') ? decodeURIComponent(location.hash.slice(7)) : null;
+    let tinhaAcabado = false;
+    function pulsar() {
+        document.querySelectorAll('[data-estado]').forEach((s) => { const [t, c] = estado(s.dataset.estado); s.textContent = t; s.className = `e ${c}`; });
+        const id = grupoAtual(), p = id && Prazo.de(eventos, id), n = $('cNum'); if (!p || !n) { tinhaAcabado = false; return; }
+        const q = Prazo.partes(p, agora()); n.textContent = `${q.horas}:${Prazo.dois(q.minutos)}:${Prazo.dois(q.segundos)}`;
+        if (q.acabou && !tinhaAcabado && !n.hidden) { tinhaAcabado = true; rota(); }
+    }
+    function rota() {
+        const id = grupoAtual();
+        if (id) telaGrupo(id); else if (location.hash === '#novo') telaNovo(); else telaLista();
+    }
+    async function entrar() {
+        $('tela').replaceChildren(el('p', {}, 'Carregando...'));
+        try { await carregar(); } catch (e) { console.error(e); $('tela').replaceChildren(el('p', {}, 'Não consegui carregar. Confira a internet e atualize a página. Nada foi alterado.')); return; }
+        addEventListener('hashchange', () => { rota(); scrollTo(0, 0); }); rota();
+        clearInterval(relogio); relogio = setInterval(pulsar, 1000);
+        // Quem acabou de lacrar aparece sozinho, sem fechar o que está aberto na tela.
+        clearInterval(ronda); ronda = setInterval(async () => { if (document.hidden || $('janela').open || location.hash === '#novo') return; const antes = JSON.stringify([eventos, gente]); try { await carregar(); } catch (e) { return; } if (JSON.stringify([eventos, gente]) !== antes && !$('janela').open && location.hash !== '#novo') rota(); }, 20000);
+    }
+    function porta() {
+        const s = el('input', { type: 'password', id: 'senha', autocomplete: 'current-password' }), f = el('form', {}, el('div', {}, el('label', { for: 'senha' }, 'Senha do guardião'), s), el('button', { type: 'submit', classe: 'botao largo' }, 'Entrar'));
+        f.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.value.trim().toLowerCase())))].map((b) => b.toString(16).padStart(2, '0')).join(''); s.value = '';
+            if (h !== SENHA_HASH) { erro('Senha incorreta. Tente de novo.'); return; }
+            sessionStorage.setItem('capsula_guardiao', 'ok'); entrar();
+        });
+        $('tela').replaceChildren(f);
+    }
+    aplicarTema({ tema: 'turma' });
+    if (teste || sessionStorage.getItem('capsula_guardiao') === 'ok') entrar(); else porta();
+}
+</script>
+</body>
+</html>
