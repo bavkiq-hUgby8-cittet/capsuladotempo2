@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="festa grupo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4a52">
+<meta name="robots" content="noindex">
+<title>Prova do Acqua Bella</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=31">
+<style>
+.topo { min-height: 40vh; display: grid; align-items: end; padding: 24px 20px 14px; background: linear-gradient(transparent 20%, var(--noite) 97%), url(img/t-festa.jpg) 50% 40%/cover; }
+.topo > div, main { width: 100%; max-width: 680px; margin: 0 auto; }
+.topo h1 { font-size: clamp(2rem, 8vw, 3.1rem); }
+main { padding: 10px 20px calc(60px + env(safe-area-inset-bottom)); }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+input { width: 100%; min-height: 54px; border-radius: 14px; border: 2px solid rgba(255,250,240,.45); background: var(--mata); padding: 10px 16px; margin-bottom: 12px; }
+.nota { margin: 0 0 18px; color: var(--suave); }
+ul { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); margin-top: 16px; }
+li a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; padding: 10px 12px 10px 18px; border-radius: 16px; background: var(--mata); color: var(--claro); text-decoration: none; font-weight: 700; font-size: 1.08rem; }
+li a:hover { background: var(--lata); }
+li span { flex: none; background: var(--fita); border-radius: 999px; padding: 7px 16px; font-size: .98rem; }
+#aviso { padding: 14px 0; }
+</style>
+</head>
+<body>
+<header class="topo"><div><h1>Acqua Bella de verdade</h1></div></header>
+<main>
+    <form id="porta" hidden>
+        <label for="senha">Senha do guardião</label>
+        <input id="senha" type="password" autocomplete="current-password">
+        <button class="botao largo" type="submit">Entrar</button>
+    </form>
+    <section id="painel" hidden>
+        <p class="nota">Aqui você vê a cápsula de verdade no visual novo. É só leitura: nada é gravado, e abrir por aqui não marca nenhuma como aberta.</p>
+        <a class="botao vazado largo" id="tv">Ver na TV da sala</a>
+        <ul id="lista"></ul>
+    </section>
+    <p id="aviso" role="status"></p>
+</main>
+<script>
+    // Página de prova. Para retirar do site, apague prova.html e prova.js.
+    const BANCO = 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com';
+    const EVENTO = 'evt_1765586149779_o42hq67ae';
+    const SENHA_HASH = '6c15e05d827338688001f2d44dd0284eacf55fe612251824b2dbdf1ade106928';
+    const $ = (id) => document.getElementById(id);
+    // Só GET, e só nome e evento de cada cápsula. O conteúdo é lido apenas quando você abre uma.
+    const ler = async (c) => { const r = await fetch(`${BANCO}/${c}`, { method: 'GET', cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+    async function mostrar() {
+        const voltar = new URLSearchParams(location.search).get('voltar');
+        if (voltar && /^(capsula|tv)\.html\?[\w=&%-]+$/.test(voltar)) { location.replace(voltar); return; }
+        $('porta').hidden = true;
+        $('aviso').textContent = 'Carregando a lista...';
+        try {
+            const ids = Object.keys(await ler('capsulas.json?shallow=true') || {});
+            const todas = await Promise.all(ids.map(async (id) => {
+                const base = `capsulas/${encodeURIComponent(id)}`;
+                if (await ler(`${base}/eventoId.json`) !== EVENTO) return null;
+                const [nome, sobrenome] = await Promise.all([ler(`${base}/nome.json`), ler(`${base}/sobrenome.json`)]);
+                return { id, nome: `${nome || ''} ${sobrenome || ''}`.trim() || 'Sem nome' };
+            }));
+            const gente = todas.filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+            $('lista').replaceChildren(...gente.map((p) => {
+                const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('span');
+                a.href = `capsula.html?id=${encodeURIComponent(p.id)}&prova=1`;
+                s.textContent = 'Abrir';
+                a.append(p.nome, s); li.append(a);
+                return li;
+            }));
+            $('tv').href = `tv.html?evento=${EVENTO}&prova=1`;
+            $('painel').hidden = false;
+            $('aviso').textContent = `${gente.length} cápsulas.`;
+        } catch (e) { console.error(e); $('aviso').textContent = 'Não consegui carregar. Confira a internet e atualize a página.'; }
+    }
+    $('porta').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode($('senha').value.trim().toLowerCase())))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        $('senha').value = '';
+        if (hash !== SENHA_HASH) { $('aviso').textContent = 'Senha incorreta. Tente de novo.'; return; }
+        $('aviso').textContent = '';
+        sessionStorage.setItem('capsula_guardiao', 'ok');
+        mostrar();
+    });
+    if (sessionStorage.getItem('capsula_guardiao') === 'ok') mostrar(); else $('porta').hidden = false;
+</script>
+</body>
+</html>

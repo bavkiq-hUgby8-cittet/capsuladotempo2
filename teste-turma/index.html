@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="festa grupo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4a52">
+<meta name="robots" content="noindex">
+<title>Teste: cápsulas para qualquer turma</title>
+<meta property="og:title" content="Teste: cápsulas para qualquer turma">
+<meta property="og:image" content="https://bavkiq-hugby8-cittet.github.io/capsuladotempo2/teste-turma/img/t-previa.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=31">
+<style>
+.topo { min-height: 52vh; display: grid; align-items: end; padding: 24px max(20px, calc(50vw - 520px)); background: linear-gradient(transparent 35%, rgba(11,74,82,.75) 74%, var(--noite)), url(img/t-larga.jpg) 80% 45%/cover; }
+.topo h1 { font-size: clamp(2.2rem, 8vw, 4.2rem); text-shadow: 0 2px 20px rgba(0,30,34,.7); }
+main { padding: 14px max(20px, calc(50vw - 520px)) 80px; }
+h2 { font-size: 1.7rem; margin: 26px 0 12px; }
+.vias { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.via { display: grid; align-content: space-between; gap: 14px; background: var(--mata); border-radius: 18px; padding: 20px; }
+.via h3 { font-size: 1.35rem; margin-bottom: 4px; } .via p { color: var(--suave); }
+.nota { color: var(--suave); }
+</style>
+</head>
+<body>
+<header class="topo"><div><h1>Cápsulas para qualquer turma</h1></div></header>
+<main>
+<p class="nota">Aqui é teste: nomes e respostas inventados, e nada vai para o site de verdade.</p>
+<h2>Acqua Bella</h2>
+<div class="vias">
+    <section class="via"><div><h3>Abrir uma de exemplo</h3><p>Com som ligado, da lata ao vídeo dos Stories.</p></div><a class="botao" href="capsula.html?id=cap_ex_caio&quando=dia">Abrir a do Caio</a></section>
+    <section class="via"><div><h3>Telão</h3><p>Bandeirinhas e papel picado. O botão no canto simula alguém abrindo.</p></div><a class="botao" href="tv.html?evento=evt_teste_acqua_2025&quando=dia">Abrir o telão</a></section>
+    <section class="via"><div><h3>As 5 de verdade</h3><p>Só leitura, com a senha do painel. Abrir por aqui não marca nenhuma.</p></div><a class="botao vazado" href="prova.html">Ver as de verdade</a></section>
+</div>
+<h2>Turma nova</h2>
+<div class="vias">
+    <section class="via"><div><h3>1. Criar</h3><p>Você dá o nome e o dia, e sai com o link para mandar.</p></div><a class="botao" href="criar.html">Criar uma turma</a></section>
+    <section class="via"><div><h3>2. Fazer a sua</h3><p>O formulário que a turma recebe, sem Natal nem família.</p></div><a class="botao" href="fazer.html?evento=evt_teste_volei">Fazer uma cápsula</a></section>
+    <section class="via"><div><h3>3. Entregar</h3><p>A lista com o link de cada pessoa da turma.</p></div><a class="botao vazado" href="entrega.html?evento=evt_teste_volei">Ver a lista</a></section>
+    <section class="via"><div><h3>4. No dia</h3><p>Como abre uma cápsula feita no formulário novo.</p></div><a class="botao" href="capsula.html?id=cap_ex_duda&quando=dia">Abrir a da Duda</a></section>
+</div>
+<p style="margin-top:26px"><button class="botao vazado" type="button" onclick="localStorage.removeItem('capsula_teste_turma_v1'); localStorage.removeItem('capsula_enviados'); this.textContent = 'Pronto, tudo fechado de novo';">Recomeçar o teste</button></p>
+</main>
+</body>
+</html>
