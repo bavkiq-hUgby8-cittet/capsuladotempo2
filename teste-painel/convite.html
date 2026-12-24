@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b4a52">
+<title>Faça a sua cápsula do tempo para 2027</title>
+<meta property="og:title" content="Faça a sua cápsula do tempo para 2027">
+<meta property="og:description" content="O guardião vai lacrar. Entre e deixe a sua antes disso.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bavkiq-hugby8-cittet.github.io/capsuladotempo2/teste-painel/img/convite-turma.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=33">
+<script src="comum.js?v=33"></script>
+<script src="banco.js?v=33"></script>
+<script src="midia.js?v=33"></script>
+<script src="prazo.js?v=33"></script>
+<style>
+html { height: 100%; } body { min-height: 100dvh; display: grid; grid-template-rows: minmax(210px, 1fr) auto; }
+#arte { background: url(img/larga.jpg) 78% 55%/cover; position: relative; } html.grupo #arte { background-image: url(img/t-larga.jpg); }
+#arte::after { content: ''; position: absolute; inset: auto 0 0; height: 45%; background: linear-gradient(transparent, var(--noite)); }
+main { width: 100%; max-width: 620px; margin: 0 auto; padding: 0 22px calc(34px + env(safe-area-inset-bottom)); position: relative; }
+#grupo { font-weight: 700; color: var(--vela); font-size: 1.12rem; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2.2rem, 9.4vw, 3.4rem); margin: 6px 0 14px; } html.festa h1 { font-family: 'Titan One', sans-serif; line-height: 1.06; }
+#relogio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 18px; max-width: 420px; }
+#relogio div { background: var(--mata); border-radius: 16px; padding: 14px 6px 10px; text-align: center; }
+#relogio b { display: block; font: 700 clamp(2.3rem, 12vw, 3.2rem)/1 var(--texto); font-variant-numeric: tabular-nums; color: var(--vela); } #relogio span { color: var(--suave); font-size: .98rem; }
+#aviso { font-size: 1.16rem; font-weight: 600; margin-bottom: 14px; } #sobre { color: var(--suave); margin: 16px 0 0; }
+#fazer { font-size: 1.2rem; min-height: 62px; }
+</style>
+</head>
+<body>
+<div id="arte"></div>
+<main>
+    <p id="grupo">&nbsp;</p>
+    <h1 id="titulo">Carregando...</h1>
+    <p id="aviso"></p>
+    <div id="relogio" role="timer" hidden><div><b id="h"></b><span>horas</span></div><div><b id="m"></b><span>min</span></div><div><b id="s"></b><span>seg</span></div></div>
+    <a class="botao largo" id="fazer" hidden>Fazer a minha</a>
+    <p id="sobre"></p>
+</main>
+<script>
+{
+    const BANCO = 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com', $ = (id) => document.getElementById(id), T = CapsulaTempo, id = new URLSearchParams(location.search).get('evento');
+    let evento, prazo = null;
+    async function ler(c) { if (window.bancoCapsula) return (await bancoCapsula.ref(c).once('value')).val(); const r = await fetch(`${BANCO}/${c}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+    function pintar() {
+        const fechou = evento.arquivado || T.jaChegou(evento.dataAbertura), q = prazo && Prazo.partes(prazo, Date.now()), ano = new Intl.DateTimeFormat('pt-BR', { timeZone: T.FUSO, year: 'numeric' }).format(new Date(evento.dataAbertura));
+        const por = (k, t) => { if ($(k).textContent !== t) $(k).textContent = t; };
+        por('grupo', evento.nome); document.title = `Cápsula do Tempo: ${evento.nome}`;
+        $('fazer').hidden = fechou; $('relogio').hidden = fechou || !q || q.acabou;
+        if (fechou) { por('titulo', 'O guardião já lacrou esta cápsula'); por('aviso', `Ela abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília.`); por('sobre', 'Se você já fez a sua, use o seu link pessoal para abrir no dia. Se não deu tempo, fale com quem organizou.'); return; }
+        por('titulo', `Faça a sua cápsula do tempo para ${ano}`);
+        por('aviso', !q ? 'O guardião vai lacrar em breve.' : q.acabou ? 'O guardião vai lacrar a qualquer momento. Corra!' : 'O guardião vai lacrar em');
+        if (q && !q.acabou) { por('h', String(q.horas)); por('m', Prazo.dois(q.minutos)); por('s', Prazo.dois(q.segundos)); }
+        por('sobre', `Você responde agora, com foto e voz, e ela só abre em ${T.formatarDataHora(evento.dataAbertura)}. Leva uns minutos e dá para parar e voltar.`);
+        $('fazer').href = `jogador.html?evento=${encodeURIComponent(id)}`;
+    }
+    async function buscar() { const todos = await ler('eventos') || {}; evento = todos[id]; prazo = Prazo.de(todos, id); }
+    (async () => {
+        try { await buscar(); } catch (e) { console.error(e); $('titulo').textContent = 'Sem conexão'; $('aviso').textContent = 'Verifique a internet e atualize a página.'; return; }
+        if (!evento) { $('titulo').textContent = 'Não achei esta cápsula'; $('aviso').textContent = 'Confira o link com quem organizou.'; return; }
+        aplicarTema(evento); pintar(); setInterval(pintar, 1000); setInterval(() => buscar().catch(() => {}), 30000);
+    })();
+}
+</script>
+</body>
+</html>

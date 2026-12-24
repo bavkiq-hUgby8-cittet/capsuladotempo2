@@ -112,7 +112,7 @@ window.proximaEdicao = (eventos, id, agora) => {
     const base = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f\d]/g, '').toLowerCase().replace(/\W+/g, ' ').trim();
     const este = eventos?.[id];
     if (!este) return null;
-    const achados = Object.entries(eventos).filter(([k, e]) => k !== id && e && !e.arquivado && Date.parse(e.dataAbertura) > agora && !ehNatal(e) && (e.anterior === id || (base(e.nome) && base(e.nome) === base(este.nome))));
+    const achados = Object.entries(eventos).filter(([k, e]) => k !== id && e && !e.prazoDe && !e.arquivado && Date.parse(e.dataAbertura) > agora && !ehNatal(e) && (e.anterior === id || (base(e.nome) && base(e.nome) === base(este.nome))));
     achados.sort((a, b) => (b[1].anterior === id) - (a[1].anterior === id) || (a[1].dataAbertura < b[1].dataAbertura ? -1 : 1));
     return achados[0] ? { id: achados[0][0], ...achados[0][1] } : null;
 };

@@ -119,7 +119,7 @@
         mostrar();
     }
 
-    const linkDe = (p) => new URL(`${p.eventoId === 'evt_1765586149779_o42hq67ae' ? 'turmas/abrir' : 'capsula'}.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+    const linkDe = (p) => new URL(`${eventos[p.eventoId]?.tema ? 'turmas/abrir' : 'capsula'}.html?id=${encodeURIComponent(p.id)}`, location.href).href;
 
     function mostrar() {
         const evento = eventos[$('evento').value];
@@ -131,7 +131,7 @@
         $('quando').textContent = `${passou ? 'Já pode abrir, desde' : 'Abre em'} ${CapsulaTempo.formatarDataHora(evento.dataAbertura)} (Brasília). ` +
             `${lista.length} ${lista.length === 1 ? 'cápsula' : 'cápsulas'}, ${abertas} já ${abertas === 1 ? 'aberta' : 'abertas'}. ` +
             (passou ? 'É só mandar o link de cada um.' : 'Pode mandar o link antes: ele mostra a contagem até a hora.');
-        $('tv').href = `tv.html?evento=${encodeURIComponent($('evento').value)}${window.bancoCapsula ? CAPSULA_TESTE.sufixo : ''}`;
+        $('tv').href = `${evento.tema ? 'turmas/' : ''}tv.html?evento=${encodeURIComponent($('evento').value)}${window.bancoCapsula ? CAPSULA_TESTE.sufixo : ''}`;
         $('lista').replaceChildren(...lista.map((p) => linhaDe(p, evento)));
     }
 

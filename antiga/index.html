@@ -2604,7 +2604,7 @@
             };
 
             database.ref('eventos').on('value', (snapshot) => {
-                eventosData = Object.fromEntries(Object.entries(snapshot.val() || {}).map(([id, e]) => [id, CapsulaTempo.comHorario(e, id)]));
+                eventosData = Object.fromEntries(Object.entries(snapshot.val() || {}).filter(([, e]) => !e?.prazoDe).map(([id, e]) => [id, CapsulaTempo.comHorario(e, id)]));
                 renderizarEventos();
             }, falhaLeitura);
             

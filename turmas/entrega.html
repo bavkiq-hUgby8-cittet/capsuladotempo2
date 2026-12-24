@@ -11,7 +11,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="comum.js?v=32"></script>
     <script src="site.js?v=32"></script>
-    <script src="midia.js?v=32"></script>
+    <script src="midia.js?v=33"></script>
     <link rel="stylesheet" href="visual.css?v=32">
     <style>
         .telao { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; } .telao .botao { box-sizing: border-box; width: 100%; height: 54px; padding: 0 10px; margin: 0 !important; align-self: center; }
@@ -112,7 +112,7 @@
             return;
         }
         const comGente = Object.entries(eventos)
-            .filter(([id, e]) => !ehNatal(e) && (pessoas.some((p) => p.eventoId === id) || aberto(e)))
+            .filter(([id, e]) => !e.prazoDe && (!ehNatal(e) || e.tema) && (pessoas.some((p) => p.eventoId === id) || aberto(e)))
             .sort((a, b) => a[1].dataAbertura < b[1].dataAbertura ? -1 : 1);
         if (!comGente.length) { avisar('Nenhuma cápsula ainda.'); return; }
         $('evento').replaceChildren(...comGente.map(([id, e]) => new Option(e.nome, id)));
@@ -128,8 +128,8 @@
     /** Ainda recebe cápsulas novas. */
     const aberto = (e) => !e.arquivado && Date.parse(e.dataAbertura) > Date.now();
     // Na turma, os links passam por abrir.html e fazer.html: a prévia no WhatsApp sai sem Natal.
-    const linkDe = (p) => new URL(`${ehNatal(eventos[p.eventoId]) ? 'capsula' : 'abrir'}.html?id=${encodeURIComponent(p.id)}`, location.href).href;
-    const linkFazer = (id) => new URL(`${ehNatal(eventos[id]) ? 'jogador' : 'fazer'}.html?evento=${encodeURIComponent(id)}`, location.href).href;
+    const linkDe = (p) => new URL(`abrir.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+    const linkFazer = (id) => new URL(`fazer.html?evento=${encodeURIComponent(id)}`, location.href).href;
 
     function mostrar() {
         const evento = eventos[$('evento').value];

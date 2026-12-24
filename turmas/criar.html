@@ -6,13 +6,21 @@
 <meta name="theme-color" content="#0b4a52">
 <meta name="robots" content="noindex">
 <title>Criar cápsula para uma turma</title>
+<meta property="og:title" content="Crie a Cápsula do Tempo da sua turma">
+<meta property="og:description" content="Escolha o nome e o dia de abrir, e mande o link para todo mundo.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://bavkiq-hugby8-cittet.github.io/capsuladotempo2/turmas/img/t-previa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pacifico&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="visual.css?v=32">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="comum.js?v=32"></script>
 <script src="site.js?v=32"></script>
-<script src="midia.js?v=32"></script>
+<script src="midia.js?v=33"></script>
 <style>
 .topo { min-height: 36vh; display: grid; align-items: end; padding: 24px 20px 14px; background: linear-gradient(transparent 20%, var(--noite) 97%), url(img/t-larga.jpg) 78% 55%/cover; }
 .topo > div, main { width: 100%; max-width: 600px; margin: 0 auto; }
@@ -92,7 +100,7 @@ fieldset { border: 0; padding: 0; }
         $('porta').hidden = true; $('ficha').hidden = false; avisar('');
         $('dia').min = T.dataInputBrasilia(new Date(Date.now() + 864e5));
         try {
-            const eventos = Object.entries(await ler('eventos') || {}).filter(([, e]) => !ehNatal(e) && e.arquivado).sort((a, b) => (a[1].nome || '').localeCompare(b[1].nome || '', 'pt-BR'));
+            const eventos = Object.entries(await ler('eventos') || {}).filter(([, e]) => !e.prazoDe && !ehNatal(e) && e.arquivado).sort((a, b) => (a[1].nome || '').localeCompare(b[1].nome || '', 'pt-BR'));
             if (eventos.length) { $('anterior').replaceChildren(new Option('Não, é uma turma nova', ''), ...eventos.map(([id, e]) => new Option(e.nome, id))); $('caixaAnterior').hidden = false; }
         } catch (e) { console.error(e); }
         $('nome').focus({ preventScroll: true });
@@ -106,7 +114,7 @@ fieldset { border: 0; padding: 0; }
         if (!dataAbertura || Date.parse(dataAbertura) < Date.now() + 36e5) { avisar('Escolha um dia e uma hora que ainda não passaram.'); $('dia').focus(); return; }
         const b = $('criar'); b.disabled = true; b.textContent = 'Criando...';
         const id = `evt_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
-        const evento = { nome, dataCriacao: new Date().toISOString(), dataAbertura, arquivado: false, tema };
+        const evento = { nome, dataCriacao: new Date().toISOString(), dataAbertura, abreEm: Date.parse(dataAbertura), arquivado: false, tema };
         if (tema === 'turma' && $('anterior').value) evento.anterior = $('anterior').value;
         try {
             await gravar(`eventos/${id}`, evento);
