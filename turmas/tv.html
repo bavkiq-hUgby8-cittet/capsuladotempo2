@@ -128,6 +128,8 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
 /* Convite no telão: quem ainda não fez aponta a câmera e faz a próxima. Aberto a todos, sem senha. */
 #convite { position: fixed; z-index: 4; right: 2.4vw; top: 10vh; width: clamp(190px, 17vw, 400px); padding: 1vw 1vw 1.1vw; border-radius: 1.2vw; background: #fff; color: #12291f; text-align: center; text-decoration: none; box-shadow: 0 1.4vh 3.4vh rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity 1s; }
 html.convida:not([data-tela]) #convite, html.convida[data-tela=inicio] #convite, html.convida[data-tela=mural] #convite { opacity: 1; pointer-events: auto; }
+/* Nunca dois QR ao mesmo tempo: some quando o de uma pessoa ou uma abertura toma a tela. */
+html.convida:has(#janela[open]) #convite, html.convida:has(#destaque.ver) #convite { opacity: 0; pointer-events: none; transition-duration: .15s; }
 #convite b { display: block; font: 400 clamp(1.05rem, 1.65vw, 2.3rem)/1.08 var(--titulo); margin-bottom: .7vw; }
 #convite span { display: block; font-weight: 700; font-size: clamp(.86rem, 1.05vw, 1.4rem); line-height: 1.2; margin-top: .6vw; }
 #conviteQr img, #conviteQr canvas, #convidarQr img, #convidarQr canvas { width: 100%; height: auto; image-rendering: pixelated; }
