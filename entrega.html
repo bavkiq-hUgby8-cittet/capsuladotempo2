@@ -108,7 +108,7 @@
         }
         const comGente = Object.entries(eventos)
             .filter(([id]) => pessoas.some((p) => p.eventoId === id))
-            .sort((a, b) => a[1].dataAbertura < b[1].dataAbertura ? -1 : 1);
+            .sort((a, b) => a[1].dataAbertura === b[1].dataAbertura ? (b[0] === CAPSULA_EVENTO) - (a[0] === CAPSULA_EVENTO) : a[1].dataAbertura < b[1].dataAbertura ? -1 : 1);
         if (!comGente.length) { avisar('Nenhuma cápsula ainda.'); return; }
         $('evento').replaceChildren(...comGente.map(([id, e]) => new Option(e.nome, id)));
         // Começa no próximo a abrir (até dois dias depois da festa ele ainda é o da vez).
