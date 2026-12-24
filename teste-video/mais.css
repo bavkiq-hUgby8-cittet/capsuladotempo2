@@ -31,3 +31,4 @@
 .instantanea.dedo { background: #fbf8f1; padding: 12px 12px 6px; width: min(88vw, 440px); margin: 10px auto 20px; rotate: -1.4deg; } .instantanea.dedo img { width: 100%; display: block; }
 .tocar-video { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 96px; height: 96px; border-radius: 50%; background: var(--fita, #a32c40); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 26px rgba(0,0,0,.5); } .tocar-video[hidden] { display: none; } .tocar-video svg { width: 44px; height: 44px; }
 .cap .moldura, .r .moldura { margin-bottom: 18px; } .cap .moldura ~ .sub, .cap .moldura ~ .botao { text-align: center; } .cap .moldura ~ .botao, .r .moldura ~ .botao { width: 100%; margin-top: 12px; }
+.sub + .duelos { margin-top: 14px; }
