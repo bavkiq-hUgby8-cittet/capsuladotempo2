@@ -27,6 +27,7 @@ html, body { height: 100%; overflow: hidden; }
 @keyframes aproximar { from { transform: scale(1); } to { transform: scale(1.09); } }
 html.festa #f-lata { background-image: url(img/f-larga.jpg); }
 html.festa #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/f-festa.jpg); }
+html.grupo #varal { display: flex; flex-wrap: wrap; justify-content: center; }
 html.grupo #f-lata { background-image: url(img/t-larga.jpg); }
 html.grupo #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/t-festa.jpg); }
 html.festa #mural { background: radial-gradient(120% 100% at 50% 0, #14808a, #0b4a52 75%); }
@@ -245,7 +246,7 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
         const quantas = extenso[n] || String(n);
         await espera(1500);
         $('f-cidade').classList.add('ver');
-        for (const [t, ms] of [...(FESTIVO ? [[`Esta é a cápsula de ${anoDaCapsula()}!`, 4200]] : []), [dizer('Lembra do último Natal?', 'Lembra do Natal passado?', 'Lembra daquele dia?'), 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} ${dizer('uma carta para o futuro', 'para o futuro e prometeram de tudo')}.`, 5600], [dizer('O futuro é hoje.', 'Hora de conferir quem cumpriu!'), 4000]]) {
+        for (const [t, ms] of [...(FESTIVO ? [[dizer('', `Esta é a cápsula de ${anoDaCapsula()}!`, `${evento.nome}!`), 4200]] : []), [dizer('Lembra do último Natal?', 'Lembra do Natal passado?', 'Lembra daquele dia?'), 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} ${dizer('uma carta para o futuro', 'para o futuro e prometeram de tudo')}.`, 5600], [dizer('O futuro é hoje.', 'Hora de conferir quem cumpriu!'), 4000]]) {
             $('texto').textContent = t;
             $('texto').classList.remove('nova'); void $('texto').offsetWidth; $('texto').classList.add('nova');
             await espera(ms);
@@ -297,8 +298,11 @@ html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; tex
             const lado = Math.min((L - gx * (col - 1)) / col, (A - gy * (lin - 1)) / lin / 1.22);
             if (lado > melhor[1]) melhor = [col, lado];
         }
+        const lado = Math.floor(Math.min(melhor[1], innerHeight * .42));
         v.style.setProperty('--col', melhor[0]);
-        v.style.setProperty('--lado', `${Math.floor(Math.min(melhor[1], innerHeight * .42))}px`);
+        v.style.setProperty('--lado', `${lado}px`);
+        // Turma: a última fileira incompleta fica no centro.
+        if (TEMA === 'turma') v.style.paddingInline = `${Math.max(0, (L - melhor[0] * lado - (melhor[0] - 1) * innerWidth * .016) / 2 - 2)}px`;
     }
     const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('chamada').textContent = a === pessoas.length && a ? 'Todo mundo abriu a sua' : 'Pegue o seu celular e abra a sua'; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
     async function comFoto(p, figura) {
