@@ -208,8 +208,8 @@ audio { width: 100%; }
             g.append(b, tempo, nota); return [g];
         },
         conferir() {
-            const l = el('ul', { classe: 'conferir' }, ...PERGUNTAS.map((q, i) => NOMES[q.chave] ? el('li', {}, el('button', { type: 'button', aoTocar: () => { revendo = true; ir(i); } }, el('span', {}, NOMES[q.chave]), el('span', { classe: temResposta(q.chave) ? 'ok' : '' }, temResposta(q.chave) ? 'Guardado' : 'Em branco'))) : null).filter(Boolean));
-            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Toque numa linha para completar ou trocar.`), l];
+            const l = el('ul', { classe: 'conferir' }, ...PERGUNTAS.map((q, i) => NOMES[q.chave] && (vale(q) || temResposta(q.chave)) ? el('li', {}, el('button', { type: 'button', aoTocar: () => { revendo = true; ir(i); } }, el('span', {}, NOMES[q.chave]), el('span', { classe: temResposta(q.chave) ? 'ok' : '' }, temResposta(q.chave) ? 'Guardado' : 'Em branco'))) : null).filter(Boolean));
+            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Toque numa linha para completar ou trocar.`), l, ...(r.modo === 'rapida' ? [el('button', { type: 'button', classe: 'pular', aoTocar: () => { r.modo = 'completa'; guardar(); ir(atual); } }, 'Quero responder as outras também')] : [])];
         }
     };
     // vídeo, desenho, escolhas e preços moram em mais.js; r muda ao começar outra cápsula, por isso o get
