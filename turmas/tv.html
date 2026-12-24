@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1a14">
+<meta name="robots" content="noindex">
+<title>Cápsulas na TV</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Kalam:wght@400;700&family=Pacifico&family=Titan+One&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="visual.css?v=31">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="comum.js?v=31"></script>
+<script src="site.js?v=31"></script>
+<script src="midia.js?v=31"></script>
+<script src="mural.js?v=31"></script>
+<style>
+html, body { height: 100%; overflow: hidden; }
+.fundo { position: fixed; inset: 0; background: center/cover; opacity: 0; transition: opacity 2s; }
+.fundo.ver { opacity: 1; }
+#f-lata { background-image: url(img/larga.jpg); animation: aproximar 40s ease-out both; transform-origin: 70% 60%; }
+#f-cidade { background-image: linear-gradient(rgba(8,18,13,.15), rgba(8,18,13,.75)), url(img/cidade.jpg); }
+#f-cidade.ver { animation: aproximar 16s ease-out both; }
+@keyframes aproximar { from { transform: scale(1); } to { transform: scale(1.09); } }
+html.festa #f-lata { background-image: url(img/f-larga.jpg); }
+html.festa #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/f-festa.jpg); }
+html.grupo #varal { display: flex; flex-wrap: wrap; justify-content: center; }
+html.grupo #f-lata { background-image: url(img/t-larga.jpg); }
+html.grupo #f-cidade { background-image: linear-gradient(rgba(6,52,58,0), rgba(6,44,50,.72)), url(img/t-festa.jpg); }
+html.festa #mural { background: radial-gradient(120% 100% at 50% 0, #14808a, #0b4a52 75%); }
+html.festa #varal .instantanea .quadro { background: linear-gradient(135deg, #ff8fb8, #ef5d3c); }
+html.festa #varal button:nth-child(3n+1) .instantanea .quadro { background: linear-gradient(135deg, #ffd23f, #ff9a2e); }
+html.festa #varal button:nth-child(3n) .instantanea .quadro { background: linear-gradient(135deg, #37d6c5, #158fa0); }
+html.festa #varal .inicial { color: rgba(255,255,255,.92); }
+html.festa #destaque { background: rgba(6,44,50,.9); }
+.tela { position: fixed; inset: 0; padding: 5vh 5vw; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
+.tela.ver { opacity: 1; pointer-events: auto; }
+#inicio { display: flex; flex-direction: column; justify-content: center; gap: 3.2vh; max-width: 54vw; }
+#inicio h1 { font-size: clamp(2.4rem, 5.6vw, 6.4rem); }
+#inicio p { font-size: clamp(1.1rem, 1.9vw, 2.1rem); color: var(--suave); }
+#relogio { display: flex; gap: 3vw; font-variant-numeric: tabular-nums; }
+#relogio b { display: block; font: 400 clamp(2.4rem, 6vw, 6.8rem)/1 var(--titulo); color: var(--vela); }
+#relogio span { font-size: clamp(1rem, 1.4vw, 1.5rem); color: var(--suave); }
+#comecar { align-self: flex-start; font-size: clamp(1.1rem, 1.7vw, 1.9rem); padding: 1.8vh 2.6vw; }
+#frase { display: grid; place-items: end center; text-align: center; }
+#frase h2 { font-size: clamp(2.2rem, 5vw, 5.6rem); max-width: 17em; text-shadow: 0 3px 30px rgba(0,0,0,.7); }
+#frase h2.nova { animation: surgir 1.6s ease-out both; }
+@keyframes surgir { from { opacity: 0; transform: translateY(24px); } }
+#mural { display: flex; flex-direction: column; background: radial-gradient(120% 100% at 50% 0, #1b3a2c, #0b1a14 75%); }
+#mural header { display: flex; justify-content: space-between; align-items: baseline; gap: 3vw; margin-bottom: 2.4vh; }
+#mural h2 { font-size: clamp(1.6rem, 3vw, 3.4rem); }
+#placar { font-size: clamp(1rem, 1.7vw, 1.9rem); color: var(--vela); white-space: nowrap; }
+#varal { flex: 1; min-height: 0; display: grid; gap: 2vh 1.6vw; justify-content: center; align-content: center; grid-template-columns: repeat(var(--col), var(--lado)); }
+#varal button { padding: 0; width: var(--lado); text-align: left; transition: transform .4s; }
+#varal button:nth-child(3n) { rotate: 1.8deg; } #varal button:nth-child(3n+1) { rotate: -1.6deg; }
+#varal button:hover, #varal button:focus-visible { transform: scale(1.05); }
+#varal .instantanea { box-shadow: 0 1.2vh 2.4vh rgba(0,0,0,.5); }
+#varal figcaption { font-size: calc(var(--lado) * .115); padding: 4% 2% 6%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#varal .instantanea .quadro { background: linear-gradient(135deg, #38302b, #211c19); }
+#varal .inicial { font-size: calc(var(--lado) * .34); color: #6f645b; }
+#destaque { display: grid; place-items: center; background: rgba(6,14,10,.88); z-index: 5; }
+#destaque .instantanea { width: min(62vh, 60vw); rotate: -2deg; padding: 3vh 3vh 0; }
+#destaque.ver .instantanea { animation: pousar 1.3s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes pousar { from { transform: scale(.4) rotate(9deg); opacity: 0; } }
+#destaque figcaption { font-size: clamp(1.6rem, 4.6vh, 3.4rem); }
+#destaque h2 { font-size: clamp(1.6rem, 3.4vw, 3.8rem); text-align: center; }
+#janela { margin: auto; border: 0; border-radius: 8px; padding: 34px; background: var(--papel); color: #1c2b20; text-align: center; max-width: 92vw; }
+#janela::backdrop { background: rgba(6,14,10,.85); }
+#janela h2 { font-size: 2.4rem; }
+#qr { display: grid; place-items: center; margin: 22px 0; }
+#barra { position: fixed; z-index: 8; right: 14px; bottom: 14px; display: flex; gap: 8px; }
+#barra button { min-height: 44px; padding: 8px 16px; border-radius: 10px; background: rgba(8,18,13,.7); color: var(--suave); font-size: .95rem; }
+#aviso { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 30px; font-size: 1.3rem; background: var(--noite); z-index: 9; }
+/* Mural vivo (festa) */
+#vivo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+html.festa .tela { padding-top: 9vh; z-index: 2; }
+html.festa #destaque { z-index: 5; padding-top: 5vh; background: radial-gradient(circle at 50% 42%, rgba(255,170,60,.35), rgba(6,44,50,.95) 62%); }
+html.festa #barra { z-index: 8; }
+html.festa #mural, html.festa .painel-tv { background: linear-gradient(rgba(11,74,82,.80), rgba(7,46,52,.92)), url(img/f-festa.jpg) 50% 60%/cover; }
+html.grupo #mural, html.grupo .painel-tv { background: linear-gradient(rgba(11,74,82,.80), rgba(7,46,52,.92)), url(img/t-festa.jpg) 50% 60%/cover; }
+html.festa #mural h2, html.festa .painel-tv h2, html.festa #destaque h2, html.festa #frase h2 { font-family: 'Titan One', sans-serif; line-height: 1.08; }
+html.festa #varal { perspective: 1400px; }
+html.festa #varal button { rotate: none; animation: vaivem 7s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -1.3s); }
+@keyframes vaivem { from { transform: rotateY(-16deg) rotateZ(-2.4deg) translateY(4px); } to { transform: rotateY(16deg) rotateZ(2deg) translateY(-7px); } }
+html.festa #varal .quadro { position: relative; }
+html.festa #varal img { animation: revelar 5s ease-out both, respirar 13s ease-in-out infinite alternate; animation-delay: 0s, calc(var(--n) * -2s); }
+@keyframes respirar { from { scale: 1.01; } to { scale: 1.16; } }
+html.festa #varal .revelar .quadro::after, html.festa #destaque .quadro::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.42) 50%, transparent 60%) 160% 0/250% 100% no-repeat; animation: passa 7s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -.9s); }
+@keyframes passa { 0%, 55% { background-position: 160% 0; } 90%, 100% { background-position: -80% 0; } }
+html.festa #varal .revelar { box-shadow: 0 0 0 .4vh #ffd23f, 0 1.6vh 3vh rgba(0,0,0,.5); }
+html.festa #destaque .quadro { position: relative; }
+html.festa #destaque { perspective: 1600px; }
+html.festa #destaque.ver .instantanea { width: min(60vh, 56vw); animation: rodopio 1.5s cubic-bezier(.2,.9,.25,1) both, vaivem 5s ease-in-out 1.5s infinite alternate; }
+@keyframes rodopio { from { transform: scale(.1) rotateY(-720deg) rotateZ(40deg); } to { transform: rotateY(-16deg) rotateZ(-2.4deg) translateY(4px); } }
+html.festa #destaque h2 { font-size: clamp(2rem, 5vw, 6rem); color: #ffd23f; text-shadow: 0 .5vh 0 #7a1409; animation: pancada .6s cubic-bezier(.2,1.6,.4,1) .9s both; }
+@keyframes pancada { from { opacity: 0; transform: scale(2.4) rotate(-6deg); } }
+.painel-tv { display: flex; flex-direction: column; gap: 3vh; }
+.painel-tv h2 { font-size: clamp(1.8rem, 4.4vw, 5rem); text-align: center; }
+#nuvem { flex: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: center; gap: .6vh 2.2vw; font-family: 'Titan One', sans-serif; line-height: 1.08; }
+#nuvem span { animation: boiar 5s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -.7s); text-shadow: 0 .4vh 0 rgba(0,0,0,.25); }
+@keyframes boiar { from { transform: translateY(-.9vh) rotate(var(--g)); } to { transform: translateY(.9vh) rotate(calc(var(--g) * -1)); } }
+.tela.ver #nuvem span { animation: brotar .7s cubic-bezier(.2,1.5,.4,1) both, boiar 5s ease-in-out infinite alternate; animation-delay: calc(var(--n) * .11s), calc(var(--n) * .11s + .7s); }
+@keyframes brotar { from { opacity: 0; transform: scale(0); } }
+#fatos { flex: 1; display: flex; gap: 3vw; align-items: center; justify-content: center; }
+#fatos div { flex: 1; max-width: 27vw; text-align: center; padding: 4vh 2vw; border-radius: 3vh; background: #ffd23f; color: #2a2205; rotate: calc((var(--n) - 1) * 2deg); box-shadow: 0 1.4vh 0 rgba(0,0,0,.25); }
+#fatos div:nth-child(2) { background: #d5311f; color: #fffaf0; } #fatos div:nth-child(3) { background: #fffaf0; color: #23305c; }
+.tela.ver #fatos div { animation: pancada .6s cubic-bezier(.2,1.6,.4,1) both; animation-delay: calc(.3s + var(--n) * .5s); }
+#fatos b { display: block; font: 400 clamp(2.4rem, 5.6vw, 6.4rem)/1 'Titan One', sans-serif; margin-bottom: 1.6vh; } #fatos p { font-size: clamp(1.1rem, 1.9vw, 2.1rem); font-weight: 700; line-height: 1.25; }
+#turma { flex: 1; display: flex; flex-wrap: wrap; gap: 2vh 1.4vw; align-content: center; justify-content: center; }
+#turma span { font: 400 clamp(1.3rem, 3vw, 3.4rem)/1.1 'Titan One', sans-serif; padding: 1.5vh 1.8vw; border-radius: 99vh; background: var(--b); color: var(--f); }
+.tela.ver #turma span { animation: brotar .6s cubic-bezier(.2,1.5,.4,1) both; animation-delay: calc(.3s + var(--n) * .16s); }
+@media (max-width: 700px) { #fatos { flex-direction: column; } #fatos div { max-width: none; width: 100%; flex: none; } }
+@media (max-width: 700px) { #inicio { max-width: none; justify-content: flex-end; padding-bottom: 14vh; background: linear-gradient(transparent, rgba(8,18,13,.9) 60%); } #mural header { display: block; } #varal { overflow: hidden auto; align-content: start; padding: 4px 0; } }
+</style>
+</head>
+<body>
+<div class="fundo ver" id="f-lata"></div>
+<div class="fundo" id="f-cidade"></div>
+<section class="tela ver" id="inicio">
+    <h1 id="titulo"></h1>
+    <p id="sub"></p>
+    <div id="relogio" hidden></div>
+    <button class="botao" id="comecar" type="button" hidden>Começar a abertura</button>
+</section>
+<section class="tela" id="frase"><h2 id="texto"></h2></section>
+<section class="tela" id="mural">
+    <header><h2 id="chamada">Pegue o seu celular e abra a sua</h2><p id="placar"></p></header>
+    <div id="varal"></div>
+</section>
+<section class="tela painel-tv" id="quem"><h2 id="quemTitulo"></h2><div id="turma"></div></section>
+<section class="tela painel-tv" id="palavras"><h2 id="maisGuardou">O que a família mais guardou</h2><div id="nuvem"></div></section>
+<section class="tela painel-tv" id="numeros"><h2>A turma em números</h2><div id="fatos"></div></section>
+<section class="tela" id="destaque" aria-live="polite"></section>
+<dialog id="janela" aria-labelledby="qrNome"><h2 id="qrNome"></h2><p>Aponte a câmera do celular</p><div id="qr"></div><button class="botao largo" id="fechar" type="button">Fechar</button></dialog>
+<div id="barra"><button id="simular" type="button" hidden>Simular alguém abrindo</button><button id="cheia" type="button">Tela cheia</button></div>
+<div id="aviso">Carregando...</div>
+<script>
+{
+    const firebaseConfig = {
+        apiKey: 'AIzaSyB2cNiBL1SU_QfjH_S_QGv_KSiFoocfqd4', authDomain: 'capsuladotempo-f86bf.firebaseapp.com',
+        databaseURL: 'https://capsuladotempo-f86bf-default-rtdb.firebaseio.com', projectId: 'capsuladotempo-f86bf',
+        storageBucket: 'capsuladotempo-f86bf.firebasestorage.app', messagingSenderId: '43014678980', appId: '1:43014678980:web:0c84f48037ee6924afdc91'
+    };
+    const teste = !!window.bancoCapsula;
+    if (!teste) firebase.initializeApp(firebaseConfig);
+    const banco = window.bancoCapsula || firebase.database();
+    const $ = (id) => document.getElementById(id);
+    const T = CapsulaTempo;
+    const agora = () => window.CAPSULA_RELOGIO ?? Date.now();
+    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+    const params = new URLSearchParams(location.search);
+    const eventoId = params.get('evento') || window.CAPSULA_TESTE?.eventoAntigo || window.CAPSULA_EVENTO;
+    // O telão é aberto a quem tiver o link. Os links pessoais (QR de cada um) só aparecem para quem entrou com a senha da lista.
+    const dono = teste || sessionStorage.getItem('capsula_guardiao') === 'ok';
+    const extenso = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove', 'vinte'];
+    let evento, pessoas = [], muralAberto = false;
+    const fila = [];
+    let mostrando = false;
+
+    const ver = (id) => document.querySelectorAll('.tela').forEach((t) => { if (t.id !== 'destaque') t.classList.toggle('ver', t.id === id); });
+    const linkDe = (p) => new URL(`capsula.html?id=${encodeURIComponent(p.id)}${teste ? CAPSULA_TESTE.sufixo : ''}`, location.href).href;
+
+    // Lê só nome, situação e foto. As cartas, os áudios e as respostas nunca vêm para a TV.
+    async function ler(caminho, chaves) {
+        if (teste) return (await banco.ref(caminho).once('value')).val();
+        const r = await fetch(`${firebaseConfig.databaseURL}/${caminho}.json${chaves ? '?shallow=true' : ''}`);
+        if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
+        return r.json();
+    }
+    async function carregar() {
+        try {
+            evento = await ler(`eventos/${eventoId}`);
+            if (!evento) { $('aviso').textContent = 'Evento não encontrado.'; return; }
+            if (ehNatal(evento)) { location.replace('../tv.html' + location.search); return; }
+            const ids = Object.keys(await ler('capsulas', true) || {});
+            const todas = await Promise.all(ids.map(async (id) => {
+                const base = `capsulas/${encodeURIComponent(id)}`;
+                if (await ler(`${base}/eventoId`) !== eventoId) return null;
+                const [nome, aberta] = await Promise.all([ler(`${base}/nome`), ler(`${base}/aberta`)]);
+                return { id, nome: (nome || 'Sem nome').trim(), aberta: !!aberta };
+            }));
+            pessoas = todas.filter(Boolean).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        } catch (e) { console.error(e); $('aviso').textContent = 'Sem conexão. Verifique a internet e atualize a página.'; return; }
+        aplicarTema(evento);
+        if (TEMA === 'turma') $('maisGuardou').textContent = 'O que a turma mais guardou';
+        if (FESTIVO) { Mural.vivo(); montarTurma(); }
+        $('aviso').hidden = true;
+        $('sub').textContent = `${evento.nome}. ${pessoas.length} ${pessoas.length === 1 ? 'pessoa guardou' : 'pessoas guardaram'} ${dizer('um pedaço daquele dia', 'segredo, promessa e aposta')}.`;
+        pintarInicio();
+        const r = setInterval(() => { if (pintarInicio()) clearInterval(r); }, 1000);
+        montarVaral();
+        addEventListener('resize', medir);
+        pessoas.forEach((p) => banco.ref(`capsulas/${p.id}/aberta`).on('value', (s) => {
+            if (s.val() && !p.aberta) { p.aberta = true; if (muralAberto) { fila.push(p); proximo(); } }
+        }));
+    }
+    function pintarInicio() {
+        const chegou = T.jaChegou(evento.dataAbertura, agora());
+        $('titulo').textContent = chegou ? dizer('Chegou a hora de abrir', 'Bora abrir as latas!') : 'Falta pouco para abrir';
+        $('comecar').hidden = !chegou;
+        $('relogio').hidden = chegou;
+        if (!chegou) {
+            const p = T.partesContagem(evento.dataAbertura, agora());
+            const itens = [[p.dias, p.dias === 1 ? 'dia' : 'dias'], [p.horas, 'horas'], [p.minutos, 'min'], [p.segundos, 'seg']].slice(p.dias ? 0 : 1);
+            $('relogio').innerHTML = itens.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
+        }
+        return chegou;
+    }
+
+    /* ---------- programa da TV: o mural é a casa, e de tempos em tempos entram a turma, a nuvem e os números ---------- */
+    const anoDaCapsula = () => new Intl.DateTimeFormat('pt-BR', { timeZone: T.FUSO, year: 'numeric' }).format(new Date(evento.dataCriacao || Date.parse(evento.dataAbertura) - 31536e6));
+    let programa = 0, passoPrograma = 0;
+    function montarTurma() {
+        const cores = [['#d5311f', '#fff'], ['#ffd23f', '#2a2205'], ['#fffaf0', '#23305c'], ['#e8407f', '#fff'], ['#2ed3c6', '#06343a']];
+        $('quemTitulo').textContent = `Quem fechou a cápsula de ${anoDaCapsula()}`;
+        $('turma').replaceChildren(...pessoas.map((p, i) => { const s = document.createElement('span'); s.textContent = p.nome; s.style.cssText = `--n:${i};--b:${cores[i % 5][0]};--f:${cores[i % 5][1]}`; return s; }));
+    }
+    const abertas = () => pessoas.filter((p) => p.aberta && p.dados).map((p) => p.dados);
+    function girarPrograma() {
+        clearTimeout(programa);
+        if (mostrando || fila.length) { programa = setTimeout(girarPrograma, 3000); return; }
+        const roda = ['mural', 'palavras', 'mural', 'numeros', 'mural', 'quem'], tela = roda[passoPrograma++ % roda.length];
+        if (tela === 'palavras' && !Mural.pintarNuvem($('nuvem'), abertas()) || tela === 'numeros' && !Mural.pintarDestaques($('fatos'), abertas(), anoDaCapsula())) { girarPrograma(); return; }
+        ver(tela); if (tela === 'mural') medir();
+        programa = setTimeout(girarPrograma, tela === 'mural' ? 24000 : 13000);
+    }
+    /** Só depois de aberta: temas marcados, uma palavra e a nota. Cartas, áudios e frases não são lidos aqui. */
+    async function dadosDe(p) {
+        const b = `capsulas/${encodeURIComponent(p.id)}`, um = (k) => ler(`${b}/${k}`).catch(() => null);
+        const [desejos, comQuem, palavra, felicidade] = await Promise.all([um('desejos'), um('pessoas'), um('perguntas/palavra'), um('perguntas/felicidade')]);
+        p.dados = { desejos, pessoas: comQuem, palavra, felicidade };
+    }
+    let trava = null;
+    const naoDormir = async () => { try { trava = await navigator.wakeLock?.request('screen'); } catch (e) { /* aparelho sem esse recurso */ } };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && muralAberto) naoDormir(); });
+
+    /* A família chega na sala, senta, e a história começa */
+    async function comecar() {
+        $('comecar').disabled = true;
+        CapsulaSom.tocar();
+        ver('frase');
+        $('f-lata').classList.remove('ver');
+        const n = pessoas.length;
+        const quantas = extenso[n] || String(n);
+        await espera(1500);
+        $('f-cidade').classList.add('ver');
+        for (const [t, ms] of [...(FESTIVO ? [[dizer('', `Esta é a cápsula de ${anoDaCapsula()}!`, `${evento.nome}!`), 4200]] : []), [dizer('Lembra do último Natal?', 'Lembra do Natal passado?', 'Lembra daquele dia?'), 4600], [`Naquele dia, ${quantas} ${n === 1 ? 'pessoa escreveu' : 'pessoas escreveram'} ${dizer('uma carta para o futuro', 'para o futuro e prometeram de tudo')}.`, 5600], [dizer('O futuro é hoje.', 'Hora de conferir quem cumpriu!'), 4000]]) {
+            $('texto').textContent = t;
+            $('texto').classList.remove('nova'); void $('texto').offsetWidth; $('texto').classList.add('nova');
+            await espera(ms);
+        }
+        if (FESTIVO) { ver('quem'); $('f-cidade').classList.remove('ver'); await espera(3500 + pessoas.length * 260); }
+        ver('mural');
+        $('f-cidade').classList.remove('ver');
+        muralAberto = true;
+        medir();
+        pessoas.filter((p) => p.aberta).forEach((p) => revelar(p));
+        if (FESTIVO) { naoDormir(); CapsulaSom.alternarFaixas(); programa = setTimeout(girarPrograma, 24000); }
+    }
+
+    /* Mural: cada foto só se revela quando a pessoa abre a cápsula no próprio celular */
+    function cartao(p) {
+        const f = document.createElement('figure');
+        f.className = 'instantanea';
+        const q = document.createElement('div'); q.className = 'quadro';
+        const i = document.createElement('span'); i.className = 'inicial'; i.textContent = p.nome[0].toUpperCase();
+        const c = document.createElement('figcaption'); c.textContent = p.nome;
+        q.append(i); f.append(q, c);
+        return f;
+    }
+    function montarVaral() {
+        $('varal').replaceChildren(...pessoas.map((p) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.append(cartao(p));
+            if (dono) b.setAttribute('aria-label', `Mostrar o QR Code de ${p.nome}`); else { b.setAttribute('aria-label', p.nome); b.style.cursor = 'default'; }
+            b.addEventListener('click', () => {
+                if (!dono) return;
+                $('qrNome').textContent = p.nome;
+                $('qr').replaceChildren();
+                new QRCode($('qr'), { text: linkDe(p), width: 320, height: 320, colorLight: '#f4e9d2', colorDark: '#12291f', correctLevel: QRCode.CorrectLevel.M });
+                $('janela').showModal();
+            });
+            p.botao = b; b.style.setProperty('--n', pessoas.indexOf(p));
+            return b;
+        }));
+        placar();
+        $('simular').hidden = !teste;
+    }
+    function medir() {
+        const v = $('varal'), L = v.clientWidth, A = v.clientHeight, n = pessoas.length || 1;
+        if (innerWidth <= 700) { v.style.setProperty('--col', 2); v.style.setProperty('--lado', `${(L - 24) / 2}px`); return; }
+        let melhor = [1, 0];
+        for (let col = 1; col <= n; col++) {
+            const lin = Math.ceil(n / col), gx = innerWidth * .016, gy = innerHeight * .02;
+            const lado = Math.min((L - gx * (col - 1)) / col, (A - gy * (lin - 1)) / lin / 1.22);
+            if (lado > melhor[1]) melhor = [col, lado];
+        }
+        const lado = Math.floor(Math.min(melhor[1], innerHeight * .42));
+        v.style.setProperty('--col', melhor[0]);
+        v.style.setProperty('--lado', `${lado}px`);
+        // Turma: a última fileira incompleta fica no centro.
+        if (TEMA === 'turma') v.style.paddingInline = `${Math.max(0, (L - melhor[0] * lado - (melhor[0] - 1) * innerWidth * .016) / 2 - 2)}px`;
+    }
+    const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('chamada').textContent = a === pessoas.length && a ? 'Todo mundo abriu a sua' : 'Pegue o seu celular e abra a sua'; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
+    async function comFoto(p, figura) {
+        const url = p.foto ?? (p.foto = await ler(`capsulas/${encodeURIComponent(p.id)}/foto`).catch(() => null) || await ler(`capsulas/${encodeURIComponent(p.id)}/fotoLocal`).catch(() => null) || '');
+        await new Promise((ok) => {
+            const im = new Image(); im.alt = `Foto de ${p.nome}`;
+            im.onload = () => { figura.querySelector('.quadro').replaceChildren(im); figura.classList.add('revelar'); ok(); };
+            im.onerror = () => { im.onerror = ok; im.src = arteDe(p.id); }; im.src = url || arteDe(p.id);
+        });
+    }
+    async function revelar(p) { if (FESTIVO) dadosDe(p).catch(() => {}); await comFoto(p, p.botao.querySelector('.instantanea')); placar(); }
+    async function proximo() {
+        if (mostrando || !fila.length) return;
+        mostrando = true;
+        if ($('janela').open) $('janela').close();
+        const p = fila.shift();
+        const f = cartao(p), h = document.createElement('h2');
+        h.textContent = dizer(`${p.nome} acabou de abrir`, `${p.nome} abriu a lata!`);
+        $('destaque').replaceChildren(f, h);
+        $('destaque').classList.add('ver');
+        await comFoto(p, f);
+        festejar();
+        if (FESTIVO) { Mural.festa(); [0, 180, 360, 900].forEach((ms, i) => setTimeout(() => CapsulaSom.tum(i * 2), ms)); ver('mural'); medir(); }
+        await espera(6200);
+        $('destaque').classList.remove('ver');
+        revelar(p);
+        await espera(1300);
+        mostrando = false;
+        proximo();
+    }
+
+    $('comecar').addEventListener('click', comecar);
+    $('fechar').addEventListener('click', () => $('janela').close());
+    $('cheia').addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}));
+    document.addEventListener('fullscreenchange', () => { $('cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'; });
+    $('simular').addEventListener('click', () => { const p = pessoas.find((x) => !x.aberta); if (p) banco.ref(`capsulas/${p.id}`).update({ aberta: true }); else $('simular').textContent = 'Todas já abriram'; });
+    carregar();
+}
+</script>
+</body>
+</html>
