@@ -130,7 +130,7 @@ window.Mais = (function () {
                 async function aceitar(blob, dura, capa) {
                     if (!blob || blob.size < 15000) { falhou('O vídeo saiu vazio. Tente gravar de novo.'); return; }
                     await local('gravar', chave(), blob);
-                    r.video = { dura: Math.min(LIMITE, Math.max(1, Math.round(dura))), tipo: blob.type, tam: blob.size, capa: capa || '' }; delete r.videoNome; c.guardar(); previa(blob);
+                    r.video = { dura: Math.min(LIMITE, Math.max(1, Math.round(dura))), tipo: blob.type, tam: blob.size, capa: capa || '' }; delete r.videoNome; c.guardar(); document.body.classList.remove('filmando'); if (caixaV.isConnected) previa(blob);
                 }
                 function previa(blob) {
                     const v = el('video', { controls: '', playsinline: '', preload: 'metadata', poster: r.video.capa || null, src: URL.createObjectURL(blob) });
@@ -192,7 +192,7 @@ window.Mais = (function () {
                     });
                 }
                 async function escolhido(f) {
-                    limpar(); sair(); mostrar(el('p', { classe: 'sub meio' }, 'Abrindo o vídeo...'));
+                    limpar(); sair(); document.body.classList.add('filmando'); mostrar(el('p', { classe: 'sub meio' }, 'Abrindo o vídeo...'));
                     const v = el('video', { playsinline: '', preload: 'auto', controls: '' }); v.src = URL.createObjectURL(f);
                     const abriu = await new Promise((ok) => { v.addEventListener('loadeddata', () => ok(true), { once: true }); v.addEventListener('error', () => ok(false), { once: true }); setTimeout(() => ok(v.readyState > 0), 12000); v.load(); });
                     if (!abriu || !v.videoWidth) { falhou('Este navegador não conseguiu abrir esse vídeo. Tente outro ou grave por aqui.'); return; }
@@ -203,7 +203,7 @@ window.Mais = (function () {
                     faixa?.addEventListener('input', () => { ini = +faixa.value; v.pause(); v.currentTime = ini; });
                     const usar = botao(longo ? 'Usar estes 20 segundos' : 'Usar este vídeo', async () => {
                         const barra = el('i'), dizer = el('p', { classe: 'sub meio' }, 'Preparando o vídeo. Ele toca uma vez, deixe esta tela aberta.'); v.removeAttribute('controls');
-                        mostrar(el('div', { classe: 'moldura' }, v), el('div', { classe: 'andamento' }, barra), dizer);
+                        mostrar(el('div', { classe: 'moldura' }, v), el('div', { classe: 'andamento' }, barra), dizer, el('button', { type: 'button', classe: 'pular', aoTocar: inicio }, 'Cancelar'));
                         try { const p = await preparar(v, ini, dura, (n) => { barra.style.width = `${n * 100}%`; }); await aceitar(p.blob, p.dura, p.capa); }
                         catch (e) { console.error(e); if (e.message === 'saiu') return; if (f.size <= 2e7 && !longo) { await aceitar(f, total, ''); return; } falhou(document.hidden || e.message === 'parou' ? 'A preparação parou no meio. Escolha de novo e deixe esta tela aberta.' : 'Não consegui preparar esse vídeo aqui. Tente um mais curto ou grave por aqui.'); }
                     }, 'largo');
