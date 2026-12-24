@@ -4,7 +4,7 @@
 .selfie .meio { text-align: center; }
 .moldura { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; border-radius: 22px; overflow: hidden; background: #000; box-shadow: 0 0 0 6px #fbf8f1, 0 18px 40px rgba(0,0,0,.45); }
 .moldura video { display: block; width: auto; max-width: 100%; min-width: 200px; min-height: 180px; max-height: min(50dvh, 560px); object-fit: contain; background: #000; }
-.filmando #passos, .filmando .pular:not(.selfie .pular) { display: none; } .filmando .moldura .espelho { max-height: min(62dvh, 640px); }
+.filmando #passos, .filmando .pular:not(.selfie .pular) { display: none; } .filmando .moldura .espelho { max-height: min(54dvh, 600px); }
 .moldura .disparo { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; }
 .moldura .espelho { transform: scaleX(-1); }
 .moldura .contagem { position: absolute; inset: 0; display: grid; place-items: center; font: 400 7rem/1 var(--titulo); color: #fff; text-shadow: 0 4px 24px #000; background: rgba(0,0,0,.25); }
