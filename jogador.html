@@ -209,7 +209,7 @@ audio { width: 100%; }
         },
         conferir() {
             const l = el('ul', { classe: 'conferir' }, ...PERGUNTAS.map((q, i) => NOMES[q.chave] ? el('li', {}, el('button', { type: 'button', aoTocar: () => { revendo = true; ir(i); } }, el('span', {}, NOMES[q.chave]), el('span', { classe: temResposta(q.chave) ? 'ok' : '' }, temResposta(q.chave) ? 'Guardado' : 'Em branco'))) : null).filter(Boolean));
-            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília.`), l];
+            return [el('p', { classe: 'sub' }, `Depois de lacrar não dá para mudar. Abre em ${T.formatarDataHora(evento.dataAbertura)}, horário de Brasília. Toque numa linha para completar ou trocar.`), l];
         }
     };
     // vídeo, desenho, escolhas e preços moram em mais.js; r muda ao começar outra cápsula, por isso o get

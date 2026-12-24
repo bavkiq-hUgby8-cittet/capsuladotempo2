@@ -60,11 +60,12 @@ window.Mais = (function () {
         return lista.flatMap((q) => [q, ...(novas[q.chave] || [])]);
     }
     const nomes = { vicio: 'O vício do momento', gratidao: 'O meu obrigado', deixar: 'O que deixo para trás', duelo: 'Escolhas rápidas', precos: 'Quanto custa hoje', novidade: 'A novidade que vem', pergunta: 'A pergunta para mim', desenho: 'Meu desenho', video: 'O vídeo para o futuro' };
+    const dinheiro = (t) => { t = (t || '').replace(/^[.,]+|[.,]+$/g, ''); if (!t) return ''; const m = t.match(/^(.*)[.,](\d{1,2})$/), n = m ? +`${m[1].replace(/\D/g, '')}.${m[2]}` : +t.replace(/\D/g, ''); return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     const tem = (k, v) => (k === 'duelo' ? !!v?.some(Boolean) : k === 'precos' ? !!v?.some((t) => (t || '').trim()) : null);
     /** Campos extras que entram na cápsula. O vídeo entra depois, já com o endereço dele. */
     const campos = (r) => ({
         duelo: tem('duelo', r.duelo) ? DUELOS.map(([a, b], i) => ({ a, b, escolha: r.duelo[i] || '' })).filter((d) => d.escolha) : null,
-        precos: tem('precos', r.precos) ? PRECOS.map((oque, i) => ({ oque, valor: (r.precos[i] || '').trim() })).filter((p) => p.valor) : null,
+        precos: tem('precos', r.precos) ? PRECOS.map((oque, i) => ({ oque, valor: dinheiro(r.precos[i]) })).filter((p) => p.valor) : null,
         desenho: r.desenho || null
     });
 
