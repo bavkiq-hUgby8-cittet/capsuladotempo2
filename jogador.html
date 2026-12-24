@@ -124,7 +124,7 @@ audio { width: 100%; }
         { bloco: 'Sonhos', chave: 'promessa', tipo: 'texto', titulo: 'Uma promessa que a família pode cobrar', dica: 'Eu prometo que em 2027...' },
         { bloco: 'Palpites', arte: 'natal', chave: 'previsao', tipo: 'texto', titulo: 'Seu palpite mais ousado para 2027', dica: 'Sobre você, a família ou o mundo' },
         { bloco: 'Palpites', chave: 'natalOnde', tipo: 'linha', max: 60, titulo: 'Onde vai ser o Natal de 2027?', dica: 'Na casa de quem?' },
-        { bloco: 'Palpites', chave: 'atrasado', tipo: 'linha', max: 60, titulo: 'Quem vai chegar atrasado nele?', dica: 'Seja sincero' },
+        { bloco: 'Palpites', chave: 'atrasado', tipo: 'linha', max: 60, titulo: 'Quem vai chegar atrasado no Natal de 2027?', dica: 'Seja sincero' },
         { bloco: 'Para fechar', arte: 'paz', chave: 'audio', tipo: 'voz', titulo: 'Grave a sua voz', sub: 'Até 1 minuto. No ano que vem você se ouve.' },
         { bloco: 'Para fechar', chave: 'mensagemPessoal', tipo: 'carta', max: 5000, titulo: 'A carta para você em 2027', dica: 'Querido eu do futuro...' },
         { bloco: 'Para fechar', tipo: 'conferir', titulo: 'Tudo certo para lacrar?' }
@@ -223,7 +223,9 @@ audio { width: 100%; }
 
     /* ---------- navegação ---------- */
     let revendo = false;
-    const vale = (q) => r.modo !== 'rapida' || Mais.RAPIDA.includes(Mais.quem(q));
+    /** Saíram da versão completa para ela ficar mais curta. Quem já tinha respondido continua com a resposta, na revisão e na cápsula. */
+    const FORA = ['aprendizado', 'gratidao', 'deixar', 'comida', 'lugar', 'promessa', 'natalOnde', 'novidade'];
+    const vale = (q) => (r.modo === 'rapida' ? Mais.RAPIDA.includes(Mais.quem(q)) : !FORA.includes(Mais.quem(q)) || temResposta(q.chave));
     /** Próxima pergunta que vale no modo escolhido. d = 1 avança, -1 volta. */
     const vizinha = (d) => { let i = atual + d; while (PERGUNTAS[i] && !vale(PERGUNTAS[i])) i += d; return i; };
     function ir(n) {
