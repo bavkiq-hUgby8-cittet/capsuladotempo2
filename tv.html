@@ -205,6 +205,8 @@ html.festa #convite b, html.festa #convidar h2 { font-family: 'Titan One', sans-
         if (!r.ok) throw new Error(`Banco respondeu ${r.status}`);
         return r.json();
     }
+    /** As cápsulas novas guardam a foto e os temas no cofre, que o banco só libera na hora de abrir. */
+    const lugarDe = async (p) => (p.lugar ??= `${await ler(`capsulas/${encodeURIComponent(p.id)}/cofre`).catch(() => null) ? 'cofre' : 'capsulas'}/${encodeURIComponent(p.id)}`);
     async function carregar() {
         try {
             evento = await ler(`eventos/${eventoId}`);
@@ -314,7 +316,7 @@ html.festa #convite b, html.festa #convidar h2 { font-family: 'Titan One', sans-
     }
     /** Só depois de aberta: temas marcados, uma palavra e a nota. Cartas, áudios e frases não são lidos aqui. */
     async function dadosDe(p) {
-        const b = `capsulas/${encodeURIComponent(p.id)}`, um = (k) => ler(`${b}/${k}`).catch(() => null);
+        const b = await lugarDe(p), um = (k) => ler(`${b}/${k}`).catch(() => null);
         const [desejos, comQuem, palavra, felicidade] = await Promise.all([um('desejos'), um('pessoas'), um('perguntas/palavra'), um('perguntas/felicidade')]);
         p.dados = { desejos, pessoas: comQuem, palavra, felicidade };
     }
@@ -392,7 +394,7 @@ html.festa #convite b, html.festa #convidar h2 { font-family: 'Titan One', sans-
     }
     const placar = () => { const a = pessoas.filter((p) => p.aberta).length; $('chamada').textContent = a === pessoas.length && a ? 'Todo mundo abriu a sua' : acompanhar ? 'Quem já abriu' : 'Pegue o seu celular e abra a sua'; $('placar').textContent = a === pessoas.length && a ? dizer('Todas abertas. Agora, o abraço.', 'Todas abertas! Agora, o abraço.') : `${a} de ${pessoas.length} abertas`; };
     async function comFoto(p, figura) {
-        const url = p.foto ?? (p.foto = await ler(`capsulas/${encodeURIComponent(p.id)}/foto`).catch(() => null) || await ler(`capsulas/${encodeURIComponent(p.id)}/fotoLocal`).catch(() => null) || '');
+        const b = await lugarDe(p), url = p.foto ?? (p.foto = await ler(`${b}/foto`).catch(() => null) || await ler(`${b}/fotoLocal`).catch(() => null) || '');
         await new Promise((ok) => {
             const im = new Image(); im.alt = `Foto de ${p.nome}`;
             im.onload = () => { figura.querySelector('.quadro').replaceChildren(im); figura.classList.add('revelar'); ok(); };
